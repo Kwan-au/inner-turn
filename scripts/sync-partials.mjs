@@ -24,6 +24,7 @@ const FILE_TRUST_HOSTS = [
   "fitzroy.html",
   "collingwood.html",
   "st-kilda.html",
+  "middle-park.html",
   "how-it-works.html",
   "services.html",
   "quoted-jobs.html",
