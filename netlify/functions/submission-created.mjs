@@ -97,7 +97,7 @@ export default async (req) => {
         // quoted-job path on /quote (5+ beds, house, or outside the card suburbs)
         "job_type", "property_type", "bedrooms", "bathrooms"
       ])
-    : pick(data, ["address", "suburb", "beds", "checkout", "checkin", "access", "email", "phone", "notes", "source"]);
+    : pick(data, ["address", "suburb", "beds", "checkout", "checkin", "access", "email", "phone", "notes", "source", "job_type"]);
 
   const who = isCleaner
     ? fields.person || fields.name || fields.email || "cleaner form"
@@ -151,6 +151,7 @@ export default async (req) => {
         .join(" · ")
     : [
         fields.source === "app" ? "app" : "site",
+        fields.job_type,
         fields.address || fields.suburb,
         fields.beds && fields.beds + "-bed",
         fields.access,
