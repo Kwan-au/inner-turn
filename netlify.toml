@@ -515,6 +515,12 @@
   force = true
 
 [[redirects]]
+  from = "/middle-park.html"
+  to = "/middle-park"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/app.html"
   to = "/app"
   status = 301
@@ -627,6 +633,10 @@
 [[redirects]]
   from = "/st-kilda"
   to = "/st-kilda.html"
+  status = 200
+[[redirects]]
+  from = "/middle-park"
+  to = "/middle-park.html"
   status = 200
 [[redirects]]
   from = "/login"
