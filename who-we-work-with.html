@@ -197,6 +197,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <p class="uf-err" id="uf-l-linen-err" hidden>Let us know how linen works.</p>
       </div>
       <label class="uf-check"><input type="checkbox" name="same_day" value="Yes"><span>Show the same-day price<small>Booked on the day, or a window moved after 8pm the night before. Only with the contractor's written yes.</small></span></label>
+      <div class="uf-grid uf-quoted" data-quoted-fields hidden>
+        <p class="uf-hint uf-wide">For a quoted job. No price is shown here. The desk replies with a written quote. <a href="/quoted-jobs">How quoted jobs work</a>.</p>
+        <div class="uf-field"><label for="uf-l-ptype">Property type</label>
+          <select class="uf-input" id="uf-l-ptype" name="property_type" aria-describedby="uf-l-ptype-err" disabled><option value="">Choose</option><option value="Apartment or unit">Apartment or unit</option><option value="Townhouse">Townhouse</option><option value="House">House</option></select>
+          <p class="uf-err" id="uf-l-ptype-err" hidden>Choose the property type.</p></div>
+        <div class="uf-field"><label for="uf-l-bedrooms">Bedrooms</label>
+          <select class="uf-input" id="uf-l-bedrooms" name="bedrooms" aria-describedby="uf-l-bedrooms-err" disabled><option value="">Choose</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6 or more">6 or more</option></select>
+          <p class="uf-err" id="uf-l-bedrooms-err" hidden>Choose how many bedrooms.</p></div>
+        <div class="uf-field"><label for="uf-l-bathrooms">Bathrooms</label>
+          <select class="uf-input" id="uf-l-bathrooms" name="bathrooms" aria-describedby="uf-l-bathrooms-err" disabled><option value="">Choose</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4 or more">4 or more</option></select>
+          <p class="uf-err" id="uf-l-bathrooms-err" hidden>Choose how many bathrooms.</p></div>
+      </div>
       <details class="uf-more"><summary>Add more detail <span>(optional)</span></summary>
         <div class="uf-grid">
           <div class="uf-field"><label for="uf-l-listings">How many listings?</label>
@@ -210,7 +222,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <select class="uf-input" id="uf-l-window" name="turn_window"><option value="">Choose one</option><option>Checkout 10am, check-in 3pm</option><option>Checkout 11am, check-in 3pm</option><option>Checkout 10am, check-in 2pm</option><option>Tight: under 4 hours between guests</option><option>It varies by listing</option></select></div>
           <div class="uf-field"><label for="uf-l-turns">Typical turns per week</label>
             <select class="uf-input" id="uf-l-turns" name="turns_per_week"><option value="">Choose one</option><option>Less than 1</option><option>1–3</option><option>4–10</option><option>11–25</option><option>More than 25</option><option>Not sure yet</option></select></div>
-          <div class="uf-field uf-wide" data-mix><label for="uf-l-mix">House layout <span class="uf-tag" data-mix-tag>optional</span></label>
+          <div class="uf-field uf-wide" data-mix><label for="uf-l-mix">Anything else about the layout <span class="uf-tag" data-mix-tag>optional</span></label>
             <input class="uf-input" id="uf-l-mix" type="text" name="beds_mix" maxlength="160" placeholder="e.g. a 5-bed house with 3 bathrooms" data-rule="mix" aria-describedby="uf-l-mix-err">
             <p class="uf-err" id="uf-l-mix-err" hidden>Tell us the bedrooms and bathrooms so we can price it.</p></div>
           <label class="uf-check uf-wide"><input type="checkbox" name="restock" value="Asked"><span>Ask about restock<small>On written request if the stock is on site. No restock price on the card.</small></span></label>

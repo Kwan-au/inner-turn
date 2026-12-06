@@ -162,7 +162,7 @@
     int500: (v) => /^\d+$/.test(v) && +v >= 1 && +v <= 500,
     future: (v) => !v || v >= today,
     'future-req': (v) => !!v && v >= today,
-    mix: (v, el) => { const b = (checked('package', steps.listing) || {}).dataset; return !(b && b.beds === '5+') || v.length > 2; },
+    mix: () => true, // layout detail is optional; quoted jobs use the property type / bedrooms / bathrooms selects
     nocodes: (v) => !CODE_RE.test(v),
     msg: (v) => v.length > 2 && !CODE_RE.test(v),
     unit: (v) => { const need = $('#uf-k-dwelling').value === 'unit'; return (!need || v.length > 0) && !UNIT_CODE.test(v); },
@@ -292,9 +292,9 @@
     if (['listing', 'portfolio', 'lotpack', 'events'].includes(k)) priceFor(k);
     // mix field becomes required for 5+/house
     const pk = checked('package', steps.listing); const need = !!(pk && pk.dataset.beds === '5+');
-    $('[data-mix-tag]').textContent = need ? 'required for 5+ or a house' : 'optional';
-    $('#uf-l-mix').required = need;
-    if (need) { const d = $('#uf-l-mix').closest('details'); if (d) d.open = true; }
+    // quoted job (5+ or a house): property type, bedrooms and bathrooms are required, as on the old /quote form
+    const qf = $('[data-quoted-fields]');
+    if (qf) { qf.hidden = !need; $$('select', qf).forEach((el) => { el.disabled = !need; el.required = need; if (!need) { el.removeAttribute('aria-invalid'); const e = document.getElementById(el.id + '-err'); if (e) e.hidden = true; } }); }
     const unitNeed = $('#uf-k-dwelling').value === 'unit';
     $('[data-unit-tag]').textContent = unitNeed ? 'required for units — no codes' : 'units only — no codes';
     $('#uf-k-unit').required = unitNeed;
