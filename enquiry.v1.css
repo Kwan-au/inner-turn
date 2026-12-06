@@ -149,3 +149,5 @@ html[data-theme] body:not(#_) .uf .uf-eyebrow,html[data-theme] body:not(#_) .uf 
 html[data-theme] body:not(#_) .uf .uf-link{display:inline!important;width:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--uf-acc)!important;font:inherit!important;font-weight:600!important;text-decoration:underline!important;text-underline-offset:3px!important;cursor:pointer!important}
 html[data-theme] body:not(#_) .uf .uf-link:hover{text-decoration-thickness:2px!important;background:none!important}
 html[data-theme] body:not(#_) .uf .uf-link:focus-visible{outline:2px solid var(--uf-acc);outline-offset:3px;border-radius:2px}
+/* dark: some page skins (home) don't redefine --walk/--ok for dark, so pin readable values (≥4.5:1 on dark surfaces) */
+html[data-theme="dark"] body:not(#_) .uf{--uf-bad:#f2a49a;--uf-ok:#8fd3a5}
