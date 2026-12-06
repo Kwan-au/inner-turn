@@ -294,7 +294,8 @@
     const pk = checked('package', steps.listing); const need = !!(pk && pk.dataset.beds === '5+');
     // quoted job (5+ or a house): property type, bedrooms and bathrooms are required, as on the old /quote form
     const qf = $('[data-quoted-fields]');
-    if (qf) { qf.hidden = !need; $$('select', qf).forEach((el) => { el.disabled = !need; el.required = need; if (!need) { el.removeAttribute('aria-invalid'); const e = document.getElementById(el.id + '-err'); if (e) e.hidden = true; } }); }
+    if (qf) { qf.hidden = !need; $$('[data-quoted-opt]', qf).forEach((el) => { el.disabled = !need; });
+      $$('select', qf).forEach((el) => { el.disabled = !need; el.required = need; if (!need) { el.removeAttribute('aria-invalid'); const e = document.getElementById(el.id + '-err'); if (e) e.hidden = true; } }); }
     const unitNeed = $('#uf-k-dwelling').value === 'unit';
     $('[data-unit-tag]').textContent = unitNeed ? 'required for units — no codes' : 'units only — no codes';
     $('#uf-k-unit').required = unitNeed;
