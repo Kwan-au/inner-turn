@@ -469,7 +469,8 @@
       const dest = `/thanks.html?from=${encodeURIComponent(from)}&type=${encodeURIComponent(t)}`;
       let went = false; const leave = () => { if (went) return; went = true; if (!PROTOTYPE || /[?&]demo=1/.test(location.search)) location.assign(dest); else { window.__ufSentTo = dest; } };
       window.dataLayer = window.dataLayer || [];
-      if (t === 'listing-quote' || t === 'portfolio' || t === 'events') window.dataLayer.push({ event: 'quote_submit', form_source: source, job_type: job || 'card' });
+      // quote_submit only where the old forms fired it (home 4-step + /quote): GA4 key-event counts stay comparable
+      if (t === 'listing-quote' || t === 'portfolio') window.dataLayer.push({ event: 'quote_submit', form_source: source, job_type: job || 'card' });
       if (t === 'cleaner-file') window.dataLayer.push({ event: 'cleaner_file_submit' });
       window.dataLayer.push({ event: 'generate_lead', enquiry_type: t, audience: aud, form_source: source, job_type: job || '', eventCallback: leave, eventTimeout: 1500 });
       setTimeout(leave, 900);
