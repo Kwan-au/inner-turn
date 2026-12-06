@@ -76,15 +76,24 @@ export default async (req) => {
     return Response.json({ ok: true, skipped: "spam", marked });
   }
 
-  const isCleaner = form.includes("cleaner");
-  const isQuote = form.includes("listing-quote") || form.includes("quote");
+  // Unified form (2026-12-06): every path posts as `listing-quote-v2` with `enquiry_type`.
+  // Route by enquiry_type so leads land where the old separate forms put them:
+  //   cleaner-file -> cleaner; lot-pack / photo-pack / events -> manager lot pick (as manager-enquire,
+  //   photo-pack and events-enquiry did); listing-quote / portfolio / general -> quote pick.
+  // Old form names (cleaner-file, manager-enquire, ...) keep their name-based routing.
+  const enquiryType = String(data.enquiry_type || "").toLowerCase().trim();
+  const LOT_TYPES = ["lot-pack", "photo-pack", "events"];
+  const isCleaner = enquiryType ? enquiryType === "cleaner-file" : form.includes("cleaner");
+  const isQuote = !isCleaner && (enquiryType
+    ? !LOT_TYPES.includes(enquiryType)
+    : form.includes("listing-quote") || form.includes("quote"));
   const fields = isCleaner
     ? pick(data, [
         "name", "person", "email", "abn", "rate1", "rate2", "rate3", "rate4", "phone",
         // contractor file v2 (/cleaners, 2026-10-18)
         "mobile", "trading_name", "insurer", "insurance_expiry", "areas", "areas_other", "availability",
         "experience", "linen", "vehicle", "notes", "consent", "police_check",
-        "gst", "coc_confirm", "policy_file"
+        "gst", "coc_confirm", "policy_file", "enquiry_type"
       ])
     : isQuote
     ? pick(data, [
@@ -95,9 +104,15 @@ export default async (req) => {
         // field names used by the standalone /quote page
         "turns_per_week", "start_date", "turn_window", "heard_about", "utm_medium", "est_per_turn",
         // quoted-job path on /quote (5+ beds, house, or outside the card suburbs)
-        "job_type", "property_type", "bedrooms", "bathrooms"
+        "job_type", "property_type", "bedrooms", "bathrooms",
+        // unified form
+        "enquiry_type", "audience", "oc_short_stay_ban", "coverage_band", "est_per_turn"
       ])
-    : pick(data, ["address", "suburb", "beds", "checkout", "checkin", "access", "email", "phone", "notes", "source"]);
+    : pick(data, [
+        "address", "suburb", "beds", "checkout", "checkin", "access", "email", "phone", "notes", "source",
+        // unified form: lot pack / events / photo pack paths
+        "enquiry_type", "name", "mobile", "dwelling", "unit", "event", "dates", "contact", "oc_short_stay_ban", "quote_total"
+      ]);
 
   const who = isCleaner
     ? fields.person || fields.name || fields.email || "cleaner form"
@@ -126,6 +141,7 @@ export default async (req) => {
     : isQuote
     ? [
         "quote",
+        fields.enquiry_type && fields.enquiry_type !== "listing-quote" && fields.enquiry_type,
         fields.job_type,
         fields.need || fields.interest,
         fields.package,
@@ -135,6 +151,7 @@ export default async (req) => {
         fields.checkin_time && ("next in " + fields.checkin_time),
         fields.same_day && "same-day",
         fields.linen && ("linen: " + fields.linen),
+        fields.oc_short_stay_ban && ("OC: " + fields.oc_short_stay_ban),
         fields.suburbs || fields.suburb,
         fields.lots && (fields.lots + " lots"),
         fields.listings && (fields.listings + " listings"),
@@ -151,12 +168,17 @@ export default async (req) => {
         .join(" · ")
     : [
         fields.source === "app" ? "app" : "site",
+        fields.enquiry_type,
+        fields.event && ("event " + fields.event),
+        fields.dates,
         fields.address || fields.suburb,
         fields.beds && fields.beds + "-bed",
         fields.access,
         fields.checkout && ("out " + fields.checkout),
         fields.checkin && ("in " + fields.checkin),
-        fields.phone
+        fields.oc_short_stay_ban && ("OC: " + fields.oc_short_stay_ban),
+        fields.quote_total && ("est " + fields.quote_total),
+        fields.phone || fields.mobile || fields.contact
       ]
         .filter(Boolean)
         .join(" · ");

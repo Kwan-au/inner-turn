@@ -1,6 +1,6 @@
 // Writes shared partials into the pages that host them.
-// listing-quote: / embeds the same listing-quote-v2 form as /quote. Prices
-// come from the published card on pricing.html.
+// enquiry: the unified listing-quote-v2 form (managers + cleaners) on every
+// public page. Prices come from the published card on pricing.html.
 // file-trust: the FILE dispatch offer on marketing pages. Edit the partial,
 // not the copies. Runs in the Netlify build; `--check` fails on drift.
 // gtm: container GTM-P9RTS8RN. Head snippet goes immediately after <head>,
@@ -45,7 +45,8 @@ const GTM_HOSTS = [
   "app.html"
 ];
 const PARTS = [
-  { name: "listing-quote", partial: "partials/listing-quote.html", hosts: ["index.html"] },
+  // enquiry: the one unified form (Netlify form `listing-quote-v2`, all paths) on every public page.
+  { name: "enquiry", partial: "partials/enquiry.html", hosts: [...FILE_TRUST_HOSTS, "404.html"] },
   { name: "file-trust", partial: "partials/file-trust.html", hosts: FILE_TRUST_HOSTS }
 ];
 const check = process.argv.includes("--check");

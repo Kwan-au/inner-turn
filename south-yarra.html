@@ -27,6 +27,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <link rel="stylesheet" href="brand.v1.css" />
   <link rel="stylesheet" href="/cinema.v8.css">
   <link rel="stylesheet" href="/skin-it-br-ci.v1.css" />
+  <link rel="stylesheet" href="/enquiry.v1.css">
   <script src="/site-theme.v1.js" defer></script>
   <script src="/site-motion.v1.js" defer></script>
   <meta property="og:image" content="https://www.innerturn.com.au/og-image.jpg" />
@@ -146,60 +147,495 @@ EVENT WEEKS        +25%</pre>
       <h2>Lot pack — South Yarra</h2>
       <p>This send is a LEAD. Booking needs the pack, your written confirm, and a contractor on FILE. One send.</p>
       <p class="preview">Subject: <span id="pack-subject">South Yarra beds checkout time</span></p>
-      <form class="callsheet form-block" name="manager-enquire" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="website">
-        <input type="hidden" name="form-name" value="manager-enquire" />
-        <input type="hidden" name="suburb" value="South Yarra" />
-        <input type="hidden" name="source" value="south-yarra" />
-        <p hidden><label>Leave blank <input name="website" tabindex="-1" autocomplete="off" /></label></p>
-        <label>Lot type
-          <select name="dwelling" required>
-            <option value="">Select</option>
-            <option value="unit">Unit / apartment</option>
-            <option value="house">House / terrace</option>
-            <option value="other">Other — desk quotes</option>
-          </select>
-          <span class="err">Choose unit or house.</span>
-        </label>
-        <label>Unit / level <small>(units only — no codes)</small>
-          <input name="unit" maxlength="40" placeholder="e.g. 12 / L8" autocomplete="off" />
-        </label>
-        <label>Beds
-          <select name="beds" required>
-            <option value="">Select</option>
-            <option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option>
-          </select>
-          <span class="err">Beds required.</span>
-        </label>
-        <label>Checkout
-          <input type="datetime-local" name="checkout" required />
-          <span class="err">Checkout time required.</span>
-        </label>
-        <label>Next check-in
-          <input type="datetime-local" name="checkin" required />
-          <span class="err">Next check-in required.</span>
-        </label>
-        <label>Access
-          <select name="access" required>
-            <option value="">Select</option>
-            <option>Lockbox</option><option>App</option><option>Concierge</option>
-            <option>Named person</option>
-          </select>
-          <span class="err">Choose lockbox, app or concierge.</span>
-        </label>
-        <label>Email
-          <input type="email" name="email" required maxlength="120" autocomplete="email" placeholder="you@agency.com.au" />
-          <span class="err">Use a valid email.</span>
-        </label>
-        <label>Phone
-          <input type="tel" name="phone" required maxlength="24" inputmode="tel" autocomplete="tel" placeholder="04xx xxx xxx or 03 xxxx xxxx" pattern="^\s*(?:\+?61|0)\s*[2-478](?:[\s()-]*\d){8}\s*$" />
-          <span class="err">Use an Australian mobile or landline.</span>
-        </label>
+      <!-- enquiry:start (generated from partials/enquiry.html — edit the partial) -->
+<section class="uf" id="enquire" aria-labelledby="uf-title" data-card-1="149" data-card-2="189" data-card-3="229" data-card-4="279" data-same-1="40" data-same-2="50" data-same-3="60" data-same-4="70">
+<div class="uf-wrap">
+  <p class="uf-eyebrow">Managers and cleaners</p>
+  <h2 class="uf-title" id="uf-title">Get a free listing quote, or join the FILE</h2>
+  <p class="uf-lede">One form for everything: a price for your listing, a lot pack, event weeks, a photo pack, or going on file as a contractor. It takes about a minute.</p>
+  <p class="uf-nojs">This form needs JavaScript. Email <a href="mailto:desk@innerturn.com.au">desk@innerturn.com.au</a> or call <a href="tel:+61451224857">0451 224 857</a> instead.</p>
 
-        <label>Linen / restock / street (optional)
-          <textarea name="notes" rows="3" maxlength="800" placeholder="Do not paste lockbox codes"></textarea>
-        </label>
-        <button type="submit">Send a lot pack</button>
-      </form>
+  <div class="uf-progress" id="uf-progress" hidden>
+    <p class="uf-progress-label" id="uf-progress-label" aria-live="polite"></p>
+    <div class="uf-bar" aria-hidden="true"><span class="uf-bar-fill" id="uf-bar-fill"></span></div>
+    <ol class="uf-steps" id="uf-steps" aria-label="Form steps"></ol>
+  </div>
+
+  <form name="listing-quote-v2" id="lq" class="uf-form" method="POST" action="/thanks.html?from=quote" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+    <input type="hidden" name="form-name" value="listing-quote-v2">
+    <input type="hidden" name="form_version" value="unified-2026-12-06">
+    <input type="hidden" name="enquiry_type" value="">
+    <input type="hidden" name="source" value="">
+    <input type="hidden" name="started" value="">
+    <input type="hidden" name="job_type" value="">
+    <input type="hidden" name="interest" value="">
+    <input type="hidden" name="contact" value="">
+    <input type="hidden" name="utm_source" value=""><input type="hidden" name="utm_medium" value=""><input type="hidden" name="utm_campaign" value="">
+    <input type="hidden" name="referrer" value="">
+    <input type="hidden" name="coverage_band" value="">
+    <input type="hidden" name="est_base" value=""><input type="hidden" name="est_same_day" value=""><input type="hidden" name="est_event" value="">
+    <input type="hidden" name="est_event_uplift" value=""><input type="hidden" name="est_per_turn" value=""><input type="hidden" name="est_trial_note" value="">
+    <input type="hidden" name="quote_base" value=""><input type="hidden" name="quote_sameday" value=""><input type="hidden" name="quote_event" value=""><input type="hidden" name="quote_total" value="">
+    <p class="uf-honeypot" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+
+    <div class="uf-errsum" id="uf-errsum" tabindex="-1" hidden><h3>Please fix these to go on</h3><ul></ul></div>
+
+    <!-- ===== Step: who ===== -->
+    <fieldset class="uf-step" data-step="who" data-name="You">
+      <legend class="uf-h"><span tabindex="-1">Who are you?</span></legend>
+      <div class="uf-tiles uf-tiles-2" data-group="audience" aria-describedby="uf-audience-err">
+        <label class="uf-tile"><input type="radio" name="audience" value="manager" required><span><strong>I manage short-stay listings</strong><small>Host or property manager. A price for your listing, a lot pack, event weeks or a photo pack.</small></span></label>
+        <label class="uf-tile"><input type="radio" name="audience" value="cleaner"><span><strong>I'm a cleaner or contractor</strong><small>Join the FILE: ABN, current public liability and your written rates.</small></span></label>
+      </div>
+      <p class="uf-err" id="uf-audience-err" hidden>Choose one so we show the right questions.</p>
+    </fieldset>
+
+    <!-- ===== Step: need (managers) ===== -->
+    <fieldset class="uf-step" data-step="need" data-name="What you need">
+      <legend class="uf-h"><span tabindex="-1">What do you need?</span></legend>
+      <div class="uf-tiles" data-group="need" aria-describedby="uf-need-err">
+        <label class="uf-tile"><input type="radio" name="need" value="Price for a listing" data-type="listing-quote" required><span><strong>A price for a listing</strong><small>One or two listings. Card price from $149 a turn, GST not charged.</small></span></label>
+        <label class="uf-tile"><input type="radio" name="need" value="Several listings or a lot pack" data-type="multi"><span><strong>Several listings, or a lot pack</strong><small>Overflow cover across a portfolio, or the job file for a booked turn.</small></span></label>
+        <label class="uf-tile"><input type="radio" name="need" value="Event-week turns" data-type="events"><span><strong>Event-week turns</strong><small>Cup carnival, the Australian Open, F1. Event weeks are +25% on the base rate.</small></span></label>
+        <label class="uf-tile"><input type="radio" name="need" value="Photo pack" data-type="photo-pack"><span><strong>Send a photo pack</strong><small>The stills for a finished turn: entry, beds, bathroom, kitchen, living, damage.</small></span></label>
+        <label class="uf-tile"><input type="radio" name="need" value="Other enquiry" data-type="general"><span><strong>Something else</strong><small>A question for the desk.</small></span></label>
+      </div>
+      <p class="uf-err" id="uf-need-err" hidden>Choose what you need.</p>
+    </fieldset>
+
+    <!-- ===== Step: listing (single listing quote) ===== -->
+    <fieldset class="uf-step" data-step="listing" data-name="Your listing">
+      <legend class="uf-h"><span tabindex="-1">Your listing</span></legend>
+      <div class="uf-field" data-group="package" aria-describedby="uf-package-err">
+        <span class="uf-label" id="uf-package-lbl">Bedrooms</span>
+        <div class="uf-pills" role="radiogroup" aria-labelledby="uf-package-lbl">
+          <label class="uf-pill"><input type="radio" name="package" value="1 bedroom" data-beds="1" required><span>1 bed<small>$149</small></span></label>
+          <label class="uf-pill"><input type="radio" name="package" value="2 bedrooms" data-beds="2"><span>2 beds<small>$189</small></span></label>
+          <label class="uf-pill"><input type="radio" name="package" value="3 bedrooms" data-beds="3"><span>3 beds<small>$229</small></span></label>
+          <label class="uf-pill"><input type="radio" name="package" value="4 bedrooms" data-beds="4"><span>4 beds<small>$279</small></span></label>
+          <label class="uf-pill"><input type="radio" name="package" value="5+ bedrooms or a house" data-beds="5+"><span>5+ or house<small>Quoted</small></span></label>
+        </div>
+        <p class="uf-err" id="uf-package-err" hidden>Choose the number of bedrooms.</p>
+      </div>
+      <div class="uf-field"><label for="uf-l-suburb">Suburb or postcode</label>
+        <input class="uf-input" id="uf-l-suburb" type="text" name="suburb" required maxlength="200" autocomplete="address-level2" placeholder="e.g. Richmond or 3121" list="uf-suburbs" data-rule="min2" data-cover aria-describedby="uf-l-suburb-cover uf-l-suburb-err">
+        <p class="uf-cover" id="uf-l-suburb-cover" aria-live="polite"></p>
+        <p class="uf-err" id="uf-l-suburb-err" hidden>Add the suburb or postcode of the listing.</p></div>
+            <div class="uf-field uf-oc" aria-describedby="uf-l-oc-err" data-group="oc_short_stay_ban">
+        <span class="uf-label" id="uf-l-oc-lbl">Does the building's owners corporation (OC) ban short stays?</span>
+        <div class="uf-pills" role="radiogroup" aria-labelledby="uf-l-oc-lbl">
+          <label class="uf-pill"><input type="radio" name="oc_short_stay_ban" value="No ban" required><span>No ban</span></label>
+          <label class="uf-pill"><input type="radio" name="oc_short_stay_ban" value="Not sure"><span>Not sure</span></label>
+          <label class="uf-pill"><input type="radio" name="oc_short_stay_ban" value="Yes, there is a ban"><span>Yes, there's a ban</span></label>
+        </div>
+        <p class="uf-walk" hidden>We can't take turns in a building where the owners corporation bans short stays. An OC short-stay ban is a walk for the desk, so we can't quote or book this one.</p>
+        <p class="uf-err" id="uf-l-oc-err" hidden>Choose one. If there is an OC ban, we can't take the turn.</p>
+      </div>
+      <div class="uf-field" data-group="linen" aria-describedby="uf-l-linen-err">
+        <span class="uf-label" id="uf-l-linen-lbl">Linen</span>
+        <div class="uf-pills uf-pills-wide" role="radiogroup" aria-labelledby="uf-l-linen-lbl">
+          <label class="uf-pill"><input type="radio" name="linen" value="Host supplies fresh linen on site" required><span>Fresh linen on site<small>My own sets or my linen service</small></span></label>
+          <label class="uf-pill"><input type="radio" name="linen" value="Not sorted yet"><span>Not sorted yet<small>Kwan will tell you what works</small></span></label>
+        </div>
+        <p class="uf-hint">The card uses your linen on site. A linen-partner add-on is quoted separately and is not on the card.</p>
+        <p class="uf-err" id="uf-l-linen-err" hidden>Let us know how linen works.</p>
+      </div>
+      <label class="uf-check"><input type="checkbox" name="same_day" value="Yes"><span>Show the same-day price<small>Booked on the day, or a window moved after 8pm the night before. Only with the contractor's written yes.</small></span></label>
+      <details class="uf-more"><summary>Add more detail <span>(optional)</span></summary>
+        <div class="uf-grid">
+          <div class="uf-field"><label for="uf-l-listings">How many listings?</label>
+            <input class="uf-input" id="uf-l-listings" type="number" name="listings" required min="1" max="500" step="1" inputmode="numeric" value="1" data-rule="int500" aria-describedby="uf-l-listings-err">
+            <p class="uf-err" id="uf-l-listings-err" hidden>Use a whole number from 1 to 500.</p></div>
+          <div class="uf-field"><label for="uf-l-start">First turn you'd want covered</label>
+            <input class="uf-input" id="uf-l-start" type="date" name="start_date" data-rule="future" data-event aria-describedby="uf-l-start-hint uf-l-start-err">
+            <p class="uf-hint" id="uf-l-start-hint">We use this to check event-week rates.</p>
+            <p class="uf-err" id="uf-l-start-err" hidden>Pick today or a later date.</p></div>
+          <div class="uf-field"><label for="uf-l-window">Usual checkout / check-in</label>
+            <select class="uf-input" id="uf-l-window" name="turn_window"><option value="">Choose one</option><option>Checkout 10am, check-in 3pm</option><option>Checkout 11am, check-in 3pm</option><option>Checkout 10am, check-in 2pm</option><option>Tight: under 4 hours between guests</option><option>It varies by listing</option></select></div>
+          <div class="uf-field"><label for="uf-l-turns">Typical turns per week</label>
+            <select class="uf-input" id="uf-l-turns" name="turns_per_week"><option value="">Choose one</option><option>Less than 1</option><option>1–3</option><option>4–10</option><option>11–25</option><option>More than 25</option><option>Not sure yet</option></select></div>
+          <div class="uf-field uf-wide" data-mix><label for="uf-l-mix">House layout <span class="uf-tag" data-mix-tag>optional</span></label>
+            <input class="uf-input" id="uf-l-mix" type="text" name="beds_mix" maxlength="160" placeholder="e.g. a 5-bed house with 3 bathrooms" data-rule="mix" aria-describedby="uf-l-mix-err">
+            <p class="uf-err" id="uf-l-mix-err" hidden>Tell us the bedrooms and bathrooms so we can price it.</p></div>
+          <label class="uf-check uf-wide"><input type="checkbox" name="restock" value="Asked"><span>Ask about restock<small>On written request if the stock is on site. No restock price on the card.</small></span></label>
+          <div class="uf-field uf-wide"><label for="uf-l-notes">Anything else?</label>
+            <textarea class="uf-input" id="uf-l-notes" name="notes" rows="3" maxlength="800" data-rule="nocodes" placeholder="Parking, building rules, concierge. Access type only: no codes." aria-describedby="uf-l-notes-err"></textarea>
+            <p class="uf-err" id="uf-l-notes-err" hidden>Please take out any lockbox or door codes. Just tell us the access type.</p></div>
+        </div>
+      </details>
+      <div class="uf-price" data-price></div>
+    </fieldset>
+
+    <!-- ===== Step: multi (portfolio or lot pack) ===== -->
+    <fieldset class="uf-step" data-step="multi" data-name="Listings or lot pack">
+      <legend class="uf-h"><span tabindex="-1">Several listings, or a lot pack?</span></legend>
+      <div class="uf-tiles uf-tiles-2" data-group="lot_kind" aria-describedby="uf-lotkind-err">
+        <label class="uf-tile"><input type="radio" name="lot_kind" value="Price for several listings" data-type="portfolio" required><span><strong>A price for several listings</strong><small>Overflow or portfolio cover. Each listing is priced by its size on the card.</small></span></label>
+        <label class="uf-tile"><input type="radio" name="lot_kind" value="Lot pack for a booked turn" data-type="lot-pack"><span><strong>A lot pack for a turn</strong><small>Suburb, beds, checkout and next check-in, and how the contractor gets in.</small></span></label>
+      </div>
+      <p class="uf-err" id="uf-lotkind-err" hidden>Choose one.</p>
+    </fieldset>
+
+    <!-- ===== Step: portfolio ===== -->
+    <fieldset class="uf-step" data-step="portfolio" data-name="Your listings">
+      <legend class="uf-h"><span tabindex="-1">Your listings</span></legend>
+      <input type="hidden" name="package" value="A mix of sizes">
+      <div class="uf-grid">
+        <div class="uf-field"><label for="uf-p-listings">How many listings?</label>
+          <input class="uf-input" id="uf-p-listings" type="number" name="listings" required min="1" max="500" step="1" inputmode="numeric" placeholder="e.g. 4" data-rule="int500" aria-describedby="uf-p-listings-err">
+          <p class="uf-err" id="uf-p-listings-err" hidden>Use a whole number from 1 to 500.</p></div>
+        <div class="uf-field"><label for="uf-p-suburb">Suburbs or postcodes</label>
+          <input class="uf-input" id="uf-p-suburb" type="text" name="suburb" required maxlength="200" autocomplete="off" placeholder="e.g. Richmond, South Yarra" list="uf-suburbs" data-rule="min2" data-cover aria-describedby="uf-p-suburb-cover uf-p-suburb-err">
+          <p class="uf-cover" id="uf-p-suburb-cover" aria-live="polite"></p>
+          <p class="uf-err" id="uf-p-suburb-err" hidden>Add at least one suburb or postcode.</p></div>
+        <div class="uf-field uf-wide"><label for="uf-p-mix">Bedroom mix</label>
+          <input class="uf-input" id="uf-p-mix" type="text" name="beds_mix" required maxlength="160" placeholder="e.g. three 1-beds and one 2-bed" data-rule="min3" aria-describedby="uf-p-mix-err">
+          <p class="uf-err" id="uf-p-mix-err" hidden>Tell us the sizes so we can price them.</p></div>
+        <div class="uf-field"><label for="uf-p-turns">Typical turns per week <span class="uf-tag">optional</span></label>
+          <select class="uf-input" id="uf-p-turns" name="turns_per_week"><option value="">Choose one</option><option>Less than 1</option><option>1–3</option><option>4–10</option><option>11–25</option><option>More than 25</option><option>Not sure yet</option></select></div>
+        <div class="uf-field"><label for="uf-p-start">First turn you'd want covered <span class="uf-tag">optional</span></label>
+          <input class="uf-input" id="uf-p-start" type="date" name="start_date" data-rule="future" data-event aria-describedby="uf-p-start-err">
+          <p class="uf-err" id="uf-p-start-err" hidden>Pick today or a later date.</p></div>
+        <div class="uf-field"><label for="uf-p-window">Usual checkout / check-in <span class="uf-tag">optional</span></label>
+          <select class="uf-input" id="uf-p-window" name="turn_window"><option value="">Choose one</option><option>Checkout 10am, check-in 3pm</option><option>Checkout 11am, check-in 3pm</option><option>Checkout 10am, check-in 2pm</option><option>Tight: under 4 hours between guests</option><option>It varies by listing</option></select></div>
+      </div>
+            <div class="uf-field uf-oc" aria-describedby="uf-p-oc-err" data-group="oc_short_stay_ban">
+        <span class="uf-label" id="uf-p-oc-lbl">Does the building's owners corporation (OC) ban short stays?</span>
+        <div class="uf-pills" role="radiogroup" aria-labelledby="uf-p-oc-lbl">
+          <label class="uf-pill"><input type="radio" name="oc_short_stay_ban" value="No ban" required><span>No ban</span></label>
+          <label class="uf-pill"><input type="radio" name="oc_short_stay_ban" value="Not sure"><span>Not sure</span></label>
+          <label class="uf-pill"><input type="radio" name="oc_short_stay_ban" value="Yes, there is a ban"><span>Yes, there's a ban</span></label>
+        </div>
+        <p class="uf-walk" hidden>We can't take turns in a building where the owners corporation bans short stays. An OC short-stay ban is a walk for the desk, so we can't quote or book this one.</p>
+        <p class="uf-err" id="uf-p-oc-err" hidden>Choose one. If there is an OC ban, we can't take the turn.</p>
+      </div>
+      <div class="uf-field" data-group="linen" aria-describedby="uf-p-linen-err">
+        <span class="uf-label" id="uf-p-linen-lbl">Linen</span>
+        <div class="uf-pills uf-pills-wide" role="radiogroup" aria-labelledby="uf-p-linen-lbl">
+          <label class="uf-pill"><input type="radio" name="linen" value="Host supplies fresh linen on site" required><span>Fresh linen on site<small>My own sets or my linen service</small></span></label>
+          <label class="uf-pill"><input type="radio" name="linen" value="Not sorted yet"><span>Not sorted yet<small>Kwan will tell you what works</small></span></label>
+        </div>
+        <p class="uf-err" id="uf-p-linen-err" hidden>Let us know how linen works.</p>
+      </div>
+      <label class="uf-check"><input type="checkbox" name="same_day" value="Yes"><span>Show same-day prices<small>Only with the contractor's written yes.</small></span></label>
+      <label class="uf-check"><input type="checkbox" name="restock" value="Asked"><span>Ask about restock<small>On written request if the stock is on site.</small></span></label>
+      <div class="uf-price" data-price data-mix-price></div>
+    </fieldset>
+
+    <!-- ===== Step: lot pack (was manager-enquire) ===== -->
+    <fieldset class="uf-step" data-step="lotpack" data-name="The turn">
+      <legend class="uf-h"><span tabindex="-1">The turn</span></legend>
+      <p class="uf-hint">The lot pack is the written job file for one stay. Codes go on the confirm thread, never on a form. The desk holds no keys.</p>
+      <div class="uf-grid">
+        <div class="uf-field"><label for="uf-k-suburb">Suburb</label>
+          <input class="uf-input" id="uf-k-suburb" type="text" name="suburb" required maxlength="80" autocomplete="address-level2" list="uf-suburbs" data-rule="min2" data-cover aria-describedby="uf-k-suburb-cover uf-k-suburb-err">
+          <p class="uf-cover" id="uf-k-suburb-cover" aria-live="polite"></p>
+          <p class="uf-err" id="uf-k-suburb-err" hidden>Add the suburb.</p></div>
+        <div class="uf-field"><label for="uf-k-dwelling">Lot type</label>
+          <select class="uf-input" id="uf-k-dwelling" name="dwelling" required aria-describedby="uf-k-dwelling-err"><option value="">Select</option><option value="unit">Unit / apartment</option><option value="house">House / terrace</option><option value="other">Other — desk quotes</option></select>
+          <p class="uf-err" id="uf-k-dwelling-err" hidden>Choose unit or house.</p></div>
+        <div class="uf-field"><label for="uf-k-unit">Unit / level <span class="uf-tag" data-unit-tag>units only — no codes</span></label>
+          <input class="uf-input" id="uf-k-unit" type="text" name="unit" maxlength="40" placeholder="e.g. 12 / L8" autocomplete="off" data-rule="unit" aria-describedby="uf-k-unit-err">
+          <p class="uf-err" id="uf-k-unit-err" hidden>Add the unit or level (no lockbox codes).</p></div>
+        <div class="uf-field"><label for="uf-k-beds">Beds</label>
+          <select class="uf-input" id="uf-k-beds" name="beds" required data-beds-select aria-describedby="uf-k-beds-err"><option value="">Select</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select>
+          <p class="uf-err" id="uf-k-beds-err" hidden>Beds required.</p></div>
+        <div class="uf-field"><label for="uf-k-checkout">Checkout</label>
+          <input class="uf-input" id="uf-k-checkout" type="datetime-local" name="checkout" required data-event aria-describedby="uf-k-checkout-err">
+          <p class="uf-err" id="uf-k-checkout-err" hidden>Checkout time required.</p></div>
+        <div class="uf-field"><label for="uf-k-checkin">Next check-in</label>
+          <input class="uf-input" id="uf-k-checkin" type="datetime-local" name="checkin" required data-rule="after-checkout" aria-describedby="uf-k-checkin-err">
+          <p class="uf-err" id="uf-k-checkin-err" hidden>Next check-in required, after checkout.</p></div>
+        <div class="uf-field"><label for="uf-k-access">Access</label>
+          <select class="uf-input" id="uf-k-access" name="access" required aria-describedby="uf-k-access-err"><option value="">Select</option><option>Lockbox</option><option>App</option><option>Concierge</option><option>Named person</option></select>
+          <p class="uf-err" id="uf-k-access-err" hidden>Choose lockbox, app, concierge or a named person.</p></div>
+      </div>
+            <div class="uf-field uf-oc" aria-describedby="uf-k-oc-err" data-group="oc_short_stay_ban">
+        <span class="uf-label" id="uf-k-oc-lbl">Does the building's owners corporation (OC) ban short stays?</span>
+        <div class="uf-pills" role="radiogroup" aria-labelledby="uf-k-oc-lbl">
+          <label class="uf-pill"><input type="radio" name="oc_short_stay_ban" value="No ban" required><span>No ban</span></label>
+          <label class="uf-pill"><input type="radio" name="oc_short_stay_ban" value="Not sure"><span>Not sure</span></label>
+          <label class="uf-pill"><input type="radio" name="oc_short_stay_ban" value="Yes, there is a ban"><span>Yes, there's a ban</span></label>
+        </div>
+        <p class="uf-walk" hidden>We can't take turns in a building where the owners corporation bans short stays. An OC short-stay ban is a walk for the desk, so we can't quote or book this one.</p>
+        <p class="uf-err" id="uf-k-oc-err" hidden>Choose one. If there is an OC ban, we can't take the turn.</p>
+      </div>
+      <label class="uf-check"><input type="checkbox" name="same_day" value="yes" data-sameday-auto><span>Same-day extra<small>Window moved after 8pm last night. Only with the contractor's written yes.</small></span></label>
+      <div class="uf-field"><label for="uf-k-notes">Linen / restock / street <span class="uf-tag">optional</span></label>
+        <textarea class="uf-input" id="uf-k-notes" name="notes" rows="3" maxlength="800" data-rule="nocodes" placeholder="Do not paste lockbox codes" aria-describedby="uf-k-notes-err"></textarea>
+        <p class="uf-err" id="uf-k-notes-err" hidden>Please take out any lockbox or door codes.</p></div>
+      <div class="uf-price" data-price></div>
+    </fieldset>
+
+    <!-- ===== Step: events (was events-enquiry) ===== -->
+    <fieldset class="uf-step" data-step="events" data-name="The event">
+      <legend class="uf-h"><span tabindex="-1">The event</span></legend>
+      <div class="uf-grid">
+        <div class="uf-field"><label for="uf-e-event">Event</label>
+          <input class="uf-input" id="uf-e-event" type="text" name="event" required maxlength="120" autocomplete="off" placeholder="e.g. Australian Open" aria-describedby="uf-e-event-err">
+          <p class="uf-err" id="uf-e-event-err" hidden>Name the event.</p></div>
+        <div class="uf-field"><label for="uf-e-dates">Dates</label>
+          <input class="uf-input" id="uf-e-dates" type="text" name="dates" required maxlength="160" autocomplete="off" placeholder="e.g. 20–24 Jan" aria-describedby="uf-e-dates-err">
+          <p class="uf-err" id="uf-e-dates-err" hidden>Add the dates you need covered.</p></div>
+        <div class="uf-field"><label for="uf-e-suburb">Suburb</label>
+          <input class="uf-input" id="uf-e-suburb" type="text" name="suburb" required maxlength="80" autocomplete="address-level2" list="uf-suburbs" data-rule="min2" data-cover aria-describedby="uf-e-suburb-cover uf-e-suburb-err">
+          <p class="uf-cover" id="uf-e-suburb-cover" aria-live="polite"></p>
+          <p class="uf-err" id="uf-e-suburb-err" hidden>Add the suburb.</p></div>
+        <div class="uf-field"><label for="uf-e-beds">Beds</label>
+          <select class="uf-input" id="uf-e-beds" name="beds" required data-beds-select aria-describedby="uf-e-beds-err"><option value="">Choose</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select>
+          <p class="uf-err" id="uf-e-beds-err" hidden>Choose how many bedrooms.</p></div>
+      </div>
+            <div class="uf-field uf-oc" aria-describedby="uf-e-oc-err" data-group="oc_short_stay_ban">
+        <span class="uf-label" id="uf-e-oc-lbl">Does the building's owners corporation (OC) ban short stays?</span>
+        <div class="uf-pills" role="radiogroup" aria-labelledby="uf-e-oc-lbl">
+          <label class="uf-pill"><input type="radio" name="oc_short_stay_ban" value="No ban" required><span>No ban</span></label>
+          <label class="uf-pill"><input type="radio" name="oc_short_stay_ban" value="Not sure"><span>Not sure</span></label>
+          <label class="uf-pill"><input type="radio" name="oc_short_stay_ban" value="Yes, there is a ban"><span>Yes, there's a ban</span></label>
+        </div>
+        <p class="uf-walk" hidden>We can't take turns in a building where the owners corporation bans short stays. An OC short-stay ban is a walk for the desk, so we can't quote or book this one.</p>
+        <p class="uf-err" id="uf-e-oc-err" hidden>Choose one. If there is an OC ban, we can't take the turn.</p>
+      </div>
+      <div class="uf-price" data-price data-event-always></div>
+    </fieldset>
+
+    <!-- ===== Step: photo pack (was photo-pack) ===== -->
+    <fieldset class="uf-step" data-step="pack" data-name="The turn">
+      <legend class="uf-h"><span tabindex="-1">The turn</span></legend>
+      <p class="uf-hint">This send is a pack on a thread, not a claim and not a booking. Prefer the <a href="/app">app thread</a>: packs stay on the job with history.</p>
+      <div class="uf-grid">
+        <div class="uf-field"><label for="uf-f-suburb">Suburb</label>
+          <input class="uf-input" id="uf-f-suburb" type="text" name="suburb" required maxlength="80" autocomplete="address-level2" list="uf-suburbs" data-rule="min2" aria-describedby="uf-f-suburb-err">
+          <p class="uf-err" id="uf-f-suburb-err" hidden>Add the suburb.</p></div>
+        <div class="uf-field"><label for="uf-f-beds">Beds</label>
+          <select class="uf-input" id="uf-f-beds" name="beds" required aria-describedby="uf-f-beds-err"><option value="">Select</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select>
+          <p class="uf-err" id="uf-f-beds-err" hidden>Choose the beds.</p></div>
+        <div class="uf-field uf-wide"><label for="uf-f-checkout">Checkout window <span class="uf-tag">optional</span></label>
+          <input class="uf-input" id="uf-f-checkout" type="datetime-local" name="checkout"></div>
+      </div>
+    </fieldset>
+
+    <fieldset class="uf-step" data-step="photos" data-name="Photos">
+      <legend class="uf-h"><span tabindex="-1">The photos</span></legend>
+      <p class="uf-hint">One still per slot. JPEG, PNG, WebP or HEIC, each under 1.8 MB and all together under 7.5 MB. Do not put lockbox codes in the filename or the notes.</p>
+      <div class="uf-slots">
+        <div class="uf-slot"><label for="uf-f-entry"><strong>01 Entry</strong><span>Door / hall as left</span></label><input class="uf-file" id="uf-f-entry" type="file" name="entry" accept="image/jpeg,image/png,image/webp,image/heic" required data-rule="photo" aria-describedby="uf-f-entry-err"><p class="uf-err" id="uf-f-entry-err" hidden>Add the entry still (under 1.8 MB).</p></div>
+        <div class="uf-slot"><label for="uf-f-bedsstill"><strong>02 Each bed</strong><span>Remade, linen as agreed</span></label><input class="uf-file" id="uf-f-bedsstill" type="file" name="beds_still" accept="image/jpeg,image/png,image/webp,image/heic" required data-rule="photo" aria-describedby="uf-f-bedsstill-err"><p class="uf-err" id="uf-f-bedsstill-err" hidden>Add the beds still (under 1.8 MB).</p></div>
+        <div class="uf-slot"><label for="uf-f-bath"><strong>03 Bathroom</strong><span>Wet area guest-ready</span></label><input class="uf-file" id="uf-f-bath" type="file" name="bathroom" accept="image/jpeg,image/png,image/webp,image/heic" required data-rule="photo" aria-describedby="uf-f-bath-err"><p class="uf-err" id="uf-f-bath-err" hidden>Add the bathroom still (under 1.8 MB).</p></div>
+        <div class="uf-slot"><label for="uf-f-kitchen"><strong>04 Kitchen bench</strong><span>Clear, wipe visible</span></label><input class="uf-file" id="uf-f-kitchen" type="file" name="kitchen" accept="image/jpeg,image/png,image/webp,image/heic" required data-rule="photo" aria-describedby="uf-f-kitchen-err"><p class="uf-err" id="uf-f-kitchen-err" hidden>Add the kitchen still (under 1.8 MB).</p></div>
+        <div class="uf-slot"><label for="uf-f-living"><strong>05 Living</strong><span>Floor and main surfaces</span></label><input class="uf-file" id="uf-f-living" type="file" name="living" accept="image/jpeg,image/png,image/webp,image/heic" required data-rule="photo" aria-describedby="uf-f-living-err"><p class="uf-err" id="uf-f-living-err" hidden>Add the living still (under 1.8 MB).</p></div>
+        <div class="uf-slot"><label for="uf-f-damage"><strong>06 Visible damage</strong><span>Only what is in shot. Write “none” below if the lot is clean.</span></label><input class="uf-file" id="uf-f-damage" type="file" name="damage" accept="image/jpeg,image/png,image/webp,image/heic" data-rule="photo-total" aria-describedby="uf-f-damage-err"><p class="uf-err" id="uf-f-damage-err" hidden>Each still under 1.8 MB and all six under 7.5 MB.</p></div>
+      </div>
+      <div class="uf-field"><label for="uf-f-notes">Notes <span class="uf-tag">optional — no codes</span></label>
+        <textarea class="uf-input" id="uf-f-notes" name="notes" rows="3" maxlength="800" data-rule="nocodes" placeholder="Damage none / one-line flag." aria-describedby="uf-f-notes-err"></textarea>
+        <p class="uf-err" id="uf-f-notes-err" hidden>Please take out any lockbox or door codes.</p></div>
+    </fieldset>
+
+    <!-- ===== Step: general enquiry ===== -->
+    <fieldset class="uf-step" data-step="general" data-name="Your message">
+      <legend class="uf-h"><span tabindex="-1">Your message</span></legend>
+      <div class="uf-field"><label for="uf-g-suburb">Suburb <span class="uf-tag">optional</span></label>
+        <input class="uf-input" id="uf-g-suburb" type="text" name="suburb" maxlength="200" autocomplete="address-level2" list="uf-suburbs" data-cover aria-describedby="uf-g-suburb-cover">
+        <p class="uf-cover" id="uf-g-suburb-cover" aria-live="polite"></p></div>
+      <div class="uf-field"><label for="uf-g-notes">How can the desk help?</label>
+        <textarea class="uf-input" id="uf-g-notes" name="notes" rows="4" required maxlength="800" data-rule="msg" placeholder="No lockbox or door codes, please." aria-describedby="uf-g-notes-err"></textarea>
+        <p class="uf-err" id="uf-g-notes-err" hidden>Add a short message (and no lockbox or door codes).</p></div>
+    </fieldset>
+
+    <!-- ===== Step: manager details + send ===== -->
+    <fieldset class="uf-step" data-step="details" data-name="Your details">
+      <legend class="uf-h"><span tabindex="-1">Your details</span></legend>
+      <div class="uf-grid">
+        <div class="uf-field" data-only="listing-quote portfolio events general photo-pack lot-pack"><label for="uf-d-name">Your name <span class="uf-tag" data-opt-for="events photo-pack lot-pack">optional</span></label>
+          <input class="uf-input" id="uf-d-name" type="text" name="name" maxlength="80" autocomplete="name" data-req-for="listing-quote portfolio general" aria-describedby="uf-d-name-err">
+          <p class="uf-err" id="uf-d-name-err" hidden>Add your name so we know who to reply to.</p></div>
+        <div class="uf-field" data-only="listing-quote portfolio"><label for="uf-d-company">Company <span class="uf-tag">optional</span></label>
+          <input class="uf-input" id="uf-d-company" type="text" name="company" maxlength="120" autocomplete="organization"></div>
+        <div class="uf-field"><label for="uf-d-email">Email</label>
+          <input class="uf-input" id="uf-d-email" type="email" name="email" required maxlength="120" autocomplete="email" inputmode="email" placeholder="you@agency.com.au" data-rule="email" aria-describedby="uf-d-email-hint uf-d-email-err">
+          <p class="uf-hint" id="uf-d-email-hint">Kwan replies here.</p>
+          <p class="uf-err" id="uf-d-email-err" hidden>Add an email we can reply to, like you@agency.com.au.</p></div>
+        <div class="uf-field" data-only="listing-quote portfolio events general photo-pack"><label for="uf-d-mobile">Mobile <span class="uf-tag">optional</span></label>
+          <input class="uf-input" id="uf-d-mobile" type="tel" name="mobile" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="04xx xxx xxx" data-rule="au-mobile-opt" aria-describedby="uf-d-mobile-err">
+          <p class="uf-err" id="uf-d-mobile-err" hidden>Use an Australian mobile, like 0412 345 678.</p></div>
+        <div class="uf-field" data-only="lot-pack"><label for="uf-d-phone">Phone</label>
+          <input class="uf-input" id="uf-d-phone" type="tel" name="phone" required maxlength="24" autocomplete="tel" inputmode="tel" placeholder="04xx xxx xxx or 03 xxxx xxxx" data-rule="au-phone" aria-describedby="uf-d-phone-err">
+          <p class="uf-err" id="uf-d-phone-err" hidden>Use an Australian mobile or landline.</p></div>
+        <div class="uf-field" data-only="listing-quote portfolio"><label for="uf-d-heard">How did you hear about Inner Turn? <span class="uf-tag">optional</span></label>
+          <select class="uf-input" id="uf-d-heard" name="heard_about"><option value="">Choose one</option><option>Email from Inner Turn</option><option>Google search</option><option>Referred by someone</option><option>Social media</option><option>Something else</option></select></div>
+        <div class="uf-field uf-wide" data-only="portfolio events"><label for="uf-d-notes">Anything else? <span class="uf-tag">optional</span></label>
+          <textarea class="uf-input" id="uf-d-notes" name="notes" rows="3" maxlength="800" data-rule="nocodes" placeholder="Building rules, concierge, linen. Access type only: no codes." aria-describedby="uf-d-notes-err"></textarea>
+          <p class="uf-err" id="uf-d-notes-err" hidden>Please take out any lockbox or door codes.</p></div>
+      </div>
+      <div class="uf-summary" id="uf-summary" aria-live="polite"></div>
+      <p class="uf-keep" data-only="listing-quote portfolio lot-pack events general"><strong>You keep the guest thread.</strong> Listing, PMS and guest chat stay with you. The photo pack lands on your thread before the next guest.</p>
+    </fieldset>
+
+    <!-- ===== Cleaner path (was cleaner-file) ===== -->
+    <fieldset class="uf-step" data-step="c-you" data-name="About you">
+      <legend class="uf-h"><span tabindex="-1">Join the FILE</span></legend>
+      <div class="uf-file-req">
+        <p><strong>Before any job is offered, every contractor on FILE has:</strong></p>
+        <ul><li>an active ABN</li><li>current public liability insurance (certificate of currency)</li><li>written rates</li></ul>
+        <p>The desk checks your ABN and insurance by email. Going on file is not a job offer, and you can say no to any turn.</p>
+        <p class="uf-switch">Already on file and sending a photo pack? <button type="button" class="uf-link" data-switch="photo-pack">Send a photo pack instead</button></p>
+      </div>
+      <div class="uf-grid">
+        <div class="uf-field"><label for="cf-name">Full name</label>
+          <input class="uf-input" id="cf-name" name="name" type="text" required maxlength="80" autocomplete="name" data-rule="min2" aria-describedby="cf-name-err">
+          <p class="uf-err" id="cf-name-err" hidden>Add your full name.</p></div>
+        <div class="uf-field"><label for="cf-mobile">Mobile</label>
+          <input class="uf-input" id="cf-mobile" name="mobile" type="tel" required maxlength="20" inputmode="tel" autocomplete="tel" placeholder="04xx xxx xxx" data-rule="au-mobile" aria-describedby="cf-mobile-err">
+          <p class="uf-err" id="cf-mobile-err" hidden>Use an Australian mobile, like 0412 345 678.</p></div>
+        <div class="uf-field uf-wide"><label for="cf-email">Email</label>
+          <input class="uf-input" id="cf-email" name="email" type="email" required maxlength="120" inputmode="email" autocomplete="email" data-rule="email" aria-describedby="cf-email-hint cf-email-err">
+          <p class="uf-hint" id="cf-email-hint">The desk replies here.</p>
+          <p class="uf-err" id="cf-email-err" hidden>Add an email we can reply to.</p></div>
+      </div>
+    </fieldset>
+
+    <fieldset class="uf-step" data-step="c-biz" data-name="ABN and insurance">
+      <legend class="uf-h"><span tabindex="-1">ABN and insurance</span></legend>
+      <div class="uf-grid">
+        <div class="uf-field"><label for="cf-trading">Business name</label>
+          <input class="uf-input" id="cf-trading" name="trading_name" type="text" required maxlength="120" autocomplete="organization" data-rule="min2" aria-describedby="cf-trading-hint cf-trading-err">
+          <p class="uf-hint" id="cf-trading-hint">The name on your ABN, or your trading name. It stays on the file.</p>
+          <p class="uf-err" id="cf-trading-err" hidden>Add your business name.</p></div>
+        <div class="uf-field"><label for="cf-abn">ABN</label>
+          <input class="uf-input" id="cf-abn" name="abn" type="text" required maxlength="14" inputmode="numeric" autocomplete="off" placeholder="11 digits" data-rule="abn" aria-describedby="cf-abn-hint cf-abn-err">
+          <p class="uf-hint" id="cf-abn-hint">11 digits. Spaces are fine.</p>
+          <p class="uf-err" id="cf-abn-err" hidden>That isn't a valid 11-digit ABN. Check it on the ABN Lookup.</p></div>
+        <div class="uf-field"><label for="cf-insurer">Public liability insurer</label>
+          <input class="uf-input" id="cf-insurer" name="insurer" type="text" required maxlength="120" autocomplete="off" data-rule="min2" aria-describedby="cf-insurer-err">
+          <p class="uf-err" id="cf-insurer-err" hidden>Add the name of your insurer.</p></div>
+        <div class="uf-field"><label for="cf-expiry">Policy expiry date</label>
+          <input class="uf-input" id="cf-expiry" name="insurance_expiry" type="date" required data-rule="future-req" aria-describedby="cf-expiry-err">
+          <p class="uf-err" id="cf-expiry-err" hidden>Add an expiry date that hasn't passed yet.</p></div>
+        <div class="uf-field uf-wide"><label for="cf-policy">Certificate of currency (public liability) <span class="uf-tag">optional if you confirm below</span></label>
+          <input class="uf-file" id="cf-policy" name="policy_file" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-rule="file4" aria-describedby="cf-policy-hint cf-policy-err">
+          <p class="uf-hint" id="cf-policy-hint">PDF or photo, under 4 MB. Or confirm below and email it to the desk.</p>
+          <p class="uf-err" id="cf-policy-err" hidden>That file is over 4 MB. Try a smaller copy, or leave it off and email it.</p></div>
+      </div>
+      <label class="uf-check" data-group="coc_confirm"><input id="cf-coc-box" type="checkbox" name="coc_confirm" value="Attached or will email" required aria-describedby="cf-coc-err"><span>I confirm my current public liability certificate of currency is attached, or I will email it to desk@innerturn.com.au.</span></label>
+      <p class="uf-err" id="cf-coc-err" hidden>Attach the certificate, or confirm you will email it.</p>
+      <div class="uf-field" data-group="police_check" aria-describedby="cf-police-err">
+        <span class="uf-label" id="cf-police-lbl">Do you have a current National Police Check?</span>
+        <div class="uf-pills" role="radiogroup" aria-labelledby="cf-police-lbl">
+          <label class="uf-pill"><input type="radio" name="police_check" value="Yes" required><span>Yes</span></label>
+          <label class="uf-pill"><input type="radio" name="police_check" value="No"><span>No</span></label>
+          <label class="uf-pill"><input type="radio" name="police_check" value="Getting one"><span>Getting one</span></label>
+        </div>
+        <p class="uf-hint">Welcome but not required.</p>
+        <p class="uf-err" id="cf-police-err" hidden>Choose yes, no or getting one.</p>
+      </div>
+      <div class="uf-field"><label for="cf-police-file">Police check upload <span class="uf-tag">optional</span></label>
+        <input class="uf-file" id="cf-police-file" name="police_check_file" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-rule="file4-total" aria-describedby="cf-police-file-err">
+        <p class="uf-err" id="cf-police-file-err" hidden>That file is over 4 MB, or the two files together are too big to send. Try a smaller copy, or leave it off and email it.</p></div>
+    </fieldset>
+
+    <fieldset class="uf-step" data-step="c-areas" data-name="Areas and rates">
+      <legend class="uf-h"><span tabindex="-1">Areas, times and rates</span></legend>
+      <div class="uf-field" data-group="areas[]" aria-describedby="cf-areas-err">
+        <span class="uf-label" id="cf-areas-lbl">Suburbs or areas you can cover <span class="uf-tag">tick all that apply</span></span>
+        <div class="uf-pills" role="group" aria-labelledby="cf-areas-lbl">
+          <label class="uf-pill"><input type="checkbox" name="areas[]" value="CBD and inner" required><span>CBD and inner</span></label>
+          <label class="uf-pill"><input type="checkbox" name="areas[]" value="South-east"><span>South-east</span></label>
+          <label class="uf-pill"><input type="checkbox" name="areas[]" value="Bayside"><span>Bayside</span></label>
+          <label class="uf-pill"><input type="checkbox" name="areas[]" value="Eastern"><span>Eastern</span></label>
+          <label class="uf-pill"><input type="checkbox" name="areas[]" value="Northern"><span>Northern</span></label>
+          <label class="uf-pill"><input type="checkbox" name="areas[]" value="Western"><span>Western</span></label>
+          <label class="uf-pill"><input type="checkbox" name="areas[]" value="Mornington Peninsula"><span>Mornington Peninsula</span></label>
+          <label class="uf-pill"><input type="checkbox" name="areas[]" value="Other" data-other><span>Other</span></label>
+        </div>
+        <p class="uf-err" id="cf-areas-err" hidden>Tick at least one area.</p>
+      </div>
+      <div class="uf-field" data-other-wrap hidden><label for="cf-other">Other areas <span class="uf-tag">optional</span></label>
+        <input class="uf-input" id="cf-other" name="areas_other" type="text" maxlength="160" placeholder="e.g. Geelong, Dandenong Ranges"></div>
+      <div class="uf-field" data-group="availability[]" aria-describedby="cf-avail-err">
+        <span class="uf-label" id="cf-avail-lbl">Days and times available <span class="uf-tag">tick all that apply</span></span>
+        <div class="uf-pills" role="group" aria-labelledby="cf-avail-lbl">
+          <label class="uf-pill"><input type="checkbox" name="availability[]" value="Weekday mornings" required><span>Weekday mornings</span></label>
+          <label class="uf-pill"><input type="checkbox" name="availability[]" value="Weekday afternoons"><span>Weekday afternoons</span></label>
+          <label class="uf-pill"><input type="checkbox" name="availability[]" value="Weekends"><span>Weekends</span></label>
+          <label class="uf-pill"><input type="checkbox" name="availability[]" value="Same-day callouts"><span>Same-day callouts</span></label>
+        </div>
+        <p class="uf-hint">You can still say no to any turn.</p>
+        <p class="uf-err" id="cf-avail-err" hidden>Tick at least one time you're usually free.</p>
+      </div>
+      <p class="uf-hint">Your rates in Australian dollars for a standard changeover, including the photo pack. The pay for each turn is still confirmed in the written offer before you accept.</p>
+      <div class="uf-grid uf-grid-4">
+        <div class="uf-field"><label for="cf-rate1">1-bed rate (AUD)</label>
+          <input class="uf-input" id="cf-rate1" name="rate1" type="number" inputmode="decimal" required min="1" max="9999" step="0.01" autocomplete="off" data-rule="rate" aria-describedby="cf-rate1-err">
+          <p class="uf-err" id="cf-rate1-err" hidden>Add your 1-bed rate in Australian dollars.</p></div>
+        <div class="uf-field"><label for="cf-rate2">2-bed rate (AUD)</label>
+          <input class="uf-input" id="cf-rate2" name="rate2" type="number" inputmode="decimal" required min="1" max="9999" step="0.01" autocomplete="off" data-rule="rate" aria-describedby="cf-rate2-err">
+          <p class="uf-err" id="cf-rate2-err" hidden>Add your 2-bed rate in Australian dollars.</p></div>
+        <div class="uf-field"><label for="cf-rate3">3-bed rate (AUD)</label>
+          <input class="uf-input" id="cf-rate3" name="rate3" type="number" inputmode="decimal" required min="1" max="9999" step="0.01" autocomplete="off" data-rule="rate" aria-describedby="cf-rate3-err">
+          <p class="uf-err" id="cf-rate3-err" hidden>Add your 3-bed rate in Australian dollars.</p></div>
+        <div class="uf-field"><label for="cf-rate4">4-bed rate (AUD) <span class="uf-tag">optional</span></label>
+          <input class="uf-input" id="cf-rate4" name="rate4" type="number" inputmode="decimal" min="1" max="9999" step="0.01" autocomplete="off" data-rule="rate-opt" aria-describedby="cf-rate4-err">
+          <p class="uf-err" id="cf-rate4-err" hidden>Use Australian dollars, or leave 4-bed blank.</p></div>
+      </div>
+      <div class="uf-field" data-group="gst" aria-describedby="cf-gst-err">
+        <span class="uf-label" id="cf-gst-lbl">Are these rates GST in or GST out?</span>
+        <div class="uf-pills" role="radiogroup" aria-labelledby="cf-gst-lbl">
+          <label class="uf-pill"><input type="radio" name="gst" value="Included" required><span>GST included</span></label>
+          <label class="uf-pill"><input type="radio" name="gst" value="On top"><span>GST on top</span></label>
+          <label class="uf-pill"><input type="radio" name="gst" value="Not registered"><span>Not registered for GST</span></label>
+        </div>
+        <p class="uf-err" id="cf-gst-err" hidden>Choose whether GST is included, on top, or you are not registered.</p>
+      </div>
+    </fieldset>
+
+    <fieldset class="uf-step" data-step="c-send" data-name="Experience and send">
+      <legend class="uf-h"><span tabindex="-1">Experience and send</span></legend>
+      <div class="uf-field" data-group="experience" aria-describedby="cf-exp-err">
+        <span class="uf-label" id="cf-exp-lbl">Short-stay or Airbnb turnover experience</span>
+        <div class="uf-pills" role="radiogroup" aria-labelledby="cf-exp-lbl">
+          <label class="uf-pill"><input type="radio" name="experience" value="None" required><span>None</span></label>
+          <label class="uf-pill"><input type="radio" name="experience" value="Under 1 year"><span>Under 1 year</span></label>
+          <label class="uf-pill"><input type="radio" name="experience" value="1–3 years"><span>1–3 years</span></label>
+          <label class="uf-pill"><input type="radio" name="experience" value="3+ years"><span>3+ years</span></label>
+        </div>
+        <p class="uf-err" id="cf-exp-err" hidden>Choose one.</p>
+      </div>
+      <div class="uf-field" data-group="linen" aria-describedby="cf-linen-err">
+        <span class="uf-label" id="cf-linen-lbl">Can you handle linen pickup or laundry?</span>
+        <div class="uf-pills" role="radiogroup" aria-labelledby="cf-linen-lbl">
+          <label class="uf-pill"><input type="radio" name="linen" value="Yes" required><span>Yes</span></label>
+          <label class="uf-pill"><input type="radio" name="linen" value="No"><span>No</span></label>
+        </div>
+        <p class="uf-hint">Most turns use the host's linen on site.</p>
+        <p class="uf-err" id="cf-linen-err" hidden>Choose yes or no.</p>
+      </div>
+      <div class="uf-field" data-group="vehicle" aria-describedby="cf-vehicle-err">
+        <span class="uf-label" id="cf-vehicle-lbl">Do you have your own vehicle?</span>
+        <div class="uf-pills" role="radiogroup" aria-labelledby="cf-vehicle-lbl">
+          <label class="uf-pill"><input type="radio" name="vehicle" value="Yes" required><span>Yes</span></label>
+          <label class="uf-pill"><input type="radio" name="vehicle" value="No"><span>No</span></label>
+        </div>
+        <p class="uf-err" id="cf-vehicle-err" hidden>Choose yes or no.</p>
+      </div>
+      <div class="uf-field"><label for="cf-notes">Anything else we should know <span class="uf-tag">optional</span></label>
+        <textarea class="uf-input" id="cf-notes" name="notes" rows="3" maxlength="800" placeholder="Other work you do, languages, how much notice you need"></textarea></div>
+      <label class="uf-check" data-group="consent"><input id="cf-consent" type="checkbox" name="consent" value="Yes" required aria-describedby="cf-consent-err"><span>I understand going on file is not a job offer and I am an independent contractor.</span></label>
+      <p class="uf-err" id="cf-consent-err" hidden>Tick this box to send your details.</p>
+    </fieldset>
+
+    <datalist id="uf-suburbs"><option value="Richmond"><option value="South Yarra"><option value="Southbank"><option value="Docklands"><option value="East Melbourne"><option value="Fitzroy"><option value="Collingwood"><option value="St Kilda"></datalist>
+
+    <p class="uf-lead" id="uf-lead" hidden role="note"><span aria-hidden="true">ⓘ</span><span id="uf-lead-body"><strong>This is a lead, not a booking.</strong> A turn is only booked once you've sent a lot pack, confirmed in writing, and a contractor on file has said yes.</span></p>
+    <div class="uf-nav">
+      <button type="button" class="uf-btn uf-btn-ghost" data-back hidden>Back</button>
+      <button type="button" class="uf-btn" data-next>Next</button>
+      <button type="submit" class="uf-btn" id="uf-send" hidden>Send</button>
+    </div>
+    <p class="uf-send-err" id="uf-send-err" role="alert" hidden></p>
+    <p class="uf-fine">We use your details only to reply to this enquiry. GST not charged. See our <a href="/privacy">privacy policy</a>.</p>
+  </form>
+</div>
+</section>
+<!-- enquiry:end -->
       <p class="em-fine">Quiet after send? Email <a href="mailto:desk@innerturn.com.au?subject=South%20Yarra%20+%20beds%20+%20checkout%20time">desk@innerturn.com.au</a> once. Phone <a href="tel:+61451224857">0451 224 857</a> only if the window is inside 24 hours.</p>
     </section>
     <section class="em-scene" id="scene-faq">
@@ -236,5 +672,6 @@ EVENT WEEKS        +25%</pre>
   <nav class="foot-areas" aria-label="Areas we cover"><small>Areas we cover</small><a href="/pricing">Pricing</a><a href="/quote">Free listing quote</a><a href="/quoted-jobs">Quoted jobs</a><a href="/areas">Areas</a><a href="/how-it-works">How it books</a><a href="/trust">Trust</a><a href="/events">Event weeks</a><a href="/richmond">Richmond</a><a href="/south-yarra" aria-current="page">South Yarra</a><a href="/docklands">Docklands</a><a href="/east-melbourne">East Melbourne</a><a href="/fitzroy">Fitzroy</a><a href="/collingwood">Collingwood</a><a href="/st-kilda">St Kilda</a><a href="/southbank">Southbank</a></nav>
 </footer>
 <script src="/inner-turn.js" defer></script>
+<script src="/enquiry.v1.js" defer></script>
 </body>
 </html>
