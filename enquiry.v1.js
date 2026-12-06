@@ -33,7 +33,7 @@
   const inEvent = (d) => (d ? EVENTS.find((w) => d >= w.start && d <= w.end) || null : null);
   const ON_CARD = ['richmond', 'south yarra', 'southbank', 'docklands', 'east melbourne', 'fitzroy', 'collingwood', 'st kilda', 'saint kilda'];
   const ON_CARD_PC = ['3121', '3141', '3006', '3008', '3002', '3065', '3066', '3182'];
-  const QUOTED = ['melbourne', 'cbd', 'carlton', 'brunswick', 'prahran', 'windsor', 'port melbourne', 'elwood', 'hawthorn', 'abbotsford', 'cremorne'];
+  const QUOTED = ['melbourne', 'cbd', 'carlton', 'brunswick', 'prahran', 'windsor', 'port melbourne', 'elwood', 'hawthorn', 'abbotsford', 'cremorne', 'middle park'];
   function coverage(v) {
     const s = String(v || '').toLowerCase().trim();
     if (!s) return { band: '', msg: '' };
@@ -394,7 +394,7 @@
   }
 
   /* ---------- page presets ---------- */
-  const SUBURBS = { richmond: 'Richmond', 'south-yarra': 'South Yarra', southbank: 'Southbank', docklands: 'Docklands', 'east-melbourne': 'East Melbourne', fitzroy: 'Fitzroy', collingwood: 'Collingwood', 'st-kilda': 'St Kilda' };
+  const SUBURBS = { richmond: 'Richmond', 'south-yarra': 'South Yarra', southbank: 'Southbank', docklands: 'Docklands', 'east-melbourne': 'East Melbourne', fitzroy: 'Fitzroy', collingwood: 'Collingwood', 'st-kilda': 'St Kilda', 'middle-park': 'Middle Park' };
   const path = (location.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/');
   const slug = path.slice(1);
   const qs = new URLSearchParams(location.search);
