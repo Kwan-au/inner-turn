@@ -647,3 +647,10 @@
   for = "/dash-boot.v2.js"
   [headers.values]
     Cache-Control = "no-store, max-age=0"
+
+# llms.txt must be served as text/plain (not HTML). Do not list this file in the sitemap.
+[[headers]]
+  for = "/llms.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+    Cache-Control = "public, max-age=0, must-revalidate"
