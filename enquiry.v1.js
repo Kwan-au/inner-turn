@@ -49,6 +49,7 @@
     'lot-pack': ['who', 'need', 'multi', 'lotpack', 'details'],
     multi: ['who', 'need', 'multi', '?', 'details'],
     events: ['who', 'need', 'events', 'details'],
+    contract: ['who', 'need', 'portfolio', 'details'],
     'photo-pack': ['who', 'need', 'pack', 'photos', 'details'],
     'photo-pack-c': ['who', 'pack', 'photos', 'details'],
     general: ['who', 'need', 'general', 'details'],
@@ -73,12 +74,15 @@
     if (aud.value === 'cleaner') return 'cleaner-file';
     const need = $('[name="need"]:checked');
     if (!need) return 'manager';
+    if (need.dataset.type === 'contract') return 'portfolio';
     if (need.dataset.type !== 'multi') return need.dataset.type;
     const lk = $('[name="lot_kind"]:checked');
     return lk ? lk.dataset.type : 'multi';
   }
   function seq() {
     const t = type();
+    const need = $('[name="need"]:checked');
+    if (need && need.dataset.type === 'contract') return PATHS.contract;
     if (t === 'photo-pack' && switchedPack) return PATHS['photo-pack-c'];
     return PATHS[t];
   }
@@ -458,10 +462,12 @@
     const aud = (checked('audience') || {}).value || '';
     setH('enquiry_type', t);
     setH('source', path === '/' ? 'home-quote' : path === '/quote' ? 'quote-page' : slug);
+    const contract = ($('[name="need"]:checked') || {}).dataset?.type === 'contract';
     const INTEREST = { 'listing-quote': 'Single listing turns', portfolio: 'Portfolio or overflow cover', events: 'Event-week capacity' };
     setH('interest', form.elements.job_type.value === 'quoted' && t === 'listing-quote' ? 'Quoted job: bigger place or outside our suburbs' : (INTEREST[t] || ''));
     if (!['listing-quote', 'portfolio', 'lot-pack', 'events'].includes(t)) { setH('job_type', ''); ['est_base', 'est_same_day', 'est_event', 'est_event_uplift', 'est_per_turn', 'est_trial_note', 'coverage_band'].forEach((n) => setH(n, '')); }
     if (t !== 'lot-pack') ['quote_base', 'quote_sameday', 'quote_event', 'quote_total'].forEach((n) => setH(n, ''));
+    if (contract) { setH('enquiry_type', 'portfolio'); setH('job_type', 'quoted'); setH('interest', 'contract'); }
     const val = (n) => { const el = $$(`[name="${n}"]`).find((x) => !x.matches(':disabled') && x.value); return el ? el.value.trim() : ''; };
     setH('contact', val('email') || val('mobile') || val('phone'));
     sending = true; btnSend.disabled = true; const label = btnSend.textContent; btnSend.textContent = 'Sending…';
