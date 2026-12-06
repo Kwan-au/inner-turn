@@ -1,0 +1,40 @@
+/* Theme layer for the free listing quote (.lq2). Loaded AFTER /quote-embed.v1.css.
+   Colour, container and spacing only: no display/visibility rules on steps, no class renames,
+   nothing the form script reads. Dark mode keeps the form's own palette, blended to the page. */
+.quote-frame .lq2{border-top:0;padding:0 0 clamp(48px,8vw,96px);scroll-margin-top:84px}
+.quote-frame .lq2 .wrap{max-width:var(--shell);padding-inline:var(--gutter)}
+.quote-frame .lq2 .layout{gap:clamp(20px,3vw,32px)}
+.quote-frame .lq2 .step,.quote-frame .lq2 .estimate,.quote-frame .lq2 .done{border-radius:var(--radius);box-shadow:var(--shadow)}
+
+/* dark: match page surfaces */
+:root[data-theme="dark"] .lq2{--bg:#0e0d0b;--surface:#1a1814;--surface-2:#211e19;--line:#3a342c}
+
+/* light */
+:root[data-theme="light"] .lq2{
+  --bg:#f6f4ef; --surface:#ffffff; --surface-2:#faf8f4; --line:#d6cebf;
+  --text:#1c1a16; --soft:#3d3a33; --muted:#5d584e;
+  --gold:#7a5418; --gold-2:#9a7434; --err:#b42318; --ok:#1f6b3a; --focus:#1c1a16;
+}
+:root[data-theme="light"] .lq2 .lead-only{background:#f1e7d3}
+:root[data-theme="light"] .lq2 .eye:hover{background:#f3eee4}
+:root[data-theme="light"] .lq2 .eye[aria-expanded="true"]{background:#f1e7d3;color:#1c1a16}
+:root[data-theme="light"] .lq2 input[type=text],
+:root[data-theme="light"] .lq2 input[type=email],
+:root[data-theme="light"] .lq2 input[type=tel],
+:root[data-theme="light"] .lq2 input[type=number],
+:root[data-theme="light"] .lq2 input[type=date],
+:root[data-theme="light"] .lq2 select,
+:root[data-theme="light"] .lq2 textarea{background:#ffffff}
+:root[data-theme="light"] .lq2 form input,
+:root[data-theme="light"] .lq2 form select,
+:root[data-theme="light"] .lq2 form textarea{background:#ffffff!important}
+:root[data-theme="light"] .lq2 form input[type=radio],
+:root[data-theme="light"] .lq2 form input[type=checkbox]{background:none!important}
+:root[data-theme="light"] .lq2 input::placeholder,
+:root[data-theme="light"] .lq2 textarea::placeholder{color:#6b665c}
+:root[data-theme="light"] .lq2 .err-summary{background:#fdecea}
+:root[data-theme="light"] .lq2 .btn{color:#ffffff}
+:root[data-theme="light"] .lq2 .btn.ghost{color:var(--gold);background:transparent}
+:root[data-theme="light"] .lq2 .btn.ghost:hover{background:#f1e7d3}
+:root[data-theme="light"] .lq2 .estimate .warn{background:#f1e7d3;color:#1c1a16}
+:root[data-theme="light"] .lq2 :focus-visible{outline-color:#7a5418}
