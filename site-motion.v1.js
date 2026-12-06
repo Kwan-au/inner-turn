@@ -10,7 +10,7 @@
     '.path-split > article', '.compare-grid > article', '.process ol > li', '.process > li', '.trust-strip li', '.reel > article',
     '.cuts > article', 'ol.hour > li', '.area-card', '.areas-grid > article', 'main.legal > h2', 'main.legal > ul', 'main.legal > ol',
     'main.legal > p', 'main.legal > aside', 'main.legal > .pack-grid > figure', 'main.legal > section', '.em-scene', '.em-scene > *',
-    'main > section.section', '.file-trust', '.quoted-callout', '.faq details', 'section details', '.th-card', 'main .card', '.packages > .package'
+    'main > section.section', '.file-trust', '.quoted-callout', '.faq details', 'section details', '.th-card', 'main .card', '.packages > .package', '.suburb-photo'
   ].join(',');
   const LIST_X = /area-card|details/;
   const blocked = (el) => !!(el.closest('form, header, footer, #site-foot, #drawer, #event-bar, .lq2, #lq, .em-hero, .areas-hero, .hero, .skip, [data-no-motion]') || el.querySelector('form'));

@@ -1,0 +1,22 @@
+# Suburb photographs: credits and licences
+
+All images are from Wikimedia Commons, licensed for commercial use. Cropped to 3:2 and resized (AVIF/WebP/JPG); no other changes. Where the licence is CC BY or CC BY-SA, a visible credit sits under the image on the page. Sourced and checked 6 Dec 2026 (AEDT).
+
+| File | Suburb | Shows | Author | Licence | Source |
+|---|---|---|---|---|---|
+| assets/img/suburbs/richmond-1-*.{avif,webp,jpg} | Richmond | Swan Street, Richmond | Tangerineduel | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://commons.wikimedia.org/wiki/File:Swan_Street_Richmond_2019-09-16.jpg |
+| assets/img/suburbs/richmond-2-*.{avif,webp,jpg} | Richmond | Richmond Town Hall | Mattinbgn | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://commons.wikimedia.org/wiki/File:Richmond_Town_Hall_001.JPG |
+| assets/img/suburbs/south-yarra-1-*.{avif,webp,jpg} | South Yarra | Chapel Street, South Yarra | Donaldytong | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://commons.wikimedia.org/wiki/File:Chapel_St_in_South_Yarra.jpg |
+| assets/img/suburbs/south-yarra-2-*.{avif,webp,jpg} | South Yarra | South Yarra skyline | Philip Mallis | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) | https://commons.wikimedia.org/wiki/File:South_Yarra_skyline_in_September_2019.jpg |
+| assets/img/suburbs/southbank-1-*.{avif,webp,jpg} | Southbank | Southbank Promenade | Nick-D | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | https://commons.wikimedia.org/wiki/File:Southbank_Promenade_September_2018.jpg |
+| assets/img/suburbs/southbank-2-*.{avif,webp,jpg} | Southbank | Southbank and Eureka Tower | Dietmar Rabich | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | https://commons.wikimedia.org/wiki/File:Melbourne_(AU),_Southbank_--_2019_--_1417.jpg |
+| assets/img/suburbs/docklands-1-*.{avif,webp,jpg} | Docklands | Webb Bridge, Docklands | a.canvas.of.light | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | https://commons.wikimedia.org/wiki/File:Docklands_and_Webb_Bridge_(15396739824).jpg |
+| assets/img/suburbs/docklands-2-*.{avif,webp,jpg} | Docklands | Victoria Harbour, Docklands | Rexness | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) | https://commons.wikimedia.org/wiki/File:Victoria_Harbour,_Docklands,_Melbourne_Australia_(4588018134).jpg |
+| assets/img/suburbs/east-melbourne-1-*.{avif,webp,jpg} | East Melbourne | St Patrick's Cathedral, East Melbourne | Johntorcasio | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | https://commons.wikimedia.org/wiki/File:St_Patrick%27s_Cathedral_east_end.jpg |
+| assets/img/suburbs/east-melbourne-2-*.{avif,webp,jpg} | East Melbourne | Fitzroy Gardens, East Melbourne | Shkuru Afshar | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | https://commons.wikimedia.org/wiki/File:The_Mound_and_Pond,_Fitzroy_Gardens-South_east_view.jpg |
+| assets/img/suburbs/fitzroy-1-*.{avif,webp,jpg} | Fitzroy | Brunswick Street, Fitzroy | Mat Connolley (Matnkat) | [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) | https://commons.wikimedia.org/wiki/File:Brunswick_Street,_Fitzroy,_Victoria,_Australia.jpg |
+| assets/img/suburbs/fitzroy-2-*.{avif,webp,jpg} | Fitzroy | Gertrude Street, Fitzroy | Nick-D | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | https://commons.wikimedia.org/wiki/File:Buildings_on_Gertrude_Street_December_2020.jpg |
+| assets/img/suburbs/collingwood-1-*.{avif,webp,jpg} | Collingwood | Stanley Street, Collingwood | Redtree21 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | https://commons.wikimedia.org/wiki/File:Foy_%26_Gibson_Warehouse_Stanley_Street_Collingwood.jpg |
+| assets/img/suburbs/collingwood-2-*.{avif,webp,jpg} | Collingwood | Collingwood Yards | Carltonian123 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | https://commons.wikimedia.org/wiki/File:Collingwood_Yards_entrance.jpg |
+| assets/img/suburbs/st-kilda-1-*.{avif,webp,jpg} | St Kilda | Luna Park, St Kilda | Donaldytong | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | https://commons.wikimedia.org/wiki/File:Melbourne_Luna_Park_at_Dusk.jpg |
+| assets/img/suburbs/st-kilda-2-*.{avif,webp,jpg} | St Kilda | St Kilda Pier pavilion | Dietmar Rabich | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | https://commons.wikimedia.org/wiki/File:Melbourne_(AU),_St_Kilda_Pier,_Pavilion_--_2019_--_1594.jpg |
