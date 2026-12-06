@@ -36,7 +36,7 @@
 @keyframes uf-in{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
 .uf-h{padding:0;margin:0 0 14px;font-size:clamp(1.2rem,3.6vw,1.45rem);font-weight:700;line-height:1.25;color:var(--uf-ink)}
 .uf-h > span:focus{outline:none}
-.uf-h > span:focus-visible{outline:2px solid var(--uf-acc);outline-offset:4px;border-radius:4px}
+.uf-h > span:focus-visible{outline:none}
 .uf-field{margin:0 0 16px;min-width:0}
 .uf-grid{display:grid;grid-template-columns:1fr;gap:0 16px}
 @media (min-width:640px){.uf-grid{grid-template-columns:1fr 1fr}.uf-grid .uf-wide{grid-column:1/-1}.uf-grid-4{grid-template-columns:repeat(4,1fr)}}
@@ -151,3 +151,7 @@ html[data-theme] body:not(#_) .uf .uf-link:hover{text-decoration-thickness:2px!i
 html[data-theme] body:not(#_) .uf .uf-link:focus-visible{outline:2px solid var(--uf-acc);outline-offset:3px;border-radius:2px}
 /* dark: some page skins (home) don't redefine --walk/--ok for dark, so pin readable values (≥4.5:1 on dark surfaces) */
 html[data-theme="dark"] body:not(#_) .uf{--uf-bad:#f2a49a;--uf-ok:#8fd3a5}
+/* [hidden] must win over component display rules (e.g. .uf-grid{display:grid}) */
+.uf [hidden]{display:none!important}
+/* small headings use the form's sans, not the page's display serif */
+html[data-theme] body:not(#_) .uf .uf-summary h3,html[data-theme] body:not(#_) .uf .uf-errsum h3,html[data-theme] body:not(#_) .uf .uf-summary-h{font-family:inherit!important;font-weight:700}

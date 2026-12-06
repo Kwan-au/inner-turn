@@ -233,13 +233,25 @@
     const el = document.getElementById(a.dataset.focus) || form.elements[a.dataset.focus];
     if (el && el.focus) el.focus();
   });
+  // keep the error summary honest: drop items once their field is fixed, hide it when nothing is left
+  function refreshSum() {
+    const box = $('#uf-errsum'); if (box.hidden) return;
+    $$('li', box).forEach((li) => {
+      const a = $('a[data-focus]', li); const el = a && (document.getElementById(a.dataset.focus) || form.elements[a.dataset.focus]);
+      const target = el instanceof RadioNodeList ? el[0] : el;
+      if (!target || target.getAttribute('aria-invalid') !== 'true') li.remove();
+    });
+    if (!$('li', box)) box.hidden = true;
+  }
   // inline: validate on blur once there is a value (or after a failed Next), re-check while fixing
   form.addEventListener('focusout', (e) => {
     const el = e.target;
     if (!el.matches || !el.matches('.uf-input,.uf-file')) return;
     if (el.value || el.getAttribute('aria-invalid') || steps[current].dataset.tried) checkControl(el);
+    refreshSum();
   });
-  form.addEventListener('input', (e) => { if (e.target.getAttribute && e.target.getAttribute('aria-invalid') && e.target.matches('.uf-input,.uf-file')) checkControl(e.target); });
+  form.addEventListener('input', (e) => { if (e.target.getAttribute && e.target.getAttribute('aria-invalid') && e.target.matches('.uf-input,.uf-file')) { checkControl(e.target); refreshSum(); } });
+  form.addEventListener('change', () => setTimeout(refreshSum, 0));
 
   /* ---------- price card (real card only) ---------- */
   function setH(n, v) { const el = form.elements[n]; if (el && !(el instanceof RadioNodeList)) el.value = v == null ? '' : String(v); }
