@@ -1,0 +1,73 @@
+/* Inner Turn sitewide motion, v1. Same calm system as the homepage (home.v1.css):
+   transform + opacity only, CSS-first, nothing hidden unless JS is running, all off for
+   prefers-reduced-motion. Never animates inside a form (the quote form included). */
+:root{--sm-ease:cubic-bezier(.22,1,.36,1);--sm-dur:.6s}
+
+@keyframes sm-enter{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+@keyframes sm-fade-down{from{opacity:0;transform:translate3d(0,-6px,0)}to{opacity:1;transform:none}}
+
+/* 1. Hero / title entrance. html.js-motion is set in <head> by theme-init.v1.js only when
+   reduced motion is off; pure CSS animation, so content always ends visible. */
+html.js-motion .em-hero .copy > *,
+html.js-motion main.legal > .kicker,html.js-motion main.legal > h1,html.js-motion main.legal > .lede,
+html.js-motion main.wrap > .eyebrow,html.js-motion main.wrap > h1,html.js-motion main.wrap > .lede,
+html.js-motion .areas-hero > *,html.js-motion .app-hero > *,html.js-motion .back-link{
+  animation:sm-enter .7s var(--sm-ease) both}
+html.js-motion .em-hero .copy > :nth-child(2),html.js-motion main.legal > h1,html.js-motion main.wrap > h1,html.js-motion .areas-hero > :nth-child(2),html.js-motion .app-hero > :nth-child(2){animation-delay:.07s}
+html.js-motion .em-hero .copy > :nth-child(3),html.js-motion main.legal > .lede,html.js-motion main.wrap > .lede,html.js-motion .areas-hero > :nth-child(3),html.js-motion .app-hero > :nth-child(3){animation-delay:.14s}
+html.js-motion .em-hero .copy > :nth-child(n+4),html.js-motion .areas-hero > :nth-child(n+4),html.js-motion .app-hero > :nth-child(n+4){animation-delay:.21s}
+
+/* 2. Scroll reveals. site-motion.v1.js adds .sm-r to below-the-fold blocks only after it has
+   an IntersectionObserver running (html.sm-on), then .sm-in when each enters view. */
+html.sm-on .sm-r{opacity:0;transform:translate3d(0,18px,0);transition:opacity var(--sm-dur) var(--sm-ease),transform var(--sm-dur) var(--sm-ease)}
+html.sm-on .sm-r.sm-in{opacity:1;transform:none}
+html.sm-on .sm-r.sm-d1{transition-delay:.07s}html.sm-on .sm-r.sm-d2{transition-delay:.14s}
+html.sm-on .sm-r.sm-d3{transition-delay:.21s}html.sm-on .sm-r.sm-d4{transition-delay:.28s}
+html.sm-on .sm-r.sm-d5{transition-delay:.35s}html.sm-on .sm-r.sm-d6{transition-delay:.42s}
+html.sm-on .sm-r.sm-x{transform:translate3d(-14px,0,0)}            /* lists that slide in from the left */
+html.sm-on .sm-r.sm-x.sm-in{transform:none}
+
+/* 3. Micro-interactions: hover lift + press, transform only. */
+.btn,.cta,.th-btn,.ghost,.secondary,.head-quote,.nav-quote,.nav-cta,.drawer-primary,.mobile-cta a,.button,.theme-toggle,.menu,.event-bar-x,.drawer-close{
+  transition:transform .22s var(--sm-ease),opacity .22s ease}
+:is(.btn,.cta,.th-btn,.ghost,.secondary,.head-quote,.nav-quote,.nav-cta,.drawer-primary,.mobile-cta a,.button):hover{transform:translate3d(0,-1px,0)}
+:is(.btn,.cta,.th-btn,.ghost,.secondary,.head-quote,.nav-quote,.nav-cta,.drawer-primary,.mobile-cta a,.button,.theme-toggle,.menu,.event-bar-x,.drawer-close):active{transform:scale(.97);transition-duration:.08s}
+.theme-toggle:hover{transform:rotate(-12deg)}
+:is(.area-card,.path-split > article,.compare-grid > article,.reel > article,.cuts > article,.quoted-callout,.th-card,main .card){
+  transition:transform .3s var(--sm-ease)}
+@media (hover:hover){
+  :is(.area-card,.path-split > article,.compare-grid > article,.reel > article,.cuts > article,.th-card,main .card):hover{transform:translate3d(0,-3px,0)}
+}
+/* links: underline colour eases in (paint only, no layout) */
+main a{transition:color .2s ease,text-decoration-color .2s ease}
+
+/* 4. Nav: hover underline grows from the left (scaleX); dropdown and drawer links ease in. */
+html[data-theme] body header nav > a:not(.nav-quote):not(.ghost){position:relative}
+html[data-theme] body header nav > a:not(.nav-quote):not(.ghost)::after{
+  content:"";position:absolute;left:0;right:0;bottom:-4px;height:1px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--sm-ease)}
+html[data-theme] body header nav > a:not(.nav-quote):not(.ghost):hover::after,
+html[data-theme] body header nav > a[aria-current="page"]::after{transform:scaleX(1)}
+html.js-motion .has-drop.open .drop-panel,html.js-motion .drop-chev[aria-expanded="true"] + .drop-panel{animation:sm-fade-down .26s var(--sm-ease) both}
+html.js-motion .drawer:not([hidden]) .drawer-list > *{animation:sm-enter .45s var(--sm-ease) both}
+html.js-motion .drawer:not([hidden]) .drawer-list > :nth-child(2){animation-delay:.04s}
+html.js-motion .drawer:not([hidden]) .drawer-list > :nth-child(3){animation-delay:.08s}
+html.js-motion .drawer:not([hidden]) .drawer-list > :nth-child(4){animation-delay:.12s}
+html.js-motion .drawer:not([hidden]) .drawer-list > :nth-child(5){animation-delay:.16s}
+html.js-motion .drawer:not([hidden]) .drawer-list > :nth-child(n+6){animation-delay:.2s}
+html.js-motion .event-bar{animation:sm-fade-down .5s var(--sm-ease) both}
+
+/* 5. FAQ accordion: marker turns, answer fades/rises on open (transform + opacity). */
+main details:not(form details):not(.lq2 details) > summary{cursor:pointer;list-style:none;position:relative;padding-right:28px}
+main details:not(form details):not(.lq2 details) > summary::marker{content:""}
+main details:not(form details):not(.lq2 details) > summary::-webkit-details-marker{display:none}
+main details:not(form details):not(.lq2 details) > summary::after{content:"";position:absolute;right:6px;top:.55em;width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform .3s var(--sm-ease);opacity:.75}
+main details:not(form details):not(.lq2 details)[open] > summary::after{transform:translateY(3px) rotate(225deg)}
+html.js-motion main details:not(form details):not(.lq2 details)[open] > :not(summary){animation:sm-enter .42s var(--sm-ease) both}
+
+/* Reduced motion: everything static, final state shown. */
+@media (prefers-reduced-motion:reduce){
+  html.js-motion *,html.sm-on .sm-r{animation:none!important}
+  html.sm-on .sm-r{opacity:1!important;transform:none!important;transition:none!important}
+  *,*::before,*::after{transition-duration:0s!important}
+  :is(.btn,.cta,.th-btn,.ghost,.secondary,.head-quote,.nav-quote,.nav-cta,.drawer-primary,.button,.theme-toggle,.menu,.area-card,.path-split > article,.compare-grid > article,.reel > article,.cuts > article,.th-card,main .card):is(:hover,:active){transform:none!important}
+}

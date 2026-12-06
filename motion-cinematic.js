@@ -69,9 +69,11 @@
   function boot() {
     if (reduced) return;
     document.documentElement.classList.add("motion-on");
-    heroEntrance();
+    // site-motion.v1.js / site-motion.v1.css now own entrances and reveals sitewide
+    // (CSS-first, no library). Keep only the drawer slide, parallax and step rails here.
+    var siteMotion = !!document.querySelector('link[href*="/skin-"]');
+    if (!siteMotion) { heroEntrance(); reveal(); }
     heroParallax();
-    reveal();
     stepRails();
     window.setTimeout(function () {
       document.querySelectorAll(".motion-hold").forEach(function (el) {

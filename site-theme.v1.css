@@ -1,0 +1,144 @@
+/* Inner Turn sitewide theme layer, v1. Loaded LAST on every legacy page.
+   Gives the old page stacks (inner-turn.css, brand.v1.css, cinema.v8.css and page CSS) the same
+   light/dark tokens as the homepage (home.v1.css). Colour-only: layout, copy and forms untouched.
+   theme-init.v1.js sets html[data-theme] before paint (saved choice, else the system setting).
+   Without JS there is no data-theme, nothing here applies and the original design shows. */
+
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f6f4ef; --bg-alt:#eeeae2; --surface:#ffffff; --surface-2:#faf8f4;
+  --ink:#1c1a16; --ink-2:#3d3a33; --muted:#5d584e; --line:#dcd5c8; --line-strong:#c9bfae;
+  --accent:#7a5418; --accent-hover:#5e3f0f; --on-accent:#ffffff; --accent-soft:#f1e7d3;
+  --ok:#1f6b3a; --focus-ring:#7a5418; --walk:#8b3a32;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0e0d0b; --bg-alt:#15130f; --surface:#1a1814; --surface-2:#211e19;
+  --ink:#f3eee5; --ink-2:#d9d2c4; --muted:#aaa395; --line:#332f28; --line-strong:#4a4439;
+  --accent:#d4b37a; --accent-hover:#e6cc9c; --on-accent:#17130b; --accent-soft:#2a2419;
+  --ok:#9ed6a5; --focus-ring:#d4b37a; --walk:#e3a59c;
+}
+/* Legacy variable names mapped onto the shared tokens (same names as home: --ink, --surface,
+   --muted and --line already mean the same thing). */
+:root[data-theme]{
+  --paper:var(--bg); --cream:var(--bg-alt); --card:var(--surface); --charcoal:var(--bg-alt);
+  --gold:var(--accent); --gold-2:var(--accent-hover); --champagne:var(--ink);
+  --text:var(--ink); --text-soft:var(--ink-2); --mute:var(--muted);
+  --linen:var(--accent); --garden:var(--accent); --garden-2:var(--accent-hover); --ground:var(--bg-alt);
+}
+html[data-theme]{background:var(--bg)}
+:root[data-theme] body{background:var(--bg)!important;color:var(--ink)!important}
+:root[data-theme] ::selection{background:var(--accent);color:var(--on-accent)}
+
+/* Focus: one visible ring in both themes. */
+:root[data-theme] :focus-visible{outline:3px solid var(--focus-ring)!important;outline-offset:3px!important}
+:root[data-theme] .skip:focus{background:var(--ink)!important;color:var(--bg)!important}
+
+/* Links inside running text are underlined, so they never rely on colour alone (WCAG 1.4.1). */
+:root[data-theme] main p a:not([class]),
+:root[data-theme] main li a:not([class]),
+:root[data-theme] .prep > a,
+:root[data-theme] .em-fine a,
+:root[data-theme] .fine a,
+:root[data-theme] #thanks-lead a{color:var(--accent)!important;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}
+:root[data-theme] main p a:not([class]):hover,
+:root[data-theme] main li a:not([class]):hover{color:var(--accent-hover)!important}
+
+/* Theme toggle (same control as the homepage). Injected into the header by site-theme.v1.js. */
+.theme-toggle{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;padding:0;margin-left:auto}
+.theme-toggle:hover{border-color:var(--line-strong)}
+.theme-toggle svg{grid-area:1/1;transition:opacity .25s ease,transform .35s cubic-bezier(.2,.7,.2,1)}
+.theme-toggle .icon-moon{opacity:0;transform:rotate(-70deg) scale(.82)}
+:root[data-theme="dark"] .theme-toggle .icon-sun{opacity:0;transform:rotate(70deg) scale(.82)}
+:root[data-theme="dark"] .theme-toggle .icon-moon{opacity:1;transform:none}
+:root:not([data-theme]) .theme-toggle{display:none}
+header .theme-toggle + .menu,header .theme-toggle ~ .head-quote{margin-left:10px}
+@media print{.theme-toggle{display:none}}
+
+/* Smooth colour change only while switching (class set for ~400ms by site-theme.v1.js),
+   so legacy transitions (drawer, motion) are never overridden. Off for reduced motion. */
+html.theme-switching body,html.theme-switching body *,html.theme-switching body *::before,html.theme-switching body *::after{
+  transition:background-color .28s ease,border-color .28s ease,color .2s ease,fill .2s ease,stroke .2s ease,box-shadow .28s ease!important}
+@media (prefers-reduced-motion:reduce){
+  html.theme-switching body,html.theme-switching body *,html.theme-switching body *::before,html.theme-switching body *::after{transition:none!important}
+  .theme-toggle svg{transition:none}
+}
+
+/* Media: soften photos a touch in dark mode; keep logos/SVG icons on currentColor. */
+:root[data-theme="dark"] main img:not([src$=".svg"]){filter:brightness(.92)}
+:root[data-theme] svg [fill="#1a1a1a"],:root[data-theme] svg [fill="#161513"]{fill:currentColor}
+
+/* Form controls follow the theme (styling only; markup, names and validation untouched). */
+:root[data-theme] input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]),
+:root[data-theme] select,:root[data-theme] textarea{background-color:var(--surface)!important;color:var(--ink)!important;border-color:var(--line-strong)!important}
+:root[data-theme] input::placeholder,:root[data-theme] textarea::placeholder{color:var(--muted)!important;opacity:1}
+:root[data-theme] input[type=checkbox],:root[data-theme] input[type=radio]{accent-color:var(--accent)}
+:root[data-theme] table{border-color:var(--line)}
+:root[data-theme] th,:root[data-theme] td{border-color:var(--line)!important}
+
+/* ---------- Shared chrome, same look as the homepage header/footer in both themes ---------- */
+html[data-theme] body:not(#_) > header,html[data-theme] body:not(#_) header.nav{
+  background:color-mix(in srgb,var(--bg) 92%,transparent)!important;color:var(--ink)!important;border-bottom:1px solid var(--line)!important}
+html[data-theme] body:not(#_) header .logo,html[data-theme] body:not(#_) header .mark,html[data-theme] body:not(#_) .drawer-brand{color:var(--ink)!important}
+html[data-theme] body:not(#_) header .mark span,html[data-theme] body:not(#_) header .logo::after,html[data-theme] body:not(#_) .drawer-brand span{color:var(--accent)!important}
+html[data-theme] body:not(#_) header nav a{color:var(--ink-2)!important}
+html[data-theme] body:not(#_) header nav a:hover,html[data-theme] body:not(#_) header nav a[aria-current="page"]{color:var(--ink)!important}
+html[data-theme] body:not(#_) header .theme-toggle,html[data-theme] body:not(#_) header .menu,html[data-theme] body:not(#_) header .drop-chev{
+  background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+html[data-theme] body:not(#_) header .menu .menu-bars,html[data-theme] body:not(#_) header .menu .menu-bars::before,html[data-theme] body:not(#_) header .menu .menu-bars::after{background:currentColor}
+html[data-theme] body.nav-open:not(#_) header .menu .menu-bars{background:transparent}
+html[data-theme] body:not(#_) header .drop-chev::before,html[data-theme] body:not(#_) header .drop-chev::after{border-color:currentColor!important}
+html[data-theme] body:not(#_) .drop-panel{background:var(--surface)!important;border:1px solid var(--line)!important;color:var(--ink)!important}
+html[data-theme] body:not(#_) .drop-panel p{color:var(--muted)!important}
+html[data-theme] body:not(#_) .drop-panel a{color:var(--ink-2)!important}
+
+/* Primary actions: accent fill, on-accent text */
+html[data-theme] body:not(#_) .head-quote,html[data-theme] body:not(#_) .nav-quote,html[data-theme] body:not(#_) .nav-cta,html[data-theme] body:not(#_) .drawer-primary,
+html[data-theme] body:not(#_) .btn:not(.ghost):not(.secondary),html[data-theme] body:not(#_) .cta:not(.ghost),html[data-theme] body:not(#_) .th-btn:not(.ghost),
+html[data-theme] body:not(#_) .mobile-cta a,html[data-theme] body:not(#_) button[type=submit]{
+  background:var(--accent)!important;color:var(--on-accent)!important;border-color:var(--accent)!important}
+html[data-theme] body:not(#_) .head-quote svg,html[data-theme] body:not(#_) .nav-quote svg{color:var(--on-accent)}
+/* Secondary actions: outline */
+html[data-theme] body:not(#_) .ghost,html[data-theme] body:not(#_) .btn.ghost,html[data-theme] body:not(#_) .cta.ghost,html[data-theme] body:not(#_) .th-btn.ghost,
+html[data-theme] body:not(#_) .secondary,html[data-theme] body:not(#_) .text-btn{
+  background:transparent!important;color:var(--ink)!important;border:1px solid var(--line-strong)!important}
+html[data-theme] body:not(#_) .th-btn.ghost.danger{color:var(--walk)!important;border-color:var(--walk)!important}
+
+/* Event bar */
+html[data-theme] body:not(#_) .event-bar{background:var(--bg-alt)!important;color:var(--ink-2)!important;border-bottom:1px solid var(--line)!important}
+html[data-theme] body:not(#_) .event-bar p,html[data-theme] body:not(#_) .event-bar span{color:var(--ink-2)!important}
+html[data-theme] body:not(#_) .event-bar strong{color:var(--accent)!important}
+html[data-theme] body:not(#_) .event-bar a{color:var(--accent)!important;text-decoration:underline;text-underline-offset:.18em}
+html[data-theme] body:not(#_) .event-bar-x{background:transparent!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+
+/* Drawer (mobile menu) */
+html[data-theme] body:not(#_) .drawer,html[data-theme] body:not(#_) .nav-scrim + .drawer{background:var(--bg)!important;color:var(--ink)!important}
+html[data-theme] body:not(#_) .drawer *{color:inherit}
+html[data-theme] body:not(#_) .drawer a{color:var(--ink)!important}
+html[data-theme] body:not(#_) .drawer .drawer-primary{color:var(--on-accent)!important}
+html[data-theme] body:not(#_) .drawer-list,html[data-theme] body:not(#_) .drawer-block,html[data-theme] body:not(#_) .drawer-list a{border-color:var(--line)!important}
+html[data-theme] body:not(#_) .drawer-close{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+html[data-theme] body:not(#_) .nav-scrim{background:color-mix(in srgb,var(--ink) 30%,transparent)!important}
+
+/* Footer (injected by inner-turn.js; link list unchanged, colours only) */
+html[data-theme] body:not(#_) #site-foot,html[data-theme] body:not(#_) footer.site-ruler{background:var(--bg-alt)!important;color:var(--ink-2)!important;border-top:1px solid var(--line)!important}
+html[data-theme] body:not(#_) #site-foot a{color:var(--ink-2)!important;border-color:var(--line)!important}
+html[data-theme] body:not(#_) #site-foot a:hover{color:var(--ink)!important}
+html[data-theme] body:not(#_) #site-foot .mark,html[data-theme] body:not(#_) #site-foot .footer-mark .mark{color:var(--ink)!important}
+html[data-theme] body:not(#_) #site-foot .mark span{color:var(--accent)!important}
+html[data-theme] body:not(#_) #site-foot small,html[data-theme] body:not(#_) #site-foot h2,html[data-theme] body:not(#_) #site-foot .copy,html[data-theme] body:not(#_) #site-foot p{color:var(--muted)!important}
+
+/* Back-link strip and kickers */
+html[data-theme] body:not(#_) .back-link a{color:var(--accent)!important}
+html[data-theme] body:not(#_) .prep{color:var(--ink-2)!important}
+html[data-theme] body:not(#_) .th-kicker{color:var(--accent)!important}
+
+/* Scoped legacy tokens: app thread (.th-app), quote page extras, desk (body.desk-body). */
+:root[data-theme]{--soft:var(--ink-2);--err:var(--walk);--focus:var(--focus-ring)}
+:root[data-theme="light"] .th-app{--ok:#2f6b46;--due:#9a3f35;--sent:#7a5418;--card:var(--surface)}
+:root[data-theme="dark"] .th-app{--ok:#9ed6a5;--due:#e3a59c;--sent:#d4b37a;--card:var(--surface)}
+:root[data-theme="light"] body.desk-body{--bg:#f6f4ef;--paper:#f6f4ef;--ink:#1c1a16;--muted:#5d584e;--line:#dcd5c8;--surface:#ffffff}
+:root[data-theme="dark"] body.desk-body{--bg:#0e0d0b;--paper:#0e0d0b;--ink:#f3eee5;--muted:#aaa395;--line:#332f28;--surface:#1a1814}
+
+/* Layout fixes found in the audit (no copy change): long template lines wrap on phones. */
+main pre.copy-block{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}

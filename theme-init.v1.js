@@ -10,6 +10,12 @@
   }
   document.documentElement.setAttribute('data-theme', t);
   document.documentElement.classList.add('has-js-nav');
+  // Legacy pages: inner-turn.js injects the event bar at DOMContentLoaded unless it was
+  // dismissed this session. Flag it now so CSS can hold its space (no layout shift).
+  try {
+    var p = (location.pathname.replace(/\.html$/, '') || '/').replace(/\/+$/, '') || '/';
+    if (p !== '/' && p !== '/dash' && p !== '/login' && !sessionStorage.getItem('it-event-bar')) document.documentElement.classList.add('eb-pending');
+  } catch (e) {}
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!reduce) document.documentElement.classList.add('js-motion');
 })();
