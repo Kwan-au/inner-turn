@@ -1,0 +1,138 @@
+/* Inner Turn homepage motion pass, v1 (13 Dec 2026). Loaded after home.v1.css on / only.
+   Calm and quiet: transform and opacity only. Nothing is hidden unless html.hm-on is set by
+   home-motion.v1.js (which only runs when motion is allowed). Hover effects only on
+   hover-capable fine pointers; focus-visible gets the same treatment. Reduced motion: no
+   transforms, no parallax, no Ken Burns; at most an opacity change. */
+:root{
+  --hm-ease:cubic-bezier(.22,.8,.28,1);
+  --hm-out:cubic-bezier(.16,1,.3,1);
+  /* soft spring: tiny overshoot, settles quickly */
+  --hm-spring:linear(0,.012 1.2%,.05 2.6%,.198 5.6%,.62 13%,.82 17.6%,.94 22.4%,1.003 27.6%,1.024 33%,1.018 40%,1.004 52%,.999 66%,1);
+  --hm-lift-shadow:0 2px 4px rgb(28 26 22 / .06),0 18px 36px -16px rgb(28 26 22 / .26);
+}
+:root[data-theme="dark"]{--hm-lift-shadow:0 2px 4px rgb(0 0 0 / .45),0 20px 40px -16px rgb(0 0 0 / .8)}
+
+/* ---------- 1. Hero that moves ---------- */
+@keyframes hm-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes hm-kb-in{from{scale:1.17}to{scale:1.09}}
+@keyframes hm-kb{from{scale:1.09;translate:0 0}to{scale:1.13;translate:-1.2% 0}}
+/* Entrance: same order as before, now a soft spring rise. The photo is never hidden (LCP). */
+html.js-motion .hero-copy > *,
+html.js-motion .proof-row li{animation:hm-rise .75s var(--hm-spring) both}
+html.js-motion .hero h1{animation-duration:.95s}
+/* Ken Burns: settles in, then a very slow drift. Parallax (JS) adds a small translateY on top. */
+html.js-motion .hero-figure img{
+  transform-origin:55% 45%;
+  animation:hm-kb-in 1.9s var(--hm-out) both,hm-kb 28s ease-in-out 1.9s infinite alternate;
+  will-change:transform;
+}
+html.hm-on .hero-figure.hm-paused img{animation-play-state:paused}
+
+/* ---------- 2. Scroll reveals (JS adds .hm-r only to blocks that start below the fold) ---------- */
+html.hm-on .hm-r{opacity:0;transform:translateY(20px)}
+html.hm-on .hm-r.hm-in{
+  opacity:1;transform:none;
+  transition:opacity .55s var(--hm-ease) var(--hm-d,0ms),transform .7s var(--hm-spring) var(--hm-d,0ms);
+}
+html.hm-on .hm-r.hm-soft{transform:translateY(12px)}
+html.hm-on .hm-r.hm-soft.hm-in{transform:none}
+
+/* ---------- 3. Hover and press ---------- */
+/* Buttons: lift + soft shadow (an opacity layer), fill sweep, press 0.98. */
+.button{position:relative;isolation:isolate}
+.button::before,.button::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;z-index:-1}
+.button::before{background:var(--accent-hover);transform:scaleX(0);transform-origin:left center;transition:transform .5s var(--hm-out)}
+.button-secondary::before{background:var(--accent-soft)}
+.button::after{box-shadow:var(--hm-lift-shadow);opacity:0;transition:opacity .3s var(--hm-ease)}
+html.theme-ready .button{transition:background-color .2s ease,color .2s ease,border-color .2s ease,transform .35s var(--hm-spring)}
+.button:active{transform:scale(.98)!important;transition-duration:.12s}
+@media (hover:hover) and (pointer:fine){
+  .button-primary:hover{background:var(--accent)}
+  .button:hover,.button:focus-visible{transform:translateY(-2px)}
+  .button:hover::before,.button:focus-visible::before{transform:scaleX(1)}
+  .button:hover::after,.button:focus-visible::after{opacity:1}
+  .button-primary:focus-visible{transform:translateY(-2px)}
+  .button-secondary:hover,.button-secondary:focus-visible{transform:translateY(-2px)}
+}
+.button:focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
+
+/* Cards: lift; the shadow and ring are an opacity layer, so nothing repaints mid-transition. */
+.card:not(.rate-card){position:relative;isolation:isolate}
+.card:not(.rate-card)::before{
+  content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;z-index:-1;
+  box-shadow:inset 0 0 0 1px var(--line-strong),var(--hm-lift-shadow);opacity:0;transition:opacity .35s var(--hm-ease);
+}
+.package-feature::before{box-shadow:inset 0 0 0 2px var(--accent),var(--hm-lift-shadow)!important}
+@media (hover:hover) and (pointer:fine){
+  html.theme-ready .card{transition:background-color .28s ease,border-color .25s ease,color .2s ease,transform .45s var(--hm-spring)}
+  .card:hover,.card:focus-within{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--line)}
+  .package-feature:hover,.package-feature:focus-within{box-shadow:0 0 0 1px var(--accent) inset,var(--shadow);border-color:var(--accent)}
+  .card:hover::before,.card:focus-within::before{opacity:1}
+}
+
+/* Gallery tiles: slow image zoom, a ring that fades in, caption nudges. Keyboard: the scroller
+   gets focus, so tiles respond to focus-within too. */
+.tg-item figure{position:relative;isolation:isolate}
+.tg-item figure::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 60%,transparent);opacity:0;transition:opacity .4s var(--hm-ease)}
+.tg-item img{transition:transform .9s var(--hm-out)}
+.tg-item figcaption strong{display:inline-block;transition:transform .45s var(--hm-out)}
+@media (hover:hover) and (pointer:fine){
+  .tg-item figure:hover img{transform:scale(1.05)}
+  .tg-item figure:hover::after{opacity:1}
+  .tg-item figure:hover figcaption strong{transform:translateX(3px)}
+}
+.tg-scroll:focus-visible .tg-item figure::after{opacity:.7}
+
+/* Links: an underline that draws in from the left (scaleX). */
+.text-link,.site-foot ul a,.rule-links a{position:relative}
+.text-link::after,.site-foot ul a::after{
+  content:"";position:absolute;left:0;right:0;bottom:-2px;height:1.5px;background:currentColor;
+  transform:scaleX(0);transform-origin:left center;transition:transform .4s var(--hm-out);pointer-events:none;
+}
+.site-foot ul a::after{bottom:8px}
+@media (hover:hover) and (pointer:fine){
+  .site-foot ul a:hover{text-decoration:none}
+  .text-link:hover::after,.site-foot ul a:hover::after{transform:scaleX(1)}
+}
+.text-link:focus-visible::after,.site-foot ul a:focus-visible::after{transform:scaleX(1)}
+
+/* Desktop nav: underline grows from the centre. */
+@media (min-width:1080px){
+  .primary-nav a{position:relative}
+  .primary-nav a::after{content:"";position:absolute;left:0;right:0;bottom:9px;height:1.5px;background:var(--accent);transform:scaleX(0);transition:transform .35s var(--hm-out);pointer-events:none}
+  .primary-nav a:focus-visible::after,.primary-nav a[aria-current="page"]::after{transform:scaleX(1)}
+}
+@media (min-width:1080px) and (hover:hover) and (pointer:fine){
+  .primary-nav a:hover{text-decoration:none}
+  .primary-nav a:hover::after{transform:scaleX(1)}
+}
+
+/* Theme toggle and menu button: press, and the visible icon turns a little on hover. */
+.theme-toggle,.menu-toggle{transition:transform .3s var(--hm-spring),border-color .25s ease}
+.theme-toggle:active,.menu-toggle:active{transform:scale(.92)}
+@media (hover:hover) and (pointer:fine){
+  :root:not([data-theme="dark"]) .theme-toggle:hover .icon-sun{transform:rotate(40deg)}
+  :root[data-theme="dark"] .theme-toggle:hover .icon-moon{transform:rotate(-18deg)}
+}
+
+/* ---------- 4. Header state and scroll progress ---------- */
+.site-header::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:none;background:linear-gradient(to bottom,rgb(28 26 22 / .08),transparent);opacity:0;transition:opacity .3s var(--hm-ease)}
+:root[data-theme="dark"] .site-header::after{background:linear-gradient(to bottom,rgb(0 0 0 / .4),transparent)}
+.site-header.hm-scrolled::after{opacity:1}
+.hm-progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left center;pointer-events:none;opacity:.85}
+@supports (animation-timeline:scroll()){
+  @keyframes hm-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  html.hm-on .hm-progress.hm-css{animation:hm-progress linear both;animation-timeline:scroll(root block)}
+}
+
+/* ---------- Reduced motion: opacity only, nothing moves ---------- */
+@media (prefers-reduced-motion:reduce){
+  html.js-motion .hero-figure img,.hero-figure img{animation:none!important;scale:none!important;translate:none!important;transform:none!important}
+  .button,.button::before,.card,.tg-item img,.tg-item figcaption strong,.theme-toggle,.menu-toggle,
+  .text-link::after,.site-foot ul a::after,.primary-nav a::after{transition:none!important;transform:none!important}
+  .button::before{display:none}
+  .button::after,.card::before,.tg-item figure::after{transition:opacity .15s linear!important}
+  .button:active{transform:none!important}
+  .hm-progress{display:none}
+  html.hm-on .hm-r{opacity:1!important;transform:none!important}
+}

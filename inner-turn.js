@@ -73,6 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
   </div>
   <div class="drawer-list drawer-legal">
     <a href="/quoted-jobs">Quoted jobs</a>
+    <a href="/contracts">Ongoing contracts</a>
     <a href="/photo-pack">Photo pack</a>
     <a href="/same-day">Same-day / 8pm</a>
     <a href="/trust">Trust</a>
@@ -202,6 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <a href="/cleaners">For cleaners</a>
     <a href="/quote" data-cta="footer">Get a quote</a>
     <a href="/quoted-jobs">Quoted jobs</a>
+    <a href="/contracts">Ongoing contracts</a>
     <a href="/photo-pack">Photo pack</a>
     <a href="/same-day">Same-day / 8pm</a>
   </div>
