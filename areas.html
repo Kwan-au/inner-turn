@@ -175,7 +175,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <form name="listing-quote-v2" id="lq" class="uf-form" method="POST" action="/thanks.html?from=quote" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field" novalidate>
     <input type="hidden" name="form-name" value="listing-quote-v2">
-    <input type="hidden" name="form_version" value="unified-2026-12-06">
+    <input type="hidden" name="form_version" value="unified-2026-12-13">
     <input type="hidden" name="enquiry_type" value="">
     <input type="hidden" name="source" value="">
     <input type="hidden" name="started" value="">
@@ -349,6 +349,53 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="uf-price" data-price data-mix-price></div>
     </fieldset>
 
+    <!-- ===== Step: ongoing contract (enquiry_type=contract) ===== -->
+    <fieldset class="uf-step" data-step="contract" data-name="Your contract">
+      <legend class="uf-h"><span tabindex="-1">Your ongoing contract</span></legend>
+      <p class="uf-hint">Regular overflow turns on an agreed schedule. Quoted in writing after we see your lot pack. A lead, not a booking.</p>
+      <div class="uf-grid">
+        <div class="uf-field"><label for="uf-c-listings">How many listings?</label>
+          <input class="uf-input" id="uf-c-listings" type="number" name="contract_listings" required min="1" max="500" step="1" inputmode="numeric" placeholder="e.g. 6" data-rule="int500" aria-describedby="uf-c-listings-err">
+          <p class="uf-err" id="uf-c-listings-err" hidden>Use a whole number from 1 to 500.</p></div>
+        <div class="uf-field"><label for="uf-c-turns">Expected turns per week</label>
+          <select class="uf-input" id="uf-c-turns" name="contract_turns_per_week" required aria-describedby="uf-c-turns-err"><option value="">Choose one</option><option value="1–3">1–3</option><option value="4–7">4–7</option><option value="8–14">8–14</option><option value="15+">15 or more</option></select>
+          <p class="uf-err" id="uf-c-turns-err" hidden>Choose how many turns a week you expect.</p></div>
+        <div class="uf-field"><label for="uf-c-suburbs">Suburbs or postcodes</label>
+          <input class="uf-input" id="uf-c-suburbs" type="text" name="contract_suburbs" required maxlength="200" autocomplete="off" placeholder="e.g. Richmond, South Yarra, Fitzroy" list="uf-suburbs" data-rule="min2" data-cover aria-describedby="uf-c-suburbs-cover uf-c-suburbs-err">
+          <p class="uf-cover" id="uf-c-suburbs-cover" aria-live="polite"></p>
+          <p class="uf-err" id="uf-c-suburbs-err" hidden>Add at least one suburb or postcode.</p></div>
+        <div class="uf-field"><label for="uf-c-start">Preferred start date <span class="uf-tag">optional</span></label>
+          <input class="uf-input" id="uf-c-start" type="date" name="contract_start" data-rule="future" aria-describedby="uf-c-start-err">
+          <p class="uf-err" id="uf-c-start-err" hidden>Pick today or a later date.</p></div>
+      </div>
+      <div class="uf-field" data-group="contract_platforms[]" aria-describedby="uf-c-platforms-err">
+        <span class="uf-label" id="uf-c-platforms-lbl">Where your listings are managed <span class="uf-tag">tick all that apply</span></span>
+        <div class="uf-pills" role="group" aria-labelledby="uf-c-platforms-lbl">
+          <label class="uf-pill"><input type="checkbox" name="contract_platforms[]" value="Airbnb" required><span>Airbnb</span></label>
+          <label class="uf-pill"><input type="checkbox" name="contract_platforms[]" value="Booking.com"><span>Booking.com</span></label>
+          <label class="uf-pill"><input type="checkbox" name="contract_platforms[]" value="Stayz/Vrbo"><span>Stayz/Vrbo</span></label>
+          <label class="uf-pill"><input type="checkbox" name="contract_platforms[]" value="Guesty"><span>Guesty</span></label>
+          <label class="uf-pill"><input type="checkbox" name="contract_platforms[]" value="Hostaway"><span>Hostaway</span></label>
+          <label class="uf-pill"><input type="checkbox" name="contract_platforms[]" value="Other"><span>Other</span></label>
+        </div>
+        <p class="uf-hint">Share an iCal link later if you want to: the desk reads the export and drafts the lot pack on the thread. You still confirm in writing. This is not a connection into those systems.</p>
+        <p class="uf-err" id="uf-c-platforms-err" hidden>Tick at least one platform.</p>
+      </div>
+      <div class="uf-field uf-oc" aria-describedby="uf-c-oc-err" data-group="oc_short_stay_ban">
+        <span class="uf-label" id="uf-c-oc-lbl">Does any building's owners corporation (OC) ban short stays?</span>
+        <div class="uf-pills" role="radiogroup" aria-labelledby="uf-c-oc-lbl">
+          <label class="uf-pill"><input type="radio" name="oc_short_stay_ban" value="No ban" required><span>No ban</span></label>
+          <label class="uf-pill"><input type="radio" name="oc_short_stay_ban" value="Not sure"><span>Not sure</span></label>
+          <label class="uf-pill"><input type="radio" name="oc_short_stay_ban" value="Yes, there is a ban"><span>Yes, there's a ban</span></label>
+        </div>
+        <p class="uf-walk" hidden>We can't take turns in a building where the owners corporation bans short stays. An OC short-stay ban is a walk for the desk, so we can't quote or book this one.</p>
+        <p class="uf-err" id="uf-c-oc-err" hidden>Choose one. If there is an OC ban, we can't take the turn.</p>
+      </div>
+      <div class="uf-field"><label for="uf-c-notes">Anything else about the contract? <span class="uf-tag">optional</span></label>
+        <textarea class="uf-input" id="uf-c-notes" name="contract_notes" rows="3" maxlength="800" data-rule="nocodes" placeholder="Schedule, building rules, linen. Access type only: no codes." aria-describedby="uf-c-notes-err"></textarea>
+        <p class="uf-err" id="uf-c-notes-err" hidden>Please take out any lockbox or door codes. Just tell us the access type.</p></div>
+    </fieldset>
+
     <!-- ===== Step: lot pack (was manager-enquire) ===== -->
     <fieldset class="uf-step" data-step="lotpack" data-name="The turn">
       <legend class="uf-h"><span tabindex="-1">The turn</span></legend>
@@ -472,29 +519,29 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <fieldset class="uf-step" data-step="details" data-name="Your details">
       <legend class="uf-h"><span tabindex="-1">Your details</span></legend>
       <div class="uf-grid">
-        <div class="uf-field" data-only="listing-quote portfolio events general photo-pack lot-pack"><label for="uf-d-name">Your name <span class="uf-tag" data-opt-for="events photo-pack lot-pack">optional</span></label>
-          <input class="uf-input" id="uf-d-name" type="text" name="name" maxlength="80" autocomplete="name" data-req-for="listing-quote portfolio general" aria-describedby="uf-d-name-err">
+        <div class="uf-field" data-only="listing-quote portfolio contract events general photo-pack lot-pack"><label for="uf-d-name">Your name <span class="uf-tag" data-opt-for="events photo-pack lot-pack">optional</span></label>
+          <input class="uf-input" id="uf-d-name" type="text" name="name" maxlength="80" autocomplete="name" data-req-for="listing-quote portfolio contract general" aria-describedby="uf-d-name-err">
           <p class="uf-err" id="uf-d-name-err" hidden>Add your name so we know who to reply to.</p></div>
-        <div class="uf-field" data-only="listing-quote portfolio"><label for="uf-d-company">Company <span class="uf-tag">optional</span></label>
+        <div class="uf-field" data-only="listing-quote portfolio contract"><label for="uf-d-company">Company <span class="uf-tag">optional</span></label>
           <input class="uf-input" id="uf-d-company" type="text" name="company" maxlength="120" autocomplete="organization"></div>
         <div class="uf-field"><label for="uf-d-email">Email</label>
           <input class="uf-input" id="uf-d-email" type="email" name="email" required maxlength="120" autocomplete="email" inputmode="email" placeholder="you@agency.com.au" data-rule="email" aria-describedby="uf-d-email-hint uf-d-email-err">
           <p class="uf-hint" id="uf-d-email-hint">Kwan replies here.</p>
           <p class="uf-err" id="uf-d-email-err" hidden>Add an email we can reply to, like you@agency.com.au.</p></div>
-        <div class="uf-field" data-only="listing-quote portfolio events general photo-pack"><label for="uf-d-mobile">Mobile <span class="uf-tag">optional</span></label>
+        <div class="uf-field" data-only="listing-quote portfolio contract events general photo-pack"><label for="uf-d-mobile">Mobile <span class="uf-tag">optional</span></label>
           <input class="uf-input" id="uf-d-mobile" type="tel" name="mobile" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="04xx xxx xxx" data-rule="au-mobile-opt" aria-describedby="uf-d-mobile-err">
           <p class="uf-err" id="uf-d-mobile-err" hidden>Use an Australian mobile, like 0412 345 678.</p></div>
         <div class="uf-field" data-only="lot-pack"><label for="uf-d-phone">Phone</label>
           <input class="uf-input" id="uf-d-phone" type="tel" name="phone" required maxlength="24" autocomplete="tel" inputmode="tel" placeholder="04xx xxx xxx or 03 xxxx xxxx" data-rule="au-phone" aria-describedby="uf-d-phone-err">
           <p class="uf-err" id="uf-d-phone-err" hidden>Use an Australian mobile or landline.</p></div>
-        <div class="uf-field" data-only="listing-quote portfolio"><label for="uf-d-heard">How did you hear about Inner Turn? <span class="uf-tag">optional</span></label>
+        <div class="uf-field" data-only="listing-quote portfolio contract"><label for="uf-d-heard">How did you hear about Inner Turn? <span class="uf-tag">optional</span></label>
           <select class="uf-input" id="uf-d-heard" name="heard_about"><option value="">Choose one</option><option>Email from Inner Turn</option><option>Google search</option><option>Referred by someone</option><option>Social media</option><option>Something else</option></select></div>
         <div class="uf-field uf-wide" data-only="portfolio events"><label for="uf-d-notes">Anything else? <span class="uf-tag">optional</span></label>
           <textarea class="uf-input" id="uf-d-notes" name="notes" rows="3" maxlength="800" data-rule="nocodes" placeholder="Building rules, concierge, linen. Access type only: no codes." aria-describedby="uf-d-notes-err"></textarea>
           <p class="uf-err" id="uf-d-notes-err" hidden>Please take out any lockbox or door codes.</p></div>
       </div>
       <div class="uf-summary" id="uf-summary" aria-live="polite"></div>
-      <p class="uf-keep" data-only="listing-quote portfolio lot-pack events general"><strong>You keep the guest thread.</strong> Listing, PMS and guest chat stay with you. The photo pack lands on your thread before the next guest.</p>
+      <p class="uf-keep" data-only="listing-quote portfolio contract lot-pack events general"><strong>You keep the guest thread.</strong> Listing, PMS and guest chat stay with you. The photo pack lands on your thread before the next guest.</p>
     </fieldset>
 
     <!-- ===== Cleaner path (was cleaner-file) ===== -->
@@ -695,7 +742,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <a href="/terms">Terms</a>
       <a href="/privacy">Privacy</a>
     </div>
-    <nav class="foot-areas" aria-label="Areas we cover"><small>Areas we cover</small><a href="/pricing">Pricing</a><a href="/quote">Free listing quote</a><a href="/quoted-jobs">Quoted jobs</a><a href="/areas" aria-current="page">Areas</a><a href="/how-it-works">How it books</a><a href="/trust">Trust</a><a href="/events">Event weeks</a><a href="/richmond">Richmond</a><a href="/south-yarra">South Yarra</a><a href="/docklands">Docklands</a><a href="/east-melbourne">East Melbourne</a><a href="/fitzroy">Fitzroy</a><a href="/collingwood">Collingwood</a><a href="/st-kilda">St Kilda</a><a href="/middle-park">Middle Park</a><a href="/southbank">Southbank</a></nav>
+    <nav class="foot-areas" aria-label="Areas we cover"><small>Areas we cover</small><a href="/pricing">Pricing</a><a href="/quote">Free listing quote</a><a href="/quoted-jobs">Quoted jobs</a><a href="/contracts">Ongoing contracts</a><a href="/areas" aria-current="page">Areas</a><a href="/how-it-works">How it books</a><a href="/trust">Trust</a><a href="/events">Event weeks</a><a href="/richmond">Richmond</a><a href="/south-yarra">South Yarra</a><a href="/docklands">Docklands</a><a href="/east-melbourne">East Melbourne</a><a href="/fitzroy">Fitzroy</a><a href="/collingwood">Collingwood</a><a href="/st-kilda">St Kilda</a><a href="/middle-park">Middle Park</a><a href="/southbank">Southbank</a></nav>
   <p class="copy">© 2026 Inner Turn · Form is a lead, not a booking.</p>
   </footer>
   <script src="/inner-turn.js" defer></script>

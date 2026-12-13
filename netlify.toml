@@ -297,6 +297,11 @@
   status = 200
 
 [[redirects]]
+  from = "/contracts"
+  to = "/contracts.html"
+  status = 200
+
+[[redirects]]
   from = "/how-it-works"
   to = "/how-it-works.html"
   status = 200
@@ -433,6 +438,12 @@
 [[redirects]]
   from = "/quoted-jobs.html"
   to = "/quoted-jobs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/contracts.html"
+  to = "/contracts"
   status = 301
   force = true
 

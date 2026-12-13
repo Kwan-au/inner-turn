@@ -28,6 +28,7 @@ const FILE_TRUST_HOSTS = [
   "how-it-works.html",
   "services.html",
   "quoted-jobs.html",
+  "contracts.html",
   "who-we-work-with.html",
   "lot-pack.html",
   "photo-pack.html",

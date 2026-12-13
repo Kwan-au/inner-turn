@@ -106,7 +106,9 @@ export default async (req) => {
         // quoted-job path on /quote (5+ beds, house, or outside the card suburbs)
         "job_type", "property_type", "bedrooms", "bathrooms",
         // unified form
-        "enquiry_type", "audience", "oc_short_stay_ban", "coverage_band", "est_per_turn"
+        "enquiry_type", "audience", "oc_short_stay_ban", "coverage_band", "est_per_turn",
+        // ongoing contract path (enquiry_type=contract, 2026-12-13)
+        "contract_listings", "contract_turns_per_week", "contract_suburbs", "contract_start", "contract_platforms", "contract_notes", "form_version"
       ])
     : pick(data, [
         "address", "suburb", "beds", "checkout", "checkin", "access", "email", "phone", "notes", "source",
@@ -152,9 +154,13 @@ export default async (req) => {
         fields.same_day && "same-day",
         fields.linen && ("linen: " + fields.linen),
         fields.oc_short_stay_ban && ("OC: " + fields.oc_short_stay_ban),
-        fields.suburbs || fields.suburb,
+        fields.suburbs || fields.suburb || fields.contract_suburbs,
         fields.lots && (fields.lots + " lots"),
         fields.listings && (fields.listings + " listings"),
+        fields.contract_listings && (fields.contract_listings + " listings"),
+        fields.contract_turns_per_week && (fields.contract_turns_per_week + " turns/wk"),
+        fields.contract_start && ("start " + fields.contract_start),
+        fields.contract_platforms,
         (fields.turns_week || fields.turns_per_week) && ((fields.turns_week || fields.turns_per_week) + "/wk"),
         (fields.first_turn || fields.start_date) && ("first " + (fields.first_turn || fields.start_date)),
         fields.turn_window,

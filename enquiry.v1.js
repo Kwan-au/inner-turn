@@ -42,6 +42,16 @@
     return { band: 'check', msg: 'Outside the eight card suburbs is quoted. We\'ll check this area and tell you honestly if we can cover it.' };
   }
 
+  // several suburbs in one field (contract path): on-card only when every one is; any quoted one makes it quoted
+  function coverageAll(v) {
+    const parts = String(v || '').split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean);
+    if (parts.length < 2) return coverage(v);
+    const bands = parts.map((p) => coverage(p).band);
+    if (bands.every((b) => b === 'on-card')) return { band: 'on-card', msg: '✓ All inside the inner ring, on the published card.' };
+    if (bands.every((b) => b === 'on-card' || b === 'quoted')) return { band: 'quoted', msg: 'Some of these are outside the inner ring. Those are quoted in writing.' };
+    return { band: 'check', msg: 'Anything outside the eight card suburbs is quoted. We\'ll check each area and tell you honestly if we can cover it.' };
+  }
+
   /* ---------- paths ---------- */
   const PATHS = {
     'listing-quote': ['who', 'need', 'listing', 'details'],
@@ -49,7 +59,7 @@
     'lot-pack': ['who', 'need', 'multi', 'lotpack', 'details'],
     multi: ['who', 'need', 'multi', '?', 'details'],
     events: ['who', 'need', 'events', 'details'],
-    contract: ['who', 'need', 'portfolio', 'details'],
+    contract: ['who', 'need', 'contract', 'details'],
     'photo-pack': ['who', 'need', 'pack', 'photos', 'details'],
     'photo-pack-c': ['who', 'pack', 'photos', 'details'],
     general: ['who', 'need', 'general', 'details'],
@@ -57,7 +67,7 @@
     manager: ['who', 'need', '?', 'details'],
     none: ['who', '?', '?']
   };
-  const SEND = { 'listing-quote': 'Get my free quote', portfolio: 'Get my free quote', 'lot-pack': 'Send a lot pack', events: 'Send enquiry', 'photo-pack': 'Send photo pack', general: 'Send message', 'cleaner-file': 'Send my rates and CoC' };
+  const SEND = { 'listing-quote': 'Get my free quote', portfolio: 'Get my free quote', 'lot-pack': 'Send a lot pack', events: 'Send enquiry', contract: 'Send contract enquiry', 'photo-pack': 'Send photo pack', general: 'Send message', 'cleaner-file': 'Send my rates and CoC' };
   const LEAD = {
     manager: '<strong>This is a lead, not a booking.</strong> A turn is only booked once you\'ve sent a lot pack, confirmed in writing, and a contractor on file has said yes.',
     'lot-pack': '<strong>This is a lead, not a booking.</strong> A booking needs this pack, your written confirm, and a contractor on FILE.',
@@ -74,7 +84,7 @@
     if (aud.value === 'cleaner') return 'cleaner-file';
     const need = $('[name="need"]:checked');
     if (!need) return 'manager';
-    if (need.dataset.type === 'contract') return 'portfolio';
+    if (need.dataset.type === 'contract') return 'contract';
     if (need.dataset.type !== 'multi') return need.dataset.type;
     const lk = $('[name="lot_kind"]:checked');
     return lk ? lk.dataset.type : 'multi';
@@ -306,6 +316,7 @@
   function paintAll() {
     const k = current;
     if (['listing', 'portfolio', 'lotpack', 'events'].includes(k)) priceFor(k);
+    if (k === 'contract') { const sub = $('[data-cover]', steps.contract); setH('coverage_band', coverageAll(sub ? sub.value : '').band); setH('job_type', 'quoted'); }
     // mix field becomes required for 5+/house
     const pk = checked('package', steps.listing); const need = !!(pk && pk.dataset.beds === '5+');
     // quoted job (5+ or a house): property type, bedrooms and bathrooms are required, as on the old /quote form
@@ -318,7 +329,7 @@
     $('[data-other-wrap]').hidden = !$('[data-other]').checked;
   }
   form.addEventListener('input', (e) => {
-    if (e.target.matches('[data-cover]')) { const c = coverage(e.target.value); const out = document.getElementById(e.target.id + '-cover'); if (out) { out.textContent = c.msg; out.dataset.band = c.band; } }
+    if (e.target.matches('[data-cover]')) { const c = e.target.name === 'contract_suburbs' ? coverageAll(e.target.value) : coverage(e.target.value); const out = document.getElementById(e.target.id + '-cover'); if (out) { out.textContent = c.msg; out.dataset.band = c.band; } }
     paintAll(); save();
   });
   form.addEventListener('change', (e) => {
@@ -342,6 +353,7 @@
     add('Need', (checked('need') || {}).value, 'need');
     if (t === 'listing-quote') { add('Bedrooms', v('package', steps.listing), 'listing'); add('Suburb', v('suburb', steps.listing), 'listing'); add('OC short stays', v('oc_short_stay_ban', steps.listing), 'listing'); add('Linen', v('linen', steps.listing), 'listing'); add('Same-day price', v('same_day', steps.listing), 'listing'); }
     if (t === 'portfolio') { add('Listings', v('listings', steps.portfolio), 'portfolio'); add('Suburbs', v('suburb', steps.portfolio), 'portfolio'); add('Mix', v('beds_mix', steps.portfolio), 'portfolio'); add('OC short stays', v('oc_short_stay_ban', steps.portfolio), 'portfolio'); }
+    if (t === 'contract') { add('Listings', v('contract_listings', steps.contract), 'contract'); add('Turns per week', v('contract_turns_per_week', steps.contract), 'contract'); add('Suburbs', v('contract_suburbs', steps.contract), 'contract'); add('Start', v('contract_start', steps.contract), 'contract'); add('Platforms', $$('[name="contract_platforms[]"]:checked', steps.contract).map((x) => x.value).join(', '), 'contract'); add('OC short stays', v('oc_short_stay_ban', steps.contract), 'contract'); }
     if (t === 'lot-pack') { add('Suburb', v('suburb', steps.lotpack), 'lotpack'); add('Beds', v('beds', steps.lotpack), 'lotpack'); add('Checkout', v('checkout', steps.lotpack).replace('T', ' '), 'lotpack'); add('Next check-in', v('checkin', steps.lotpack).replace('T', ' '), 'lotpack'); add('Access', v('access', steps.lotpack), 'lotpack'); }
     if (t === 'events') { add('Event', v('event', steps.events), 'events'); add('Dates', v('dates', steps.events), 'events'); add('Suburb', v('suburb', steps.events), 'events'); add('Beds', v('beds', steps.events), 'events'); }
     if (t === 'photo-pack') { add('Suburb', v('suburb', steps.pack), 'pack'); add('Beds', v('beds', steps.pack), 'pack'); add('Photos', $$('input[type=file]', steps.photos).filter((f) => f.files && f.files.length).length + ' of 6 slots', 'photos'); }
@@ -407,6 +419,7 @@
   let preset = null;
   if (path === '/cleaners') preset = { aud: 'cleaner', start: 'c-you' };
   else if (SUBURBS[slug]) preset = { aud: 'manager', need: 'multi', lot: 'lot-pack', start: 'lotpack', suburb: SUBURBS[slug] };
+  else if (path === '/contracts') preset = { aud: 'manager', need: 'contract', start: 'contract' };
   else if (path === '/events') preset = { aud: 'manager', need: 'events', start: 'events' };
   else if (path === '/photo-pack') preset = { aud: 'manager', need: 'photo-pack', start: 'pack' };
   else if (path === '/lot-pack') preset = { aud: 'manager', need: 'multi', lot: 'lot-pack', start: 'lotpack' };
@@ -439,7 +452,7 @@
     restoring = false;
   }
   $$('[data-cover]').forEach((el) => { if (el.value) el.dispatchEvent(new Event('input', { bubbles: true })); });
-  ['uf-l-start', 'uf-p-start', 'cf-expiry'].forEach((id) => { const el = document.getElementById(id); if (el) el.min = today; });
+  ['uf-l-start', 'uf-p-start', 'uf-c-start', 'cf-expiry'].forEach((id) => { const el = document.getElementById(id); if (el) el.min = today; });
   ['utm_source', 'utm_medium', 'utm_campaign'].forEach((k) => setH(k, (qs.get(k) || '').slice(0, 80)));
   try { setH('referrer', document.referrer ? new URL(document.referrer).host : ''); } catch (_) { /* ignore */ }
   setH('started', String(Date.now()));
@@ -462,12 +475,12 @@
     const aud = (checked('audience') || {}).value || '';
     setH('enquiry_type', t);
     setH('source', path === '/' ? 'home-quote' : path === '/quote' ? 'quote-page' : slug);
-    const contract = ($('[name="need"]:checked') || {}).dataset?.type === 'contract';
-    const INTEREST = { 'listing-quote': 'Single listing turns', portfolio: 'Portfolio or overflow cover', events: 'Event-week capacity' };
+    const INTEREST = { 'listing-quote': 'Single listing turns', portfolio: 'Portfolio or overflow cover', contract: 'contract', events: 'Event-week capacity' };
     setH('interest', form.elements.job_type.value === 'quoted' && t === 'listing-quote' ? 'Quoted job: bigger place or outside our suburbs' : (INTEREST[t] || ''));
-    if (!['listing-quote', 'portfolio', 'lot-pack', 'events'].includes(t)) { setH('job_type', ''); ['est_base', 'est_same_day', 'est_event', 'est_event_uplift', 'est_per_turn', 'est_trial_note', 'coverage_band'].forEach((n) => setH(n, '')); }
+    if (!['listing-quote', 'portfolio', 'lot-pack', 'events', 'contract'].includes(t)) { setH('job_type', ''); ['est_base', 'est_same_day', 'est_event', 'est_event_uplift', 'est_per_turn', 'est_trial_note', 'coverage_band'].forEach((n) => setH(n, '')); }
+    if (t === 'contract') ['est_base', 'est_same_day', 'est_event', 'est_event_uplift', 'est_per_turn', 'est_trial_note'].forEach((n) => setH(n, '')); // a contract is quoted in writing: no card estimate
     if (t !== 'lot-pack') ['quote_base', 'quote_sameday', 'quote_event', 'quote_total'].forEach((n) => setH(n, ''));
-    if (contract) { setH('enquiry_type', 'portfolio'); setH('job_type', 'quoted'); setH('interest', 'contract'); }
+    if (t === 'contract') { setH('job_type', 'quoted'); const cs = $('[name="contract_suburbs"]'); setH('coverage_band', coverageAll(cs ? cs.value : '').band); } // enquiry_type=contract, interest=contract, always quoted in writing
     const val = (n) => { const el = $$(`[name="${n}"]`).find((x) => !x.matches(':disabled') && x.value); return el ? el.value.trim() : ''; };
     setH('contact', val('email') || val('mobile') || val('phone'));
     sending = true; btnSend.disabled = true; const label = btnSend.textContent; btnSend.textContent = 'Sending…';
@@ -484,12 +497,12 @@
       }
       try { sessionStorage.removeItem(KEY); } catch (_) { /* ignore */ }
       const source = form.elements.source.value, job = form.elements.job_type.value;
-      const from = t === 'cleaner-file' ? 'cleaners' : ['listing-quote', 'portfolio', 'general'].includes(t) ? 'quote' : t;
+      const from = t === 'cleaner-file' ? 'cleaners' : ['listing-quote', 'portfolio', 'contract', 'general'].includes(t) ? 'quote' : t;
       const dest = `/thanks.html?from=${encodeURIComponent(from)}&type=${encodeURIComponent(t)}`;
       let went = false; const leave = () => { if (went) return; went = true; if (!PROTOTYPE || /[?&]demo=1/.test(location.search)) location.assign(dest); else { window.__ufSentTo = dest; } };
       window.dataLayer = window.dataLayer || [];
       // quote_submit only where the old forms fired it (home 4-step + /quote): GA4 key-event counts stay comparable
-      if (t === 'listing-quote' || t === 'portfolio') window.dataLayer.push({ event: 'quote_submit', form_source: source, job_type: job || 'card' });
+      if (t === 'listing-quote' || t === 'portfolio' || t === 'contract') window.dataLayer.push({ event: 'quote_submit', form_source: source, job_type: job || 'card' });
       if (t === 'cleaner-file') window.dataLayer.push({ event: 'cleaner_file_submit' });
       window.dataLayer.push({ event: 'generate_lead', enquiry_type: t, audience: aud, form_source: source, job_type: job || '', eventCallback: leave, eventTimeout: 1500 });
       setTimeout(leave, 900);
