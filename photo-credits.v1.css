@@ -1,0 +1,11 @@
+/* Photo credits page, v1 (23 Dec 2026). Lists author, licence and source for each suburb photograph. */
+.pc-list{list-style:none;margin:2rem 0 0;padding:0;display:grid;gap:1rem}
+.pc-item{display:grid;grid-template-columns:112px 1fr;gap:1rem;align-items:center;padding:.75rem;border:1px solid var(--line,#332f28);border-radius:14px;background:var(--surface,#1a1814)}
+.pc-item img{display:block;width:112px;height:75px;object-fit:cover;border-radius:8px}
+.pc-item p{margin:0}
+.pc-place{font-weight:600;margin-bottom:.2rem!important}
+.pc-place a{color:var(--ink,inherit);text-decoration:none}
+.pc-place a:hover{text-decoration:underline}
+.pc-meta{font-size:.86rem;line-height:1.5;color:var(--muted,#aaa395)}
+.pc-meta a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+@media (max-width:520px){.pc-item{grid-template-columns:84px 1fr;gap:.75rem}.pc-item img{width:84px;height:56px}}

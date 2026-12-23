@@ -80,6 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <a href="/terms">Terms</a>
     <a href="/policies">Policies</a>
     <a href="/privacy">Privacy</a>
+    <a href="/photo-credits">Photo credits</a>
   </div>
   <p class="drawer-contact">
     <a href="tel:+61451224857">0451 224 857</a>
@@ -213,6 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <a href="/policies">Policies</a>
     <a href="/terms">Terms</a>
     <a href="/privacy">Privacy</a>
+    <a href="/photo-credits">Photo credits</a>
   </div>
   <p class="copy">© 2026 Inner Turn · Melbourne VIC · Form is a lead, not a booking.</p>
 </footer>`);
