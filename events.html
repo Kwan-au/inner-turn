@@ -343,6 +343,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <input class="uf-input" id="uf-k-suburb" type="text" name="suburb" required maxlength="80" autocomplete="address-level2" list="uf-suburbs" data-rule="min2" data-cover aria-describedby="uf-k-suburb-cover uf-k-suburb-err">
           <p class="uf-cover" id="uf-k-suburb-cover" aria-live="polite"></p>
           <p class="uf-err" id="uf-k-suburb-err" hidden>Add the suburb.</p></div>
+        <div class="uf-field"><label for="uf-k-street">Street</label>
+          <input class="uf-input" id="uf-k-street" type="text" name="street" required maxlength="120" autocomplete="street-address" placeholder="e.g. 12 Example St (no codes)" data-rule="street" aria-describedby="uf-k-street-err">
+          <p class="uf-err" id="uf-k-street-err" hidden>Add the street (no lockbox or door codes).</p></div>
         <div class="uf-field"><label for="uf-k-dwelling">Lot type</label>
           <select class="uf-input" id="uf-k-dwelling" name="dwelling" required aria-describedby="uf-k-dwelling-err"><option value="">Select</option><option value="unit">Unit / apartment</option><option value="house">House / terrace</option><option value="other">Other — desk quotes</option></select>
           <p class="uf-err" id="uf-k-dwelling-err" hidden>Choose unit or house.</p></div>
@@ -373,7 +376,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <p class="uf-err" id="uf-k-oc-err" hidden>Choose one. If there is an OC ban, we can't take the turn.</p>
       </div>
       <label class="uf-check"><input type="checkbox" name="same_day" value="yes" data-sameday-auto><span>Same-day extra<small>Window moved after 8pm last night. Only with the contractor's written yes.</small></span></label>
-      <div class="uf-field"><label for="uf-k-notes">Linen / restock / street <span class="uf-tag">optional</span></label>
+      <div class="uf-field"><label for="uf-k-notes">Linen / restock <span class="uf-tag">optional</span></label>
         <textarea class="uf-input" id="uf-k-notes" name="notes" rows="3" maxlength="800" data-rule="nocodes" placeholder="Do not paste lockbox codes" aria-describedby="uf-k-notes-err"></textarea>
         <p class="uf-err" id="uf-k-notes-err" hidden>Please take out any lockbox or door codes.</p></div>
       <div class="uf-price" data-price></div>

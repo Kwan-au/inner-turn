@@ -178,6 +178,7 @@
     'future-req': (v) => !!v && v >= today,
     mix: () => true, // layout detail is optional; quoted jobs use the property type / bedrooms / bathrooms selects
     nocodes: (v) => !CODE_RE.test(v),
+    street: (v) => v.length > 1 && !CODE_RE.test(v),
     msg: (v) => v.length > 2 && !CODE_RE.test(v),
     unit: (v) => { const need = $('#uf-k-dwelling').value === 'unit'; return (!need || v.length > 0) && !UNIT_CODE.test(v); },
     'after-checkout': (v) => { const out = $('#uf-k-checkout').value; return !!v && (!out || v > out); },

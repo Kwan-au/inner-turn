@@ -113,7 +113,7 @@ export default async (req) => {
     : pick(data, [
         "address", "suburb", "beds", "checkout", "checkin", "access", "email", "phone", "notes", "source",
         // unified form: lot pack / events / photo pack paths
-        "enquiry_type", "name", "mobile", "dwelling", "unit", "event", "dates", "contact", "oc_short_stay_ban", "quote_total"
+        "enquiry_type", "name", "mobile", "street", "dwelling", "unit", "event", "dates", "contact", "oc_short_stay_ban", "quote_total"
       ]);
 
   const who = isCleaner
@@ -178,6 +178,7 @@ export default async (req) => {
         fields.event && ("event " + fields.event),
         fields.dates,
         fields.address || fields.suburb,
+        fields.street && ("street " + fields.street),
         fields.beds && fields.beds + "-bed",
         fields.access,
         fields.checkout && ("out " + fields.checkout),
