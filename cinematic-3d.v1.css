@@ -1,0 +1,12 @@
+/* Inner Turn cinematic 3D, v1 (23 Dec 2026). Decorative canvases only.
+   All canvases are aria-hidden, ignore the pointer and never change layout. */
+.c3d{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.c3d-bg{z-index:-1}
+.c3d-layer{pointer-events:none}
+.c3d-hero{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+html.c3d-on .c3d-host-img{opacity:0}
+@media (prefers-reduced-motion:reduce){.c3d,.c3d-layer,.c3d-hero{display:none!important}html.c3d-on .c3d-host-img{opacity:1!important}}
+@media print{.c3d,.c3d-layer,.c3d-hero{display:none!important}html.c3d-on .c3d-host-img{opacity:1!important}}
+/* Ambient light shows through: only the page's own base background turns transparent,
+   and only once the WebGL background is running. Cards, sections and the form keep theirs. */
+html:root.c3d-bg-on[data-theme], html:root.c3d-bg-on[data-theme] body{background-color:transparent!important}

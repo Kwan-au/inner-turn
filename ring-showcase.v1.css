@@ -1,0 +1,39 @@
+/* Inner ring showcase, v1 (23 Dec 2026). Eight inner-ring suburb photos, each a link to its suburb page.
+   Works without JS. Scroll-snap strip on small screens, grid on wider screens. */
+.ring-showcase{padding:clamp(2.5rem,6vw,5rem) 0;position:relative}
+.ring-showcase .rs-inner{max-width:1180px;margin-inline:auto;padding-inline:clamp(1rem,4vw,2.5rem)}
+.ring-showcase .rs-head{margin:0 0 clamp(1.2rem,3vw,2rem)}
+.ring-showcase .rs-eyebrow{margin:0 0 .5rem;font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;color:var(--accent,#9a7a3a)}
+.ring-showcase h2{margin:0;font-weight:500;letter-spacing:-.01em}
+.rs-stage{position:relative}
+.rs-track{list-style:none;margin:0;display:flex;gap:14px;padding:4px clamp(1rem,4vw,2.5rem) 16px;margin-inline:calc(-1 * clamp(1rem,4vw,2.5rem));overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:clamp(1rem,4vw,2.5rem);-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.rs-home .rs-track{padding-inline:0;margin-inline:0;scroll-padding-inline:0}
+.rs-item{flex:0 0 min(78vw,330px);scroll-snap-align:start;margin:0;perspective:1100px}
+.rs-card{margin:0;height:100%;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--surface,#fff);border:1px solid var(--line,#e2ddd2);box-shadow:0 1px 2px rgba(0,0,0,.06),0 18px 40px -26px rgba(0,0,0,.45);transition:transform .7s cubic-bezier(.2,.7,.2,1),box-shadow .7s ease}
+.rs-link{position:relative;display:block;color:inherit;text-decoration:none;overflow:hidden;background:var(--bg-alt,#15130f)}
+.rs-link picture{display:block;aspect-ratio:4/5;overflow:hidden}
+.rs-link img{display:block;width:100%;height:100%;object-fit:cover;max-width:none;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.rs-link::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(10,8,6,.78) 0%,rgba(10,8,6,.38) 28%,rgba(10,8,6,0) 55%)}
+.rs-name{position:absolute;left:1rem;right:1rem;bottom:.85rem;z-index:2;color:#f7f1e4;font-size:clamp(1.15rem,1.6vw,1.4rem);font-weight:500;letter-spacing:.01em;text-shadow:0 1px 12px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.rs-name::after{content:"\2197";font-size:.9em;opacity:.8}
+.rs-link:focus-visible{outline:3px solid var(--accent,#b08a3e);outline-offset:-3px}
+.rs-card figcaption{display:flex;flex-direction:column;gap:.15rem;padding:.7rem .95rem .85rem;line-height:1.4}
+.rs-place{font-size:.9rem;font-weight:600;color:var(--ink,#20201f)}
+.rs-card .photo-credit{font-size:.76rem;color:var(--muted,#6d675c);text-transform:none;letter-spacing:normal;font-family:inherit}
+html[data-theme] body:not(#_) .rs-card .photo-credit{color:var(--muted)!important;text-transform:none!important;letter-spacing:normal!important}
+.rs-card .photo-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+@media (min-width:760px){
+  .rs-track{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;overflow:visible;padding:4px 0 8px;margin-inline:0}
+  .rs-item{flex:none;min-width:0}
+  .rs-link picture{aspect-ratio:3/4}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .rs-card:hover,.rs-card:focus-within{transform:translateY(-4px) rotateX(1.6deg);box-shadow:0 2px 4px rgba(0,0,0,.08),0 30px 60px -28px rgba(0,0,0,.55)}
+  .rs-card:hover .rs-link img{transform:scale(1.035)}
+}
+@media (prefers-reduced-motion:reduce){.rs-card,.rs-link img{transition:none!important;transform:none!important}.rs-track{scroll-behavior:auto}}
+/* Inside the narrow legal text column (services, who we work with): a scroll-snap strip at every width. */
+main.legal .ring-showcase .rs-inner{padding-inline:0}
+main.legal .rs-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-inline:0;margin-inline:0;scroll-padding-inline:0}
+main.legal .rs-item{flex:0 0 clamp(220px,30%,260px);min-width:0}
+main.legal .rs-link picture{aspect-ratio:4/5}
