@@ -258,3 +258,30 @@
     font-size: 21px;
   }
 }
+
+/* Return link to the public site, shown under the top bar on the sign-in, reset and portal pages. */
+.public-return {
+  margin: -6px 0 12px;
+}
+
+.public-return a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.public-return a:hover {
+  color: #123d2e;
+}
+
+.public-return a:focus-visible {
+  outline: 3px solid rgba(24, 78, 59, 0.35);
+  outline-offset: 2px;
+  border-radius: 4px;
+}

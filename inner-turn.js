@@ -82,6 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <a href="/privacy">Privacy</a>
     <a href="/photo-credits">Photo credits</a>
     <a href="/login">Desk login</a>
+    <a href="/progress/login.html" rel="nofollow">Portal login</a>
   </div>
   <p class="drawer-contact">
     <a href="tel:+61451224857">0451 224 857</a>
@@ -157,6 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <a href="/lot-pack">For managers</a>
     <a href="/cleaners">For cleaners</a>
     ${isApp ? '<a class="nav-login" href="/login">Desk login</a>' : ''}
+    ${isApp ? '<a class="nav-login" href="/progress/login.html" rel="nofollow">Portal login</a>' : ''}
     <a class="nav-quote" href="${quoteHref}" data-cta="nav">Get a quote</a>`;
     nav.querySelectorAll('.has-drop').forEach(bindDrop);
     const header = nav.closest('header');
@@ -193,6 +195,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <a href="tel:+61451224857">0451 224 857</a>
     <a href="/app">App</a>
     <a href="/login">Desk login</a>
+    <a href="/progress/login.html" rel="nofollow">Portal login</a>
     <a href="/#enquire">Send a lot pack</a>
   </div>
   <div>
