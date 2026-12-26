@@ -600,6 +600,292 @@
   gap: 8px 10px;
 }
 
+/* Phase 2: zone checklists, issue reports, offline badge, cleaner bottom nav */
+.zone-stack,
+.issue-box,
+.zone-gate {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.zone-card,
+.issue-box,
+.zone-gate,
+.offline-badge-wrap {
+  background: var(--card, #ffffff);
+  border: 1px solid var(--line, #e6e3dc);
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: var(--ink, #171717);
+}
+
+.zone-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.zone-compare-col .lbl {
+  display: block;
+  margin: 0;
+  padding: 0;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted, #64625d);
+}
+
+.zone-card-head,
+.zone-pill-row,
+.offline-badge-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.zone-card-head h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.zone-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--line, #e6e3dc);
+}
+
+.zone-pill.is-done {
+  background: var(--accent-soft, #e9f3ef);
+  color: var(--accent, #184e3b);
+}
+
+.zone-pill.is-missing {
+  background: var(--amber-soft, #fef4e6);
+  color: var(--amber, #92560c);
+}
+
+.zone-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.zone-card.is-compare-stacked .zone-compare,
+.zone-card.is-compare-side .zone-compare {
+  grid-template-columns: 1fr;
+}
+
+.zone-card.is-compare-side .zone-compare {
+  grid-template-columns: 1fr 1fr;
+}
+
+.zone-compare-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.zone-empty {
+  min-height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10px;
+  border: 1px dashed var(--line, #e6e3dc);
+  border-radius: 8px;
+  color: var(--muted, #64625d);
+  font-size: 12.5px;
+  background: var(--bg, #f6f5f2);
+}
+
+.zone-compare-toggle,
+.turn-primary-cta,
+.offline-sync-btn,
+.cleaner-bottom-link,
+.photo-file-label,
+.live-btn {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.issue-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.issue-card {
+  border: 1px solid var(--line, #e6e3dc);
+  border-radius: 10px;
+  padding: 10px;
+  background: var(--bg, #f6f5f2);
+}
+
+.issue-card p {
+  margin: 6px 0;
+}
+
+.issue-thumb {
+  max-width: 160px;
+}
+
+.issue-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(15, 23, 20, 0.72);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+
+.issue-sheet-card {
+  width: 100%;
+  max-width: 520px;
+  background: var(--card, #ffffff);
+  color: var(--ink, #171717);
+  border-radius: 16px 16px 12px 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 92vh;
+  overflow: auto;
+}
+
+.offline-badge {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent, #184e3b);
+}
+
+.offline-badge.is-offline,
+.offline-badge.is-pending,
+.offline-badge.is-auth {
+  color: var(--amber, #92560c);
+}
+
+.offline-badge.is-syncing {
+  color: var(--muted, #64625d);
+}
+
+.live-btn.is-gated,
+.live-btn:disabled.is-gated {
+  opacity: 1;
+  cursor: not-allowed;
+  background: var(--neutral-soft, #eceae4);
+  border-color: var(--line, #e6e3dc);
+  color: var(--muted, #64625d);
+}
+
+.issue-sheet .photo-file-label {
+  background: var(--bg, #f6f5f2);
+  color: var(--ink, #171717);
+  border: 1px solid var(--line, #e6e3dc);
+  width: 100%;
+  justify-content: center;
+}
+
+.issue-sheet .turn-primary-cta {
+  width: 100%;
+}
+
+body.issue-sheet-open .cleaner-bottom-nav {
+  visibility: hidden;
+}
+
+.cleaner-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .zone-compare {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .has-cleaner-bottom-nav {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .has-cleaner-bottom-nav .wrap {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .cleaner-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9000;
+    gap: 4px;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: var(--card, #ffffff);
+    border-top: 1px solid var(--line, #e6e3dc);
+    box-shadow: var(--shadow, 0 -4px 16px rgba(23, 23, 23, 0.08));
+  }
+
+  .cleaner-bottom-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    text-decoration: none;
+    border: 1px solid var(--line, #e6e3dc);
+    border-radius: 10px;
+    background: var(--bg, #f6f5f2);
+    color: var(--ink, #171717);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 4px;
+    cursor: pointer;
+  }
+
+  .turn-primary-cta {
+    width: 100%;
+  }
+}
+
+@media (max-width: 390px) {
+  .zone-card:not(.is-compare-side) .zone-compare {
+    grid-template-columns: 1fr;
+  }
+}
+
+:root[data-theme="dark"] .zone-card,
+:root[data-theme="dark"] .issue-box,
+:root[data-theme="dark"] .zone-gate,
+:root[data-theme="dark"] .offline-badge-wrap,
+:root[data-theme="dark"] .issue-sheet-card,
+:root[data-theme="dark"] .cleaner-bottom-nav,
+:root[data-theme="dark"] .cleaner-bottom-link,
+:root[data-theme="dark"] .issue-card,
+:root[data-theme="dark"] .zone-empty {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .issue-card,
+:root[data-theme="dark"] .zone-empty,
+:root[data-theme="dark"] .cleaner-bottom-link {
+  background: var(--bg);
+}
+
 /* Dark mode support matching tracker.css [data-theme="dark"] and system dark */
 :root[data-theme="dark"] .req-panel,
 :root[data-theme="dark"] .admin-edit-panel,
@@ -632,6 +918,23 @@
 }
 
 @media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .zone-card,
+  :root:not([data-theme]) .issue-box,
+  :root:not([data-theme]) .zone-gate,
+  :root:not([data-theme]) .offline-badge-wrap,
+  :root:not([data-theme]) .issue-sheet-card,
+  :root:not([data-theme]) .cleaner-bottom-nav {
+    background: var(--card);
+    border-color: var(--line);
+    color: var(--ink);
+  }
+  :root:not([data-theme]) .issue-card,
+  :root:not([data-theme]) .zone-empty,
+  :root:not([data-theme]) .cleaner-bottom-link {
+    background: var(--bg);
+    border-color: var(--line);
+    color: var(--ink);
+  }
   :root:not([data-theme]) .req-panel,
   :root:not([data-theme]) .admin-edit-panel,
   :root:not([data-theme]) .avail-day-chip {

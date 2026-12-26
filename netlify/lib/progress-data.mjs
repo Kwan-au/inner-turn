@@ -1,9 +1,20 @@
+import { createHash } from "node:crypto";
 import { normalizeEmail } from "./progress-roster.mjs";
 import {
   dataStore as resolveDataStore,
   legacyJobsStore as resolveLegacyJobsStore,
   photoStore as resolvePhotoStore
 } from "./progress-stores.mjs";
+import {
+  evaluateCompletionGate,
+  projectIssueForAccount,
+  projectReferencePhotos,
+  propertyKey
+} from "./progress-zones.mjs";
+
+function checklistBlobKey(turnId) {
+  return "checklists/" + createHash("sha256").update("turn:" + turnId + ":cleaner").digest("hex");
+}
 
 export const CARD_RATES = Object.freeze({ 1: 149, 2: 189, 3: 229, 4: 279 });
 export const SAME_DAY_EXTRAS = Object.freeze({ 1: 40, 2: 50, 3: 60, 4: 70 });
@@ -633,6 +644,7 @@ export async function loadAllEnrichedTurns(store, { includeLegacy = true } = {})
         id: cleanText(p.id, 80),
         turnId: turn.id,
         caption: cleanText(p.caption, 160),
+        zone: cleanText(p.zone, 40),
         contentType: cleanText(p.contentType, 40),
         uploadedAt: cleanText(p.uploadedAt, 40),
         uploadedAtAedt: cleanText(p.uploadedAtAedt, 60) || (p.uploadedAt ? formatAedt(p.uploadedAt) : ""),
@@ -640,6 +652,22 @@ export async function loadAllEnrichedTurns(store, { includeLegacy = true } = {})
         uploadedByRole: cleanText(p.uploadedByRole, 20),
         url: `/api/progress/photo?id=${encodeURIComponent(p.id)}`
       }));
+
+      const issuesRec = await store.get("issues:" + turn.id, { type: "json" }).catch(() => null);
+      merged.issues = Array.isArray(issuesRec?.issues) ? issuesRec.issues : [];
+
+      const propKey = propertyKey(merged.property);
+      const refRec = propKey
+        ? await store.get("ref-photos:" + propKey, { type: "json" }).catch(() => null)
+        : null;
+      merged.referencePhotos = projectReferencePhotos(refRec);
+      merged.propertyKey = propKey;
+
+      const checklistRec = await store.get(checklistBlobKey(turn.id), { type: "json" }).catch(() => null);
+      merged.checklistItems = checklistRec && typeof checklistRec.items === "object" && checklistRec.items
+        ? checklistRec.items
+        : {};
+      merged.completionGate = evaluateCompletionGate(merged, merged.checklistItems);
 
       return merged;
     })
@@ -696,8 +724,24 @@ export function projectTurnForAccount(turn, account) {
     status: turn.status || "Scheduled",
     statusUpdatedAt: turn.statusUpdatedAt || "",
     statusUpdatedAtAedt: turn.statusUpdatedAtAedt || "",
-    photos: Array.isArray(turn.photos) ? turn.photos : [],
+    photos: Array.isArray(turn.photos) ? turn.photos.map((p) => ({
+      id: p.id,
+      turnId: p.turnId,
+      caption: p.caption || "",
+      zone: p.zone || "",
+      contentType: p.contentType || "",
+      uploadedAt: p.uploadedAt || "",
+      uploadedAtAedt: p.uploadedAtAedt || "",
+      uploadedByName: p.uploadedByName || "",
+      uploadedByRole: p.uploadedByRole || "",
+      url: p.url
+    })) : [],
     photoCount: (Array.isArray(turn.photos) ? turn.photos.length : 0) + Number(turn.legacyPackCount || 0),
+    issues: (Array.isArray(turn.issues) ? turn.issues : [])
+      .map((issue) => projectIssueForAccount(issue, account))
+      .filter(Boolean),
+    referencePhotos: turn.referencePhotos || {},
+    propertyKey: turn.propertyKey || "",
     isPast: isTurnPast(turn)
   };
 
@@ -731,6 +775,7 @@ export function projectTurnForAccount(turn, account) {
       acceptanceNote: turn.acceptanceNote || "",
       acceptanceUpdatedAt: turn.acceptanceUpdatedAt || "",
       acceptanceUpdatedAtAedt: turn.acceptanceUpdatedAtAedt || "",
+      completionGate: turn.completionGate || evaluateCompletionGate(turn, turn.checklistItems || {}),
       cleanerSheetPath: turn.cleanerSheetPath || "/progress/view.html"
     };
   }
@@ -758,6 +803,7 @@ export function projectTurnForAccount(turn, account) {
     acceptanceNote: turn.acceptanceNote || "",
     acceptanceUpdatedAt: turn.acceptanceUpdatedAt || "",
     acceptanceUpdatedAtAedt: turn.acceptanceUpdatedAtAedt || "",
+    completionGate: turn.completionGate || evaluateCompletionGate(turn, turn.checklistItems || {}),
     dashboardPath: turn.dashboardPath || "/progress/view.html",
     cleanerSheetPath: turn.cleanerSheetPath || "/progress/view.html"
   };

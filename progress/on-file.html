@@ -354,6 +354,46 @@
       <ul class="admin-list" data-admin-turns-list></ul>
     </section>
 
+    <section class="section admin-add-section" id="reference-photos" aria-labelledby="reference-photos-title">
+      <div class="section-head dir-group-head">
+        <h2 id="reference-photos-title">Property Zone Reference Photos</h2>
+        <span class="pill pill-admin">Admin only · Per property and zone</span>
+      </div>
+      <p class="sub admin-add-sub">Attach a reference photo for Kitchen, Bathroom, Bedrooms / Linens, Living, or Final Walkthrough. Cleaners see these side-by-side with their uploaded zone photos. Properties without a reference photo show a clean empty state.</p>
+      <div class="admin-banner is-hidden" role="status" aria-live="polite" data-ref-banner></div>
+      <form class="admin-form" data-ref-photo-form novalidate>
+        <div class="admin-grid">
+          <div class="admin-field">
+            <label for="ref-property">Property address</label>
+            <input id="ref-property" name="property" type="text" maxlength="200" required placeholder="e.g. Unit 6, 78 Oxford St, Collingwood">
+          </div>
+          <div class="admin-field">
+            <label for="ref-zone">Zone</label>
+            <select id="ref-zone" name="zone">
+              <option value="kitchen">Kitchen</option>
+              <option value="bathroom">Bathroom</option>
+              <option value="bedrooms">Bedrooms / Linens</option>
+              <option value="living">Living</option>
+              <option value="final">Final Walkthrough</option>
+            </select>
+          </div>
+          <div class="admin-field">
+            <label for="ref-caption">Caption (optional)</label>
+            <input id="ref-caption" name="caption" type="text" maxlength="160" placeholder="e.g. Guest-ready kitchen standard">
+          </div>
+          <div class="admin-field">
+            <label for="ref-file">Reference photo</label>
+            <input id="ref-file" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+          </div>
+        </div>
+        <div class="admin-form-actions">
+          <button class="btn btn-primary" type="submit">Save Reference Photo</button>
+          <button class="btn" type="button" data-ref-delete>Remove Zone Photo</button>
+        </div>
+      </form>
+      <div class="zone-compare" data-ref-preview></div>
+    </section>
+
     <section class="section admin-add-section" id="submitted-requests" aria-labelledby="submitted-requests-title">
       <div class="section-head dir-group-head">
         <h2 id="submitted-requests-title">Submitted Access, Change &amp; New Turn Requests</h2>

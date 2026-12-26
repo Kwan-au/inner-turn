@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="/progress/live-sync.css">
   <script src="/progress/tracker.js" defer></script>
   <script src="/progress/live-sync.js" defer></script>
+  <script src="/progress/offline-queue.js" defer></script>
+  <script src="/progress/mobile-nav.js" defer></script>
   <script src="/progress/auth.js" defer></script>
   <script src="/progress/theme.v1.js" defer></script>
 </head>
@@ -49,7 +51,7 @@
       </div>
 
       <div class="portal-list" data-portal-list></div>
-      <section class="portal-turns-wrap is-hidden" data-portal-turns aria-label="Your turns and status">
+      <section class="portal-turns-wrap is-hidden" id="payouts" data-portal-turns aria-label="Your turns and status">
         <div class="portal-turns-head">
           <h2 data-portal-turns-title>Your Changeover Turns</h2>
           <a class="btn" href="/progress/view.html">Open Live Turn View</a>
@@ -58,7 +60,7 @@
         <div class="portal-turn-group" data-portal-past></div>
       </section>
 
-      <section class="portal-avail-wrap is-hidden" data-portal-availability aria-labelledby="portal-avail-title">
+      <section class="portal-avail-wrap is-hidden" id="availability" data-portal-availability aria-labelledby="portal-avail-title">
         <div class="portal-turns-head">
           <h2 id="portal-avail-title">My Availability</h2>
           <span class="live-meta" data-avail-updated>Not saved yet</span>

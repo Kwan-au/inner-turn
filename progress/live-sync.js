@@ -7,14 +7,55 @@
   function qs(sel, root) { return (root || document).querySelector(sel); }
   function qsa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 
-  var CLEANER_CHECKLIST_ITEMS = [
-    { id: "access_verified", label: "Access / keys / door code verified on arrival" },
-    { id: "linen_stripped", label: "Used linen stripped & fresh beds made" },
-    { id: "bath_kitchen", label: "Bathrooms, kitchen & surfaces reset to guest-ready" },
-    { id: "consumables", label: "Bins emptied, amenities & essentials checked" },
-    { id: "photo_pack", label: "Completion photo pack uploaded" },
-    { id: "locked_keys", label: "Property locked & keys/used linen returned per notes" }
+  var TURN_ZONES = [
+    { id: "kitchen", label: "Kitchen" },
+    { id: "bathroom", label: "Bathroom" },
+    { id: "bedrooms", label: "Bedrooms / Linens" },
+    { id: "living", label: "Living" },
+    { id: "final", label: "Final Walkthrough" }
   ];
+
+  var CLEANER_CHECKLIST_ITEMS = [
+    { id: "kitchen_surfaces", zone: "kitchen", label: "Kitchen benches, sink, and appliances reset" },
+    { id: "kitchen_bins", zone: "kitchen", label: "Kitchen bins emptied and consumables checked" },
+    { id: "bath_reset", zone: "bathroom", label: "Bathrooms cleaned, restocked, and guest-ready" },
+    { id: "bath_floors", zone: "bathroom", label: "Bathroom floors, mirrors, and fittings finished" },
+    { id: "linen_stripped", zone: "bedrooms", label: "Used linen stripped and fresh beds made" },
+    { id: "beds_ready", zone: "bedrooms", label: "Bedrooms reset to guest-ready standard" },
+    { id: "living_reset", zone: "living", label: "Living areas vacuumed, tidied, and reset" },
+    { id: "living_surfaces", zone: "living", label: "Living surfaces wiped and rubbish removed" },
+    { id: "access_verified", zone: "final", label: "Access, keys, and door code verified" },
+    { id: "locked_keys", zone: "final", label: "Property locked and keys / used linen returned" },
+    { id: "photo_pack", zone: "final", label: "Zone photo pack uploaded for every required area" }
+  ];
+
+  var ISSUE_CATEGORIES = ["Damage", "Stain", "Missing item", "Low stock", "Maintenance"];
+  var ISSUE_SEVERITIES = ["Low", "Medium", "High"];
+
+  function zoneLabel(zoneId) {
+    for (var i = 0; i < TURN_ZONES.length; i++) {
+      if (TURN_ZONES[i].id === zoneId) return TURN_ZONES[i].label;
+    }
+    return zoneId || "Unassigned";
+  }
+
+  function photosForZone(photos, zoneId) {
+    return (photos || []).filter(function (p) { return p && p.zone === zoneId; });
+  }
+
+  function clientCompletionGate(turn, checklistState) {
+    var photos = Array.isArray(turn.photos) ? turn.photos : [];
+    var missingZones = TURN_ZONES.filter(function (z) {
+      return photosForZone(photos, z.id).length === 0;
+    });
+    var items = checklistState || turn.checklistItems || {};
+    var missingChecklist = CLEANER_CHECKLIST_ITEMS.filter(function (it) { return items[it.id] !== true; });
+    return {
+      missingZones: missingZones,
+      missingChecklist: missingChecklist,
+      canComplete: missingZones.length === 0 && missingChecklist.length === 0
+    };
+  }
 
   function apiFetch(url, opts) {
     var init = opts || {};
@@ -24,6 +65,24 @@
       return res.json().catch(function () { return {}; }).then(function (data) {
         return { ok: res.ok, status: res.status, data: data };
       });
+    });
+  }
+
+  function mutateOrQueue(url, method, body, queueType) {
+    var payload = {
+      type: queueType || "mutate",
+      url: url,
+      method: method,
+      headers: { "Content-Type": "application/json" },
+      body: body
+    };
+    if (window.InnerTurnOffline && typeof window.InnerTurnOffline.submitOrQueue === "function") {
+      return window.InnerTurnOffline.submitOrQueue(payload);
+    }
+    return apiFetch(url, {
+      method: method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body || {})
     });
   }
 
@@ -247,24 +306,34 @@
       noteInput.placeholder = "Optional status note (e.g. On site, linen done, keys returned)";
       noteInput.value = turn.statusNote || "";
 
+      var gate = clientCompletionGate(turn, turn.checklistItems);
       ["Scheduled", "Started", "Complete"].forEach(function (st) {
         var b = document.createElement("button");
         b.type = "button";
         b.className = "live-btn" + (turn.status === st ? " is-active" : "");
+        if (st === "Complete") b.classList.add("turn-primary-cta");
         b.textContent = st === "Started" ? "Mark Started" : st === "Complete" ? "Mark Complete" : "Scheduled";
+        if (st === "Complete" && role === "cleaner" && !gate.canComplete && turn.status !== "Complete") {
+          b.disabled = true;
+          b.classList.add("is-gated");
+        }
         b.addEventListener("click", function () {
           b.disabled = true;
           msgSpan.classList.remove("is-err");
           msgSpan.textContent = "Saving status...";
+          var payload = { turnId: turn.id, status: st, note: noteInput.value.trim() };
+          if (st === "Complete" && role === "admin") payload.adminOverride = true;
           apiFetch("/api/progress/turn-status", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ turnId: turn.id, status: st, note: noteInput.value.trim() })
+            body: JSON.stringify(payload)
           }).then(function (res) {
             b.disabled = false;
             if (!res.ok || !res.data || !res.data.ok) {
               msgSpan.classList.add("is-err");
+              var missing = (res.data && res.data.missingZoneLabels) || [];
               msgSpan.textContent = (res.data && res.data.error) || "Could not update status.";
+              if (missing.length) msgSpan.textContent += " Missing zones: " + missing.join(", ") + ".";
               return;
             }
             renderLivePanel(turnEl, res.data.turn, role, canEditStatus);
@@ -280,288 +349,594 @@
       ctrlRow.appendChild(noteInput);
       ctrlRow.appendChild(msgSpan);
       panel.appendChild(ctrlRow);
+
+      if (role === "cleaner" && turn.status !== "Complete") {
+        var gateBox = document.createElement("div");
+        gateBox.className = "zone-gate";
+        var gateTitle = document.createElement("strong");
+        gateTitle.textContent = gate.canComplete
+          ? "Ready to complete — all required zones and checklist items are done."
+          : "Complete stays locked until every required zone has a photo and checklist items are ticked.";
+        gateBox.appendChild(gateTitle);
+        var pills = document.createElement("div");
+        pills.className = "zone-pill-row";
+        TURN_ZONES.forEach(function (z) {
+          var pill = document.createElement("span");
+          var done = photosForZone(turn.photos, z.id).length > 0;
+          pill.className = "zone-pill" + (done ? " is-done" : " is-missing");
+          pill.textContent = (done ? "Done · " : "Need photo · ") + z.label;
+          pills.appendChild(pill);
+        });
+        gateBox.appendChild(pills);
+        if (!gate.canComplete && gate.missingChecklist.length) {
+          var miss = document.createElement("p");
+          miss.className = "live-meta";
+          miss.textContent = "Checklist still open: " + gate.missingChecklist.map(function (it) { return it.label; }).join("; ");
+          gateBox.appendChild(miss);
+        }
+        panel.appendChild(gateBox);
+      } else if (role === "admin" && turn.status !== "Complete" && !(turn.completionGate && turn.completionGate.canComplete)) {
+        var adminHint = document.createElement("p");
+        adminHint.className = "live-meta";
+        adminHint.textContent = "Admin override is available: Mark Complete will finish this turn even if zone photos or checklist items are still open.";
+        panel.appendChild(adminHint);
+      }
     }
 
-    // Row 3: Multi-photo / batch Photo-pack gallery & upload
-    var photoBox = document.createElement("div");
-    photoBox.className = "photo-box";
-
-    var photoHead = document.createElement("div");
-    photoHead.className = "photo-head";
+    // Row 3: Zone photo checklists with optional reference comparison
     var photos = Array.isArray(turn.photos) ? turn.photos : [];
-    var photoTitle = document.createElement("span");
-    photoTitle.className = "photo-title";
-    photoTitle.textContent = "Photo Pack (" + photos.length + (photos.length === 1 ? " photo" : " photos") + ")";
-    photoHead.appendChild(photoTitle);
-    photoBox.appendChild(photoHead);
+    var zoneWrap = document.createElement("div");
+    zoneWrap.className = "zone-stack";
+    var zoneHead = document.createElement("div");
+    zoneHead.className = "photo-head";
+    var zoneTitle = document.createElement("span");
+    zoneTitle.className = "photo-title";
+    zoneTitle.textContent = "Zone photo checklist (" + photos.length + (photos.length === 1 ? " photo" : " photos") + ")";
+    zoneHead.appendChild(zoneTitle);
+    zoneWrap.appendChild(zoneHead);
 
     var photoMsg = document.createElement("span");
     photoMsg.className = "live-msg" + (initialPhotoErr ? " is-err" : "");
     if (initialPhotoMsg) photoMsg.textContent = initialPhotoMsg;
+    zoneWrap.appendChild(photoMsg);
 
-    if (canEditStatus) {
-      var upRow = document.createElement("div");
-      upRow.className = "photo-upload-row";
-
-      var capInput = document.createElement("input");
-      capInput.type = "text";
-      capInput.className = "live-note-input";
-      capInput.maxLength = 140;
-      capInput.placeholder = "Caption for batch or photo (e.g. Bedroom 1, Kitchen, Keys returned)";
-
-      var fileLabel = document.createElement("label");
-      fileLabel.className = "photo-file-label";
-      fileLabel.textContent = "Upload Photos";
-
-      var fileInput = document.createElement("input");
-      fileInput.type = "file";
-      fileInput.accept = "image/jpeg,image/png,image/webp";
-      fileInput.multiple = true;
-      fileInput.className = "photo-file-input";
-      fileLabel.appendChild(fileInput);
-
-      fileInput.addEventListener("change", function () {
-        var files = fileInput.files ? Array.prototype.slice.call(fileInput.files) : [];
-        if (!files.length) return;
-
-        fileInput.disabled = true;
-        fileLabel.classList.add("is-busy");
-        photoMsg.classList.remove("is-err");
-
-        var baseCaption = capInput.value.trim();
-        var uploaded = [];
-        var failed = [];
-        var total = files.length;
-        var notifiedOnLast = false;
-
-        function uploadNext(idx) {
-          if (idx >= total) {
-            fileInput.value = "";
-            fileInput.disabled = false;
-            fileLabel.classList.remove("is-busy");
-
-            var finalize = function () {
-              var summaryText = "";
-              var hasErr = failed.length > 0;
-              if (uploaded.length && !failed.length) {
-                summaryText = "Uploaded " + uploaded.length + " of " + total + (total === 1 ? " photo." : " photos.");
-              } else if (uploaded.length && failed.length) {
-                summaryText = "Uploaded " + uploaded.length + " of " + total + " (" + failed.length + " failed: " + failed.join(", ") + ").";
-              } else {
-                summaryText = "Upload failed (" + failed.join(", ") + ").";
-              }
-              if (uploaded.length) {
-                var nextTurn = Object.assign({}, turn, { photos: photos.concat(uploaded) });
-                renderLivePanel(turnEl, nextTurn, role, canEditStatus, summaryText, hasErr);
-              } else {
-                photoMsg.classList.add("is-err");
-                photoMsg.textContent = summaryText;
-              }
-            };
-
-            if (uploaded.length > 0 && !notifiedOnLast) {
-              apiFetch("/api/progress/photos", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  action: "batch-summary",
-                  turnId: turn.id,
-                  batchCount: uploaded.length
-                })
-              }).finally(finalize);
-            } else {
-              finalize();
-            }
-            return;
-          }
-
-          var file = files[idx];
-          var shortName = (file.name || ("photo-" + (idx + 1))).slice(0, 40);
-          var isLast = idx === total - 1;
-          var perFileCaption = baseCaption
-            ? (total > 1 ? baseCaption + " (" + (idx + 1) + "/" + total + ")" : baseCaption)
-            : shortName.replace(/\.[^.]+$/, "");
-
-          photoMsg.classList.remove("is-err");
-          photoMsg.textContent = "Uploading photo " + (idx + 1) + " of " + total + " (" + shortName + ")...";
-
-          readAndCompressImage(file).then(function (imgPayload) {
-            return apiFetch("/api/progress/photos", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                turnId: turn.id,
-                caption: perFileCaption,
-                contentType: imgPayload.contentType,
-                dataBase64: imgPayload.dataBase64,
-                notifyDesk: isLast,
-                batchCount: isLast ? uploaded.length + 1 : total
-              })
-            });
-          }).then(function (res) {
-            if (!res.ok || !res.data || !res.data.ok) {
-              failed.push(shortName);
-            } else {
-              uploaded.push(res.data.photo);
-              if (isLast) notifiedOnLast = true;
-            }
-            uploadNext(idx + 1);
-          }).catch(function () {
-            failed.push(shortName);
-            uploadNext(idx + 1);
-          });
-        }
-
-        uploadNext(0);
-      });
-
-      upRow.appendChild(capInput);
-      upRow.appendChild(fileLabel);
-      upRow.appendChild(photoMsg);
-      photoBox.appendChild(upRow);
+    var checklistScope = "turn:" + turn.id;
+    var localKey = "it-cl-" + checklistScope;
+    var checklistState = {};
+    try { checklistState = JSON.parse(window.localStorage.getItem(localKey) || "{}") || {}; } catch (e) { checklistState = {}; }
+    if (turn.checklistItems && typeof turn.checklistItems === "object") {
+      checklistState = Object.assign({}, checklistState, turn.checklistItems);
     }
 
-    if (photos.length > 0) {
+    function persistChecklist(syncLabelEl) {
+      try { window.localStorage.setItem(localKey, JSON.stringify(checklistState)); } catch (e) {}
+      if (syncLabelEl) syncLabelEl.textContent = "Saving...";
+      mutateOrQueue("/api/progress/checklists?scope=" + encodeURIComponent(checklistScope), "PUT", { items: checklistState }, "checklist")
+        .then(function (res) {
+          if (!syncLabelEl) return;
+          if (res.queued) syncLabelEl.textContent = "Queued offline";
+          else syncLabelEl.textContent = res.ok ? "Synced" : "Saved locally";
+        }).catch(function () {
+          if (syncLabelEl) syncLabelEl.textContent = "Saved locally";
+        });
+    }
+
+    function uploadZoneFiles(zoneId, files, caption, fileInput, fileLabel) {
+      if (!files.length) return;
+      fileInput.disabled = true;
+      fileLabel.classList.add("is-busy");
+      photoMsg.classList.remove("is-err");
+      var uploaded = [];
+      var failed = [];
+      var total = files.length;
+
+      function uploadNext(idx) {
+        if (idx >= total) {
+          fileInput.value = "";
+          fileInput.disabled = false;
+          fileLabel.classList.remove("is-busy");
+          var summaryText = uploaded.length
+            ? ("Uploaded " + uploaded.length + " of " + total + (failed.length ? (" (" + failed.length + " failed)") : "") + ".")
+            : ("Upload failed (" + failed.join(", ") + ").");
+          if (uploaded.length) {
+            var nextTurn = Object.assign({}, turn, { photos: photos.concat(uploaded) });
+            renderLivePanel(turnEl, nextTurn, role, canEditStatus, summaryText, failed.length > 0);
+          } else {
+            photoMsg.classList.add("is-err");
+            photoMsg.textContent = summaryText;
+          }
+          return;
+        }
+        var file = files[idx];
+        var shortName = (file.name || ("photo-" + (idx + 1))).slice(0, 40);
+        photoMsg.textContent = "Uploading " + zoneLabel(zoneId) + " photo " + (idx + 1) + " of " + total + "...";
+        readAndCompressImage(file).then(function (imgPayload) {
+          var body = {
+            turnId: turn.id,
+            zone: zoneId,
+            caption: caption || shortName.replace(/\.[^.]+$/, ""),
+            contentType: imgPayload.contentType,
+            dataBase64: imgPayload.dataBase64,
+            notifyDesk: idx === total - 1,
+            batchCount: total
+          };
+          if (!navigator.onLine && window.InnerTurnOffline) {
+            return window.InnerTurnOffline.enqueue({
+              type: "photo",
+              url: "/api/progress/photos",
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: body
+            }).then(function () {
+              return { ok: false, queued: true, data: { error: "Photo queued offline." } };
+            });
+          }
+          return apiFetch("/api/progress/photos", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+          }).catch(function () {
+            if (window.InnerTurnOffline) {
+              return window.InnerTurnOffline.enqueue({
+                type: "photo",
+                url: "/api/progress/photos",
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: body
+              }).then(function () {
+                return { ok: false, queued: true, data: { error: "Photo queued offline." } };
+              });
+            }
+            return { ok: false, data: { error: "Network error" } };
+          });
+        }).then(function (res) {
+          if (res && res.queued) {
+            photoMsg.textContent = "Photo saved offline and queued for sync.";
+          } else if (!res.ok || !res.data || !res.data.ok) {
+            failed.push(shortName);
+          } else {
+            uploaded.push(res.data.photo);
+          }
+          uploadNext(idx + 1);
+        }).catch(function () {
+          failed.push(shortName);
+          uploadNext(idx + 1);
+        });
+      }
+      uploadNext(0);
+    }
+
+    TURN_ZONES.forEach(function (zone) {
+      var card = document.createElement("section");
+      card.className = "zone-card";
+      card.setAttribute("data-zone", zone.id);
+
+      var head = document.createElement("div");
+      head.className = "zone-card-head";
+      var h = document.createElement("h3");
+      h.textContent = zone.label;
+      var count = photosForZone(photos, zone.id).length;
+      var badge = document.createElement("span");
+      badge.className = "zone-pill" + (count ? " is-done" : " is-missing");
+      badge.textContent = count ? (count + " photo" + (count === 1 ? "" : "s")) : "Photo required";
+      head.appendChild(h);
+      head.appendChild(badge);
+      card.appendChild(head);
+
+      var compare = document.createElement("div");
+      compare.className = "zone-compare";
+      var refCol = document.createElement("div");
+      refCol.className = "zone-compare-col";
+      var refLbl = document.createElement("span");
+      refLbl.className = "lbl";
+      refLbl.textContent = "Reference";
+      refCol.appendChild(refLbl);
+      var ref = turn.referencePhotos && turn.referencePhotos[zone.id];
+      if (ref && ref.url) {
+        var refBtn = document.createElement("button");
+        refBtn.type = "button";
+        refBtn.className = "photo-thumb-btn";
+        refBtn.setAttribute("aria-label", "View reference photo for " + zone.label);
+        var refImg = document.createElement("img");
+        refImg.className = "photo-thumb-img";
+        refImg.src = ref.url;
+        refImg.alt = "Reference photo for " + zone.label + " at " + turn.property;
+        refBtn.appendChild(refImg);
+        refBtn.addEventListener("click", function () { openLightbox({ url: ref.url, caption: "Reference · " + zone.label }, turn.property); });
+        refCol.appendChild(refBtn);
+      } else {
+        var emptyRef = document.createElement("div");
+        emptyRef.className = "zone-empty";
+        emptyRef.textContent = "No reference photo on file for this zone yet.";
+        refCol.appendChild(emptyRef);
+      }
+
+      var mineCol = document.createElement("div");
+      mineCol.className = "zone-compare-col";
+      var mineLbl = document.createElement("span");
+      mineLbl.className = "lbl";
+      mineLbl.textContent = "This turn";
+      mineCol.appendChild(mineLbl);
+      var zonePhotos = photosForZone(photos, zone.id);
+      if (zonePhotos.length) {
+        zonePhotos.forEach(function (ph) {
+          var thumbBtn = document.createElement("button");
+          thumbBtn.type = "button";
+          thumbBtn.className = "photo-thumb-btn";
+          thumbBtn.setAttribute("aria-label", "View " + zone.label + " photo");
+          var img = document.createElement("img");
+          img.className = "photo-thumb-img";
+          img.loading = "lazy";
+          img.src = ph.url;
+          img.alt = ph.caption || (zone.label + " photo for " + turn.property);
+          thumbBtn.appendChild(img);
+          thumbBtn.addEventListener("click", function () { openLightbox(ph, turn.property); });
+          mineCol.appendChild(thumbBtn);
+          if (canEditStatus) {
+            var delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "photo-del-btn";
+            delBtn.textContent = "Remove";
+            delBtn.addEventListener("click", function () {
+              delBtn.disabled = true;
+              apiFetch("/api/progress/photos?id=" + encodeURIComponent(ph.id), { method: "DELETE" })
+                .then(function (res) {
+                  if (res.ok && res.data && res.data.ok) {
+                    renderLivePanel(turnEl, Object.assign({}, turn, {
+                      photos: photos.filter(function (x) { return x.id !== ph.id; })
+                    }), role, canEditStatus);
+                  } else {
+                    delBtn.disabled = false;
+                  }
+                });
+            });
+            mineCol.appendChild(delBtn);
+          }
+        });
+      } else {
+        var emptyMine = document.createElement("div");
+        emptyMine.className = "zone-empty";
+        emptyMine.textContent = canEditStatus ? "Upload at least one photo for this zone." : "No photo uploaded for this zone yet.";
+        mineCol.appendChild(emptyMine);
+      }
+      compare.appendChild(refCol);
+      compare.appendChild(mineCol);
+      card.appendChild(compare);
+
+      var toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "live-btn zone-compare-toggle";
+      toggle.textContent = "Toggle comparison";
+      toggle.addEventListener("click", function () {
+        var stacked = card.classList.toggle("is-compare-stacked");
+        card.classList.toggle("is-compare-side", !stacked);
+        toggle.textContent = stacked ? "Show side-by-side" : "Stack comparison";
+      });
+      card.appendChild(toggle);
+
+      if (canEditStatus) {
+        var upRow = document.createElement("div");
+        upRow.className = "photo-upload-row";
+        var capInput = document.createElement("input");
+        capInput.type = "text";
+        capInput.className = "live-note-input";
+        capInput.maxLength = 140;
+        capInput.placeholder = zone.label + " caption (optional)";
+        var fileLabel = document.createElement("label");
+        fileLabel.className = "photo-file-label";
+        fileLabel.textContent = "Add " + zone.label + " photo";
+        var fileInput = document.createElement("input");
+        fileInput.type = "file";
+        fileInput.accept = "image/jpeg,image/png,image/webp";
+        fileInput.setAttribute("capture", "environment");
+        fileInput.multiple = true;
+        fileInput.className = "photo-file-input";
+        fileLabel.appendChild(fileInput);
+        fileInput.addEventListener("change", function () {
+          var files = fileInput.files ? Array.prototype.slice.call(fileInput.files) : [];
+          uploadZoneFiles(zone.id, files, capInput.value.trim(), fileInput, fileLabel);
+        });
+        upRow.appendChild(capInput);
+        upRow.appendChild(fileLabel);
+        card.appendChild(upRow);
+
+        var clList = document.createElement("ul");
+        clList.className = "cleaner-cl-list";
+        CLEANER_CHECKLIST_ITEMS.filter(function (it) { return it.zone === zone.id; }).forEach(function (it) {
+          var li = document.createElement("li");
+          var lbl = document.createElement("label");
+          lbl.className = "cleaner-cl-item";
+          var cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = !!checklistState[it.id];
+          cb.addEventListener("change", function () {
+            checklistState[it.id] = cb.checked;
+            if (!cb.checked) delete checklistState[it.id];
+            persistChecklist(photoMsg);
+            turn.checklistItems = checklistState;
+          });
+          var span = document.createElement("span");
+          span.textContent = it.label;
+          lbl.appendChild(cb);
+          lbl.appendChild(span);
+          li.appendChild(lbl);
+          clList.appendChild(li);
+        });
+        card.appendChild(clList);
+      }
+
+      zoneWrap.appendChild(card);
+    });
+
+    var untagged = photos.filter(function (p) { return !p.zone; });
+    if (untagged.length) {
+      var legacy = document.createElement("div");
+      legacy.className = "photo-box";
+      var legacyTitle = document.createElement("span");
+      legacyTitle.className = "photo-title";
+      legacyTitle.textContent = "Earlier photo pack (" + untagged.length + ")";
+      legacy.appendChild(legacyTitle);
       var grid = document.createElement("div");
       grid.className = "photo-grid";
-      photos.forEach(function (ph) {
+      untagged.forEach(function (ph) {
         var card = document.createElement("div");
         card.className = "photo-card";
-
         var thumbBtn = document.createElement("button");
         thumbBtn.type = "button";
         thumbBtn.className = "photo-thumb-btn";
-        thumbBtn.setAttribute("aria-label", "View photo: " + (ph.caption || turn.property));
-        thumbBtn.addEventListener("click", function () { openLightbox(ph, turn.property); });
-
         var img = document.createElement("img");
         img.className = "photo-thumb-img";
-        img.loading = "lazy";
         img.src = ph.url;
         img.alt = ph.caption || ("Photo pack for " + turn.property);
         thumbBtn.appendChild(img);
-
-        var cap = document.createElement("div");
-        cap.className = "photo-cap";
-        var capText = document.createElement("strong");
-        capText.textContent = ph.caption || "Turn photo";
-        var timeText = document.createElement("span");
-        timeText.textContent = ph.uploadedAtAedt || "";
-        cap.appendChild(capText);
-        cap.appendChild(timeText);
-
-        if (canEditStatus) {
-          var delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "photo-del-btn";
-          delBtn.textContent = "Remove";
-          delBtn.addEventListener("click", function () {
-            delBtn.disabled = true;
-            apiFetch("/api/progress/photos?id=" + encodeURIComponent(ph.id), { method: "DELETE" })
-              .then(function (res) {
-                if (res.ok && res.data && res.data.ok) {
-                  var nextTurn = Object.assign({}, turn, {
-                    photos: photos.filter(function (x) { return x.id !== ph.id; })
-                  });
-                  renderLivePanel(turnEl, nextTurn, role, canEditStatus);
-                } else {
-                  delBtn.disabled = false;
-                }
-              });
-          });
-          cap.appendChild(delBtn);
-        }
-
+        thumbBtn.addEventListener("click", function () { openLightbox(ph, turn.property); });
         card.appendChild(thumbBtn);
-        card.appendChild(cap);
         grid.appendChild(card);
       });
-      photoBox.appendChild(grid);
-    } else {
-      var noPh = document.createElement("div");
-      noPh.className = "live-meta";
-      noPh.textContent = canEditStatus
-        ? "No photos uploaded yet. Select one or multiple room photos to upload your completion pack."
-        : "Completion photo pack will appear here once uploaded by the cleaner.";
-      photoBox.appendChild(noPh);
+      legacy.appendChild(grid);
+      zoneWrap.appendChild(legacy);
     }
 
-    panel.appendChild(photoBox);
+    panel.appendChild(zoneWrap);
 
-    // Row 4: Cleaner server-synced turn checklist (only on cleaner / admin job sheets)
     if (canEditStatus) {
-      var scope = "cleaner-turn-" + turn.id;
-      var localKey = "it-cl-" + scope;
-      var state = {};
-      try { state = JSON.parse(window.localStorage.getItem(localKey) || "{}") || {}; } catch (e) { state = {}; }
-
-      var details = document.createElement("details");
-      details.className = "cleaner-cl-box";
-
-      var sum = document.createElement("summary");
-      sum.className = "cleaner-cl-summary";
-      function updateSummary(syncLabel) {
-        var done = CLEANER_CHECKLIST_ITEMS.filter(function (it) { return !!state[it.id]; }).length;
-        sum.textContent = "Turn Checklist (" + done + "/" + CLEANER_CHECKLIST_ITEMS.length + " done)" + (syncLabel ? " · " + syncLabel : "");
-      }
-      details.appendChild(sum);
-
-      var clList = document.createElement("ul");
-      clList.className = "cleaner-cl-list";
-      var checkboxes = {};
-      CLEANER_CHECKLIST_ITEMS.forEach(function (it) {
-        var li = document.createElement("li");
-        var lbl = document.createElement("label");
-        lbl.className = "cleaner-cl-item";
-        var cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.checked = !!state[it.id];
-        checkboxes[it.id] = cb;
-
-        cb.addEventListener("change", function () {
-          state[it.id] = cb.checked;
-          if (!cb.checked) delete state[it.id];
-          try { window.localStorage.setItem(localKey, JSON.stringify(state)); } catch (e) {}
-          updateSummary("Saving...");
-          apiFetch("/api/progress/checklists?scope=" + encodeURIComponent(scope), {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ items: state })
-          }).then(function (res) {
-            updateSummary(res.ok ? "Synced" : "Saved locally");
-          }).catch(function () {
-            updateSummary("Saved locally");
-          });
-        });
-
-        var span = document.createElement("span");
-        span.textContent = it.label;
-        lbl.appendChild(cb);
-        lbl.appendChild(span);
-        li.appendChild(lbl);
-        clList.appendChild(li);
-      });
-
-      details.appendChild(clList);
-      panel.appendChild(details);
-      updateSummary("Loading...");
-
-      apiFetch("/api/progress/checklists?scope=" + encodeURIComponent(scope), { method: "GET" })
+      apiFetch("/api/progress/checklists?scope=" + encodeURIComponent(checklistScope), { method: "GET" })
         .then(function (res) {
           if (res.ok && res.data && res.data.ok && res.data.items) {
-            state = res.data.items;
-            try { window.localStorage.setItem(localKey, JSON.stringify(state)); } catch (e) {}
-            CLEANER_CHECKLIST_ITEMS.forEach(function (it) {
-              if (checkboxes[it.id]) checkboxes[it.id].checked = !!state[it.id];
-            });
-            updateSummary(res.data.updatedAtAedt ? "Synced " + res.data.updatedAtAedt : "Synced");
-          } else {
-            updateSummary("Local");
+            checklistState = res.data.items;
+            try { window.localStorage.setItem(localKey, JSON.stringify(checklistState)); } catch (e) {}
+            turn.checklistItems = checklistState;
           }
-        }).catch(function () { updateSummary("Local"); });
+        }).catch(function () {});
     }
 
+    // Issue / damage / low-stock reports
+    var issueBox = document.createElement("section");
+    issueBox.className = "issue-box";
+    var issueHead = document.createElement("div");
+    issueHead.className = "photo-head";
+    var issueTitle = document.createElement("span");
+    issueTitle.className = "photo-title";
+    issueTitle.textContent = "Issues, damage & low stock";
+    issueHead.appendChild(issueTitle);
+    issueBox.appendChild(issueHead);
+
+    var issues = Array.isArray(turn.issues) ? turn.issues : [];
+    if (issues.length) {
+      var issueList = document.createElement("ul");
+      issueList.className = "issue-list";
+      issues.forEach(function (iss) {
+        var li = document.createElement("li");
+        li.className = "issue-card";
+        var top = document.createElement("strong");
+        top.textContent = (iss.category || "Issue") + (iss.severity ? " · " + iss.severity : "");
+        li.appendChild(top);
+        if (iss.note) {
+          var note = document.createElement("p");
+          note.textContent = iss.note;
+          li.appendChild(note);
+        }
+        var meta = document.createElement("div");
+        meta.className = "live-meta";
+        meta.textContent = iss.createdAtAedt || iss.createdAt || "";
+        if (role === "admin" && iss.reportedByName) meta.textContent += " · " + iss.reportedByName;
+        li.appendChild(meta);
+        if (iss.photoUrl) {
+          var ibtn = document.createElement("button");
+          ibtn.type = "button";
+          ibtn.className = "photo-thumb-btn issue-thumb";
+          var iimg = document.createElement("img");
+          iimg.className = "photo-thumb-img";
+          iimg.src = iss.photoUrl;
+          iimg.alt = (iss.category || "Issue") + " photo";
+          ibtn.appendChild(iimg);
+          ibtn.addEventListener("click", function () {
+            openLightbox({ url: iss.photoUrl, caption: iss.category || "Issue" }, turn.property);
+          });
+          li.appendChild(ibtn);
+        }
+        issueList.appendChild(li);
+      });
+      issueBox.appendChild(issueList);
+    } else {
+      var noIss = document.createElement("p");
+      noIss.className = "live-meta";
+      noIss.textContent = "No issues reported on this turn.";
+      issueBox.appendChild(noIss);
+    }
+
+    if (canEditStatus && (role === "cleaner" || role === "admin")) {
+      var reportBtn = document.createElement("button");
+      reportBtn.type = "button";
+      reportBtn.className = "live-btn turn-primary-cta";
+      reportBtn.textContent = "Report issue / low stock";
+      reportBtn.addEventListener("click", function () {
+        openIssueSheet(turn, role, function (savedIssue) {
+          var nextIssues = issues.concat([savedIssue]);
+          renderLivePanel(turnEl, Object.assign({}, turn, { issues: nextIssues }), role, canEditStatus);
+        });
+      });
+      issueBox.appendChild(reportBtn);
+    }
+    panel.appendChild(issueBox);
+
     turnEl.appendChild(panel);
+  }
+
+  function openIssueSheet(turn, role, onSaved) {
+    var existing = document.querySelector("[data-issue-sheet]");
+    if (existing) existing.remove();
+
+    var wrap = document.createElement("div");
+    wrap.className = "issue-sheet";
+    wrap.setAttribute("data-issue-sheet", "true");
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-modal", "true");
+    wrap.setAttribute("aria-label", "Report issue or low stock");
+
+    var card = document.createElement("form");
+    card.className = "issue-sheet-card";
+    card.noValidate = true;
+
+    var head = document.createElement("div");
+    head.className = "it-lightbox-head";
+    var title = document.createElement("strong");
+    title.textContent = "Report issue / low stock";
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "live-btn";
+    closeBtn.textContent = "Close";
+    closeBtn.addEventListener("click", function () {
+      document.body.classList.remove("issue-sheet-open");
+      wrap.remove();
+    });
+    head.appendChild(title);
+    head.appendChild(closeBtn);
+    card.appendChild(head);
+
+    var catLabel = document.createElement("label");
+    catLabel.className = "req-field";
+    catLabel.textContent = "Category";
+    var catSel = document.createElement("select");
+    ISSUE_CATEGORIES.forEach(function (c) {
+      var opt = document.createElement("option");
+      opt.value = c;
+      opt.textContent = c;
+      catSel.appendChild(opt);
+    });
+    catLabel.appendChild(catSel);
+    card.appendChild(catLabel);
+
+    var sevLabel = document.createElement("label");
+    sevLabel.className = "req-field";
+    sevLabel.textContent = "Severity (optional)";
+    var sevSel = document.createElement("select");
+    var sevNone = document.createElement("option");
+    sevNone.value = "";
+    sevNone.textContent = "Not set";
+    sevSel.appendChild(sevNone);
+    ISSUE_SEVERITIES.forEach(function (s) {
+      var opt = document.createElement("option");
+      opt.value = s;
+      opt.textContent = s;
+      sevSel.appendChild(opt);
+    });
+    sevLabel.appendChild(sevSel);
+    card.appendChild(sevLabel);
+
+    var noteLabel = document.createElement("label");
+    noteLabel.className = "req-field";
+    noteLabel.textContent = "Short note";
+    var noteInput = document.createElement("textarea");
+    noteInput.rows = 3;
+    noteInput.maxLength = 300;
+    noteInput.required = true;
+    noteInput.placeholder = "What did you find, and where?";
+    noteLabel.appendChild(noteInput);
+    card.appendChild(noteLabel);
+
+    var fileLabel = document.createElement("label");
+    fileLabel.className = "photo-file-label";
+    fileLabel.textContent = "Optional photo";
+    var fileInput = document.createElement("input");
+    fileInput.type = "file";
+    fileInput.accept = "image/jpeg,image/png,image/webp";
+    fileInput.setAttribute("capture", "environment");
+    fileInput.className = "photo-file-input";
+    fileLabel.appendChild(fileInput);
+    card.appendChild(fileLabel);
+
+    var msg = document.createElement("span");
+    msg.className = "live-msg";
+    var submit = document.createElement("button");
+    submit.type = "submit";
+    submit.className = "live-btn is-active turn-primary-cta";
+    submit.textContent = "Send report";
+    var actions = document.createElement("div");
+    actions.className = "live-row";
+    actions.appendChild(submit);
+    actions.appendChild(msg);
+    card.appendChild(actions);
+
+    card.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var note = noteInput.value.trim();
+      if (!note) {
+        msg.classList.add("is-err");
+        msg.textContent = "Add a short note before sending.";
+        return;
+      }
+      submit.disabled = true;
+      msg.classList.remove("is-err");
+      msg.textContent = "Sending report...";
+
+      var file = fileInput.files && fileInput.files[0];
+      var ready = file ? readAndCompressImage(file) : Promise.resolve(null);
+      ready.then(function (imgPayload) {
+        var body = {
+          turnId: turn.id,
+          category: catSel.value,
+          severity: sevSel.value,
+          note: note
+        };
+        if (imgPayload) {
+          body.contentType = imgPayload.contentType;
+          body.dataBase64 = imgPayload.dataBase64;
+        }
+        return mutateOrQueue("/api/progress/issues", "POST", body, "issue");
+      }).then(function (res) {
+        submit.disabled = false;
+        if (res.queued) {
+          msg.textContent = "Report queued offline. It will sync when you are back online.";
+          return;
+        }
+        if (!res.ok || !res.data || !res.data.ok) {
+          msg.classList.add("is-err");
+          msg.textContent = (res.data && res.data.error) || "Could not send report.";
+          return;
+        }
+        document.body.classList.remove("issue-sheet-open");
+        wrap.remove();
+        if (typeof onSaved === "function") onSaved(res.data.issue);
+      }).catch(function () {
+        submit.disabled = false;
+        msg.classList.add("is-err");
+        msg.textContent = "Network error sending report.";
+      });
+    });
+
+    wrap.appendChild(card);
+    wrap.addEventListener("click", function (ev) {
+      if (ev.target === wrap) {
+        document.body.classList.remove("issue-sheet-open");
+        wrap.remove();
+      }
+    });
+    closeBtn.addEventListener("click", function () {
+      document.body.classList.remove("issue-sheet-open");
+    });
+    document.body.classList.add("issue-sheet-open");
+    document.body.appendChild(wrap);
   }
 
   /* ---------- Shared Request New Overflow Changeover Form (Managers) ---------- */
@@ -963,7 +1338,14 @@
     renderLivePanel: renderLivePanel,
     initManagerRequests: initManagerRequests,
     buildNewTurnRequestCard: buildNewTurnRequestCard,
-    apiFetch: apiFetch
+    apiFetch: apiFetch,
+    reloadTurns: function () {
+      if (document.body.hasAttribute("data-dynamic-view")) {
+        window.location.reload();
+        return;
+      }
+      hydrateStaticPage();
+    }
   };
 
   if (document.readyState === "loading") {

@@ -7,6 +7,25 @@ import {
   photoStore
 } from "../lib/progress-data.mjs";
 
+async function resolvePhotoMeta(dStore, photoId) {
+  const direct = await dStore.get("photo-meta:" + photoId, { type: "json" }).catch(() => null);
+  if (direct?.turnId) return direct;
+
+  const turns = await loadAllEnrichedTurns(dStore, { includeLegacy: true });
+  for (const turn of turns) {
+    const photo = (Array.isArray(turn.photos) ? turn.photos : []).find((p) => p.id === photoId);
+    if (photo) {
+      return {
+        id: photoId,
+        turnId: turn.id,
+        contentType: photo.contentType || "image/jpeg",
+        zone: photo.zone || ""
+      };
+    }
+  }
+  return null;
+}
+
 export default async (req) => {
   if (req.method !== "GET") {
     return json({ ok: false, error: "Method not allowed." }, 405);
@@ -23,7 +42,7 @@ export default async (req) => {
   }
 
   const dStore = dataStore();
-  const meta = await dStore.get("photo-meta:" + photoId, { type: "json" }).catch(() => null);
+  const meta = await resolvePhotoMeta(dStore, photoId);
   if (!meta || !meta.turnId) {
     return json({ ok: false, error: "Photo not found." }, 404);
   }
@@ -35,7 +54,8 @@ export default async (req) => {
   }
 
   const pStore = photoStore();
-  const data = await pStore.get("img/" + photoId, { type: "arrayBuffer" }).catch(() => null);
+  const data = (await pStore.get("img/" + photoId, { type: "arrayBuffer" }).catch(() => null))
+    || (await pStore.get(photoId, { type: "arrayBuffer" }).catch(() => null));
   if (!data) {
     return json({ ok: false, error: "Photo binary not found." }, 404);
   }
