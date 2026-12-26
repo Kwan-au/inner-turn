@@ -370,10 +370,20 @@ describe("progress portal security", () => {
     const { default: turnReportHandler } = await import("../netlify/functions/progress-turn-report.mjs");
     const { default: propertiesHandler } = await import("../netlify/functions/progress-properties.mjs");
     const { default: icalHandler } = await import("../netlify/functions/progress-ical.mjs");
+    const { default: passkeyRegisterOptions } = await import("../netlify/functions/progress-auth-passkey-register-options.mjs");
+    const { default: passkeyRegisterVerify } = await import("../netlify/functions/progress-auth-passkey-register-verify.mjs");
+    const { default: passkeyLoginOptions } = await import("../netlify/functions/progress-auth-passkey-login-options.mjs");
+    const { default: passkeyLoginVerify } = await import("../netlify/functions/progress-auth-passkey-login-verify.mjs");
+    const { default: passkeysHandler } = await import("../netlify/functions/progress-auth-passkeys.mjs");
     mutating.push(
       [turnReportHandler, "/api/progress/turn-report", "POST", { turnId: "kttc-t1", action: "approve" }],
       [propertiesHandler, "/api/progress/properties", "PUT", { property: "Unit 6, 78 Oxford St, Collingwood", linenSetup: "King + 2 singles" }],
-      [icalHandler, "/api/progress/ical", "POST", { action: "preview", url: "https://example.com/cal.ics" }]
+      [icalHandler, "/api/progress/ical", "POST", { action: "preview", url: "https://example.com/cal.ics" }],
+      [passkeyRegisterOptions, "/api/progress-auth/passkey-register-options", "POST", {}],
+      [passkeyRegisterVerify, "/api/progress-auth/passkey-register-verify", "POST", { credential: { id: "x" } }],
+      [passkeyLoginOptions, "/api/progress-auth/passkey-login-options", "POST", { email: ADMIN.email }],
+      [passkeyLoginVerify, "/api/progress-auth/passkey-login-verify", "POST", { challengeToken: "x", credential: { id: "y" } }],
+      [passkeysHandler, "/api/progress-auth/passkeys", "DELETE", { id: "z" }]
     );
 
     for (const [handler, urlPath, method, body] of mutating) {

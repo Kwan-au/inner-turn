@@ -18,6 +18,7 @@
   <script src="/progress/offline-queue.js" defer></script>
   <script src="/progress/mobile-nav.js" defer></script>
   <script src="/progress/auth.js" defer></script>
+  <script src="/progress/passkeys.js" defer></script>
   <script src="/progress/theme.v1.js" defer></script>
 </head>
 <body class="auth-page">
@@ -113,6 +114,24 @@
         <p>Your account is verified on file with Inner Turn. When a changeover turn is offered and confirmed in writing, your job sheet will appear right here.</p>
         <p>Operating notes: nothing books without written OK, the desk never holds keys or attends on site, and a photo pack is posted on the thread for every completed turn.</p>
       </div>
+
+      <details class="passkey-card" data-passkey-card>
+        <summary class="passkey-summary">Passkeys (Face ID / Touch ID)</summary>
+        <p class="auth-help">Optional. Add a passkey to sign in with Face ID, Touch ID, or a device security key. Email and password stay available.</p>
+        <div class="auth-status is-hidden" role="status" aria-live="polite" data-passkey-status></div>
+        <p class="passkey-unsupported is-hidden" data-passkey-unsupported>This browser does not support passkeys. You can keep using email and password.</p>
+        <div data-passkey-manage>
+          <form class="passkey-register-form" data-passkey-register-form>
+            <div class="auth-field">
+              <label for="passkey-label">Device label (optional)</label>
+              <input class="auth-input" id="passkey-label" name="label" type="text" maxlength="80" placeholder="e.g. iPhone, Pixel, MacBook">
+            </div>
+            <button class="btn btn-primary" type="submit" data-passkey-register-btn>Add a passkey</button>
+          </form>
+          <div class="passkey-list" data-passkey-list></div>
+          <p class="passkey-empty" data-passkey-empty>No passkeys registered yet.</p>
+        </div>
+      </details>
 
       <div class="auth-actions">
         <a class="btn" href="/progress/reset.html">Change password</a>
