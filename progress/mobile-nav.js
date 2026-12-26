@@ -1,6 +1,14 @@
-/* Inner Turn — thumb-first cleaner bottom action bar on mobile viewports. CSP-safe. */
+/* Inner Turn — thumb-first cleaner bottom action bar fallback on mobile viewports. CSP-safe.
+   Defers to the unified portal bottom nav rendered by /progress/tracker.js so bars never overlap. */
 (function () {
   "use strict";
+
+  function hasUnifiedNav() {
+    return !!(
+      document.querySelector("[data-portal-bottom-nav]") ||
+      document.querySelector('script[src*="/progress/tracker.js"]')
+    );
+  }
 
   function isCleanerPortalPage() {
     var path = window.location.pathname || "";
@@ -23,7 +31,7 @@
   }
 
   function buildNav() {
-    if (document.querySelector("[data-cleaner-bottom-nav]")) return;
+    if (hasUnifiedNav() || document.querySelector("[data-cleaner-bottom-nav]")) return;
     var nav = document.createElement("nav");
     nav.className = "cleaner-bottom-nav";
     nav.setAttribute("data-cleaner-bottom-nav", "true");
@@ -53,7 +61,7 @@
   }
 
   function boot() {
-    if (!isCleanerPortalPage()) return;
+    if (hasUnifiedNav() || !isCleanerPortalPage()) return;
     fetch("/api/progress-auth/session", {
       method: "GET",
       credentials: "same-origin",

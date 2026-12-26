@@ -965,3 +965,17 @@ body.issue-sheet-open .cleaner-bottom-nav {
     color: #1a0c0b;
   }
 }
+
+
+/* Align offline sync banner cleanly below the full-width sticky topbar */
+.offline-badge-wrap {
+  max-width: 1120px;
+  margin: 10px auto 0;
+  padding: 8px 16px;
+}
+
+@media (min-width: 768px) {
+  .offline-badge-wrap {
+    padding: 8px 24px;
+  }
+}

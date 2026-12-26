@@ -696,3 +696,202 @@
     font-size: 13px;
   }
 }
+
+
+/* ==========================================================================
+   Portal UI, Layout & Typography Polish (27 Dec 2026)
+   ========================================================================== */
+
+.auth-wrap {
+  max-width: 520px;
+}
+
+.auth-wrap.portal-wrap {
+  max-width: 1120px;
+}
+
+.portal-shell {
+  padding: 24px 24px 26px;
+  border-radius: var(--radius);
+}
+
+.portal-hero {
+  background: linear-gradient(135deg, var(--hero-grad-start, var(--accent-soft)) 0%, var(--hero-grad-end, var(--card)) 72%);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px 22px;
+  margin-bottom: 20px;
+  align-items: center;
+}
+
+.portal-hero h1 {
+  margin: 0 0 6px;
+  font-size: clamp(22px, 2.8vw, 29px);
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+}
+
+.portal-hero-sub {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.portal-hero-actions .btn {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+/* Balanced 2x2 mobile / 4-col desktop KPI strip */
+.portal-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 22px;
+}
+
+@media (min-width: 768px) {
+  .portal-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.portal-kpi-card {
+  padding: 15px 16px;
+  border-radius: 13px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(23, 23, 23, 0.03);
+}
+
+.portal-kpi-value {
+  font-size: 24px;
+  letter-spacing: -0.02em;
+  margin: 2px 0;
+}
+
+/* Smooth single-row horizontal-scroll segmented tabs on mobile */
+.portal-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 12px;
+  background: var(--surface-subtle, var(--bg));
+  border: 1px solid var(--line);
+  margin-bottom: 22px;
+}
+
+.portal-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.portal-tab {
+  flex: 0 0 auto;
+  min-height: 42px;
+  padding: 8px 15px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .portal-tab {
+    flex: 1 1 auto;
+  }
+}
+
+/* Elevated portal dashboard & turn cards */
+.portal-turn-card,
+.portal-link-card {
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: 16px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.portal-turn-card:hover,
+.portal-link-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 4px 14px rgba(24, 78, 59, 0.07);
+}
+
+.portal-turn-actions .btn {
+  min-height: 44px;
+}
+
+/* Consistent form input height & polish on auth + profile pages */
+.auth-input {
+  min-height: 44px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.auth-footer {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.auth-footer .foot-nav {
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 560px) {
+  .portal-shell {
+    padding: 16px 14px 20px;
+  }
+  .portal-hero {
+    padding: 16px;
+  }
+  .portal-hero-actions {
+    width: 100%;
+  }
+  .portal-hero-actions .btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+  .portal-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .portal-tab {
+    white-space: nowrap;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+  .portal-turn-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+.portal-footer-return {
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+.portal-footer-return a {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 600;
+}
+.portal-footer-return a:hover,
+.portal-footer-return a:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -713,7 +713,7 @@
   refreshExtra();
   setInterval(updateCountdowns, 15 * 60 * 1000);
 
-  /* ---------- Profile dropdown menu (all authenticated /progress/ pages) ---------- */
+  /* ---------- Unified portal header nav, profile dropdown & mobile bottom nav ---------- */
   function computeInitials(name, email) {
     var src = String(name || '').trim();
     if (src) {
@@ -734,28 +734,175 @@
     return 'Cleaner';
   }
 
-  function buildChevronSvg() {
+  function createSvgEl(width, height, viewBox, className, paths) {
     var ns = 'http://www.w3.org/2000/svg';
     var svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('width', '14');
-    svg.setAttribute('height', '14');
-    svg.setAttribute('viewBox', '0 0 20 20');
+    svg.setAttribute('width', String(width));
+    svg.setAttribute('height', String(height));
+    svg.setAttribute('viewBox', viewBox);
     svg.setAttribute('fill', 'none');
     svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('class', 'profile-caret-svg');
-    var path = document.createElementNS(ns, 'path');
-    path.setAttribute('d', 'M5.5 7.75L10 12.25L14.5 7.75');
-    path.setAttribute('stroke', 'currentColor');
-    path.setAttribute('stroke-width', '2');
-    path.setAttribute('stroke-linecap', 'round');
-    path.setAttribute('stroke-linejoin', 'round');
-    svg.appendChild(path);
+    svg.setAttribute('focusable', 'false');
+    if (className) svg.setAttribute('class', className);
+    paths.forEach(function (spec) {
+      var el = document.createElementNS(ns, spec.tag || 'path');
+      Object.keys(spec).forEach(function (k) {
+        if (k === 'tag') return;
+        el.setAttribute(k, spec[k]);
+      });
+      svg.appendChild(el);
+    });
     return svg;
+  }
+
+  function buildChevronSvg() {
+    return createSvgEl(14, 14, '0 0 20 20', 'profile-caret-svg', [
+      { d: 'M5.5 7.75L10 12.25L14.5 7.75', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }
+    ]);
+  }
+
+  function buildNavIconSvg(kind) {
+    if (kind === 'portal') {
+      return createSvgEl(20, 20, '0 0 24 24', 'portal-bnav-icon', [
+        { d: 'M3.75 10.5L12 3.75L20.25 10.5V19.5A1.5 1.5 0 0 1 18.75 21H5.25A1.5 1.5 0 0 1 3.75 19.5V10.5Z', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linejoin': 'round' },
+        { d: 'M9.25 21V13.75H14.75V21', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linejoin': 'round' }
+      ]);
+    }
+    if (kind === 'turns') {
+      return createSvgEl(20, 20, '0 0 24 24', 'portal-bnav-icon', [
+        { tag: 'rect', x: '4', y: '4.5', width: '16', height: '16', rx: '2.5', stroke: 'currentColor', 'stroke-width': '1.8' },
+        { d: 'M8 2.75V6M16 2.75V6M4 9.5H20', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round' },
+        { d: 'M8.75 14.25L11 16.5L15.5 12', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }
+      ]);
+    }
+    if (kind === 'directory') {
+      return createSvgEl(20, 20, '0 0 24 24', 'portal-bnav-icon', [
+        { tag: 'circle', cx: '9', cy: '8.5', r: '3.25', stroke: 'currentColor', 'stroke-width': '1.8' },
+        { d: 'M3.5 19.25C3.5 16.25 5.95 14 9 14C12.05 14 14.5 16.25 14.5 19.25', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round' },
+        { tag: 'circle', cx: '16.5', cy: '9.5', r: '2.5', stroke: 'currentColor', 'stroke-width': '1.7' },
+        { d: 'M15.5 14.5C18.05 14.7 20.25 16.55 20.5 19.25', stroke: 'currentColor', 'stroke-width': '1.7', 'stroke-linecap': 'round' }
+      ]);
+    }
+    if (kind === 'security') {
+      return createSvgEl(20, 20, '0 0 24 24', 'portal-bnav-icon', [
+        { d: 'M12 3.25L19 6.25V11.75C19 16.15 16.05 19.95 12 21.25C7.95 19.95 5 16.15 5 11.75V6.25L12 3.25Z', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linejoin': 'round' },
+        { d: 'M9.25 12.25L11.1 14.1L14.9 10.25', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }
+      ]);
+    }
+    return createSvgEl(20, 20, '0 0 24 24', 'portal-bnav-icon', [
+      { tag: 'circle', cx: '12', cy: '8.5', r: '3.75', stroke: 'currentColor', 'stroke-width': '1.8' },
+      { d: 'M5 19.75C5.5 16.3 8.35 14.25 12 14.25C15.65 14.25 18.5 16.3 19 19.75', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round' }
+    ]);
+  }
+
+  function resolveActiveNavKey() {
+    var path = window.location.pathname || '';
+    var hash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+    if (path.indexOf('/progress/on-file.html') === 0) return 'directory';
+    if (path.indexOf('/progress/view.html') === 0 || path.indexOf('/progress/report.html') === 0 || path.indexOf('/progress/kttc-') === 0) {
+      return 'turns';
+    }
+    if (path.indexOf('/progress/portal.html') === 0) {
+      if (hash === 'profile') return 'profile';
+      if (hash === 'security') return 'security';
+      var activeTab = document.querySelector('[data-portal-tab].is-active');
+      if (activeTab) {
+        var tabName = activeTab.getAttribute('data-portal-tab');
+        if (tabName === 'profile') return 'profile';
+        if (tabName === 'security') return 'security';
+      }
+      return 'portal';
+    }
+    return 'portal';
+  }
+
+  function syncActiveNavIndicators() {
+    var activeKey = resolveActiveNavKey();
+    var allNavLinks = document.querySelectorAll('[data-nav-key]');
+    for (var i = 0; i < allNavLinks.length; i++) {
+      var el = allNavLinks[i];
+      var key = el.getAttribute('data-nav-key');
+      var isCurrent = key === activeKey || (activeKey === 'security' && key === 'portal' && el.classList.contains('topbar-nav-link'));
+      el.classList.toggle('is-active', isCurrent);
+      if (isCurrent) {
+        el.setAttribute('aria-current', 'page');
+      } else {
+        el.removeAttribute('aria-current');
+      }
+    }
+  }
+
+  function buildDesktopTopbarNav(topbar, roleKey) {
+    var host = topbar.querySelector('[data-topbar-nav]');
+    if (!host) return;
+    host.textContent = '';
+
+    var navItems = [
+      { key: 'portal', label: 'My Portal', href: '/progress/portal.html' },
+      { key: 'turns', label: 'Live Turns', href: '/progress/view.html' }
+    ];
+    if (roleKey === 'admin') {
+      navItems.push({ key: 'directory', label: 'Directory', href: '/progress/on-file.html' });
+    }
+    navItems.push({ key: 'profile', label: 'Profile', href: '/progress/portal.html#profile' });
+
+    navItems.forEach(function (item) {
+      var a = document.createElement('a');
+      a.className = 'topbar-nav-link';
+      a.setAttribute('href', item.href);
+      a.setAttribute('data-nav-key', item.key);
+      a.textContent = item.label;
+      host.appendChild(a);
+    });
+  }
+
+  function buildMobileBottomNav(roleKey) {
+    if (document.querySelector('[data-portal-bottom-nav]')) return;
+    // Remove legacy cleaner-only bottom nav if already mounted to prevent overlap
+    var legacy = document.querySelector('[data-cleaner-bottom-nav]');
+    if (legacy && legacy.parentNode) {
+      legacy.parentNode.removeChild(legacy);
+      document.body.classList.remove('has-cleaner-bottom-nav');
+    }
+
+    var nav = document.createElement('nav');
+    nav.className = 'portal-bottom-nav';
+    nav.setAttribute('data-portal-bottom-nav', 'true');
+    nav.setAttribute('aria-label', 'Portal navigation');
+
+    var items = [
+      { key: 'portal', label: 'Portal', href: '/progress/portal.html', icon: 'portal' },
+      { key: 'turns', label: 'Turns', href: '/progress/view.html', icon: 'turns' }
+    ];
+    if (roleKey === 'admin') {
+      items.push({ key: 'directory', label: 'Directory', href: '/progress/on-file.html', icon: 'directory' });
+    } else {
+      items.push({ key: 'security', label: 'Security', href: '/progress/portal.html#security', icon: 'security' });
+    }
+    items.push({ key: 'profile', label: 'Profile', href: '/progress/portal.html#profile', icon: 'profile' });
+
+    items.forEach(function (item) {
+      var a = document.createElement('a');
+      a.className = 'portal-bnav-link';
+      a.setAttribute('href', item.href);
+      a.setAttribute('data-nav-key', item.key);
+      a.appendChild(buildNavIconSvg(item.icon));
+      var lbl = document.createElement('span');
+      lbl.className = 'portal-bnav-label';
+      lbl.textContent = item.label;
+      a.appendChild(lbl);
+      nav.appendChild(a);
+    });
+
+    document.body.appendChild(nav);
+    document.body.classList.add('has-portal-bottom-nav');
   }
 
   function initPortalSessionBar() {
     var topbar = document.querySelector('header.topbar');
-    if (!topbar || topbar.querySelector('[data-portal-session-bar]')) return;
+    if (!topbar || topbar.classList.contains('topbar-public') || topbar.querySelector('[data-portal-session-bar]')) return;
+    var mountTarget = topbar.querySelector('.topbar-right') || topbar;
+
     fetch('/api/progress-auth/session', { method: 'GET', credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
       .then(function (res) { return res.ok ? res.json() : null; })
       .then(function (data) {
@@ -764,6 +911,9 @@
         var displayName = u.displayName || u.name || u.email;
         var roleKey = u.role === 'admin' ? 'admin' : u.role === 'manager' ? 'manager' : 'cleaner';
         var roleText = roleLabelText(roleKey);
+
+        buildDesktopTopbarNav(topbar, roleKey);
+        buildMobileBottomNav(roleKey);
 
         var bar = document.createElement('div');
         bar.className = 'topbar-auth profile-menu';
@@ -880,6 +1030,35 @@
           dropdown.appendChild(a);
         });
 
+        var divSite = document.createElement('div');
+        divSite.className = 'profile-dd-sep';
+        divSite.setAttribute('role', 'separator');
+        dropdown.appendChild(divSite);
+
+        var siteLabel = document.createElement('div');
+        siteLabel.className = 'profile-dd-section-label';
+        siteLabel.textContent = 'Main site';
+        dropdown.appendChild(siteLabel);
+
+        var siteLinks = [
+          { label: 'Inner Turn Home', href: 'https://www.innerturn.com.au/' },
+          { label: 'Quote a Listing', href: 'https://www.innerturn.com.au/quote' }
+        ];
+        siteLinks.forEach(function (item) {
+          var a = document.createElement('a');
+          a.className = 'profile-dd-item profile-dd-site-item';
+          a.setAttribute('role', 'menuitem');
+          a.setAttribute('href', item.href);
+          var t = document.createElement('span');
+          t.className = 'profile-dd-item-title';
+          t.textContent = item.label;
+          a.appendChild(t);
+          a.addEventListener('click', function () {
+            closeMenu(false);
+          });
+          dropdown.appendChild(a);
+        });
+
         var div2 = document.createElement('div');
         div2.className = 'profile-dd-sep';
         div2.setAttribute('role', 'separator');
@@ -923,7 +1102,15 @@
 
         bar.appendChild(trigger);
         bar.appendChild(dropdown);
-        topbar.appendChild(bar);
+        mountTarget.appendChild(bar);
+
+        syncActiveNavIndicators();
+        window.addEventListener('hashchange', syncActiveNavIndicators);
+        document.addEventListener('click', function (ev) {
+          if (ev.target && ev.target.closest && ev.target.closest('[data-portal-tab]')) {
+            setTimeout(syncActiveNavIndicators, 0);
+          }
+        });
 
         window.InnerTurnProfileMenu = {
           update: function (profile) {

@@ -68,7 +68,7 @@ body.dir-page:not([data-view="table"]) .dir-row {
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 12px 14px;
-  background: #fff;
+  background: var(--card);
 }
 
 body.dir-page[data-view="cards"] .dir-row td,
