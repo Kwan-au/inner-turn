@@ -235,6 +235,35 @@
     topRow.appendChild(metaSpan);
     panel.appendChild(topRow);
 
+    if (turn.standingSop) {
+      var sopBox = document.createElement("div");
+      sopBox.className = "sop-block";
+      var sopTitle = document.createElement("strong");
+      sopTitle.textContent = "Standing property notes";
+      sopBox.appendChild(sopTitle);
+      [
+        ["Access", turn.standingSop.accessInstructions],
+        ["Parking / lift", turn.standingSop.parkingLiftNotes],
+        ["Owners Corp", turn.standingSop.ownersCorpRules],
+        ["Linen setup", turn.standingSop.linenSetup]
+      ].forEach(function (pair) {
+        if (!pair[1]) return;
+        var line = document.createElement("p");
+        line.textContent = pair[0] + ": " + pair[1];
+        sopBox.appendChild(line);
+      });
+      panel.appendChild(sopBox);
+    }
+
+    if ((role === "manager" || role === "admin") && turn.id) {
+      var reportLink = document.createElement("a");
+      reportLink.className = "btn turn-report-link";
+      reportLink.setAttribute("data-turn-report-link", "true");
+      reportLink.href = "/progress/report.html?turn=" + encodeURIComponent(turn.id);
+      reportLink.textContent = "Open Turn Report";
+      panel.appendChild(reportLink);
+    }
+
     var msgSpan = document.createElement("span");
     msgSpan.className = "live-msg";
 

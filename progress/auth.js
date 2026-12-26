@@ -311,6 +311,7 @@
           arr.forEach(function (t) {
             var card = document.createElement("div");
             card.className = "portal-turn-card";
+            card.setAttribute("data-turn-id", t.id);
 
             var top = document.createElement("div");
             top.className = "portal-turn-top";
@@ -434,6 +435,14 @@
               ? (t.status === "Started" ? "Continue turn" : t.status === "Complete" ? "View turn" : "Open turn")
               : "Open turn";
             card.appendChild(cta);
+
+            if (role === "manager" || role === "admin") {
+              var reportCta = document.createElement("a");
+              reportCta.className = "btn turn-report-link";
+              reportCta.href = "/progress/report.html?turn=" + encodeURIComponent(t.id);
+              reportCta.textContent = "Open Turn Report";
+              card.appendChild(reportCta);
+            }
 
             container.appendChild(card);
           });
