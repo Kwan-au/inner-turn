@@ -1,5 +1,13 @@
 import { randomBytes } from "node:crypto";
-import { json, progressApiHeaders, rejectUntrustedMutation, requireAdminSession } from "../lib/progress-auth.mjs";
+import {
+  auditProgress,
+  authStore,
+  clientMeta,
+  json,
+  progressApiHeaders,
+  rejectUntrustedMutation,
+  requireAdminSession
+} from "../lib/progress-auth.mjs";
 import { isValidEmail, normalizeEmail } from "../lib/progress-roster.mjs";
 import {
   ACCEPTANCE_STATUSES,
@@ -18,7 +26,7 @@ import {
   saveDynamicTurns
 } from "../lib/progress-data.mjs";
 
-export default async (req) => {
+export default async (req, context) => {
   if (req.method !== "GET" && req.method !== "POST" && req.method !== "PATCH" && req.method !== "DELETE") {
     return json({ ok: false, error: "Method not allowed." }, 405);
   }
@@ -31,6 +39,8 @@ export default async (req) => {
   }
   const adminAccount = auth.session.account;
   const store = dataStore();
+  const auditStore = authStore();
+  const meta = clientMeta(req, context);
 
   if (req.method === "GET") {
     const all = await loadAllEnrichedTurns(store, { includeLegacy: true });
@@ -102,6 +112,16 @@ export default async (req) => {
       : [clean, ...list];
 
     await saveDynamicTurns(store, next);
+
+    await auditProgress(auditStore, {
+      ...meta,
+      email: adminAccount.email,
+      role: "admin",
+      event: idx === -1 ? "admin_turn_create" : "admin_turn_update",
+      result: "ok",
+      target: clean.id,
+      detail: `property=${clean.property} manager=${clean.managerEmail}`
+    });
 
     const all = await loadAllEnrichedTurns(store, { includeLegacy: true });
     return json({
@@ -227,6 +247,19 @@ export default async (req) => {
       });
     }
 
+    const payoutChanged = Boolean(body?.payoutStatus && PAYOUT_STATUSES.includes(body.payoutStatus));
+    await auditProgress(auditStore, {
+      ...meta,
+      email: adminAccount.email,
+      role: "admin",
+      event: payoutChanged ? "admin_turn_payout" : "admin_turn_edit",
+      result: "ok",
+      target: turnId,
+      detail: payoutChanged
+        ? `payout=${body.payoutStatus}${body?.payoutRef ? " ref=" + cleanText(body.payoutRef, 40) : ""}`
+        : "fields_updated"
+    });
+
     const all = await loadAllEnrichedTurns(store, { includeLegacy: true });
     return json({
       ok: true,
@@ -253,6 +286,16 @@ export default async (req) => {
 
   const next = list.filter((t) => t.id !== id);
   await saveDynamicTurns(store, next);
+
+  await auditProgress(auditStore, {
+    ...meta,
+    email: adminAccount.email,
+    role: "admin",
+    event: "admin_turn_delete",
+    result: "ok",
+    target: id,
+    detail: "dynamic_turn_deleted"
+  });
 
   const all = await loadAllEnrichedTurns(store, { includeLegacy: true });
   return json({

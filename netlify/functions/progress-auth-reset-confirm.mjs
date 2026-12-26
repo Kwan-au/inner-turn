@@ -76,7 +76,7 @@ export default async (req, context) => {
   // Invalidate token immediately (single-use) and revoke every existing session cookie
   await store.delete(key).catch(() => {});
   await revokeUserSessions(store, account.email);
-  await auditProgress(store, { ...meta, email: account.email, event: "reset_confirm", result: "ok" });
+  await auditProgress(store, { ...meta, email: account.email, role: account.role, target: account.email, event: "reset_confirm", result: "ok" });
 
   return json({
     ok: true,

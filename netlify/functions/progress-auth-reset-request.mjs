@@ -75,6 +75,8 @@ export default async (req, context) => {
   await auditProgress(store, {
     ...meta,
     email: account.email,
+    role: account.role,
+    target: account.email,
     event: "reset_request",
     result: mail.sent ? "sent" : "mail_failed",
     detail: mail.reason || ""

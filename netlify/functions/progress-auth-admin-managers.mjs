@@ -139,6 +139,7 @@ export default async (req, context) => {
       await auditProgress(store, {
         ...meta,
         email: adminEmail,
+        role: "admin",
         event: "admin_send_setup",
         result: mail.sent ? "sent" : "mail_failed",
         detail: `target=${email}${mail.reason ? " reason=" + mail.reason : ""}`
@@ -167,6 +168,7 @@ export default async (req, context) => {
       await auditProgress(store, {
         ...meta,
         email: adminEmail,
+        role: "admin",
         event: "admin_enable_manager",
         result: "enabled",
         detail: `target=${email}`
@@ -200,6 +202,7 @@ export default async (req, context) => {
       await auditProgress(store, {
         ...meta,
         email: adminEmail,
+        role: "admin",
         event: "admin_disable_manager",
         result: "disabled",
         detail: `target=${email}`
@@ -301,9 +304,11 @@ export default async (req, context) => {
     await auditProgress(store, {
       ...meta,
       email: adminEmail,
+      role: "admin",
       event: "admin_upsert_manager",
-      result: existing ? "updated" : "created",
-      detail: `target=${email} path=${record.dashboardPath || "portal"} setupEmail=${sendSetup ? (emailSent ? "sent" : "failed") : "skipped"}`
+        result: existing ? "updated" : "created",
+        target: email,
+        detail: `target=${email} path=${record.dashboardPath || "portal"} setupEmail=${sendSetup ? (emailSent ? "sent" : "failed") : "skipped"}`
     });
 
     return json({
@@ -357,6 +362,7 @@ export default async (req, context) => {
   await auditProgress(store, {
     ...meta,
     email: adminEmail,
+    role: "admin",
     event: "admin_revoke_manager",
     result: "revoked",
     detail: `target=${targetEmail}${isBuiltIn ? " builtin=1" : ""}`

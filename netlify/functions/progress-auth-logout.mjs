@@ -22,7 +22,7 @@ export default async (req, context) => {
 
   if (session) {
     await revokeUserSessions(store, session.account.email);
-    await auditProgress(store, { ...meta, email: session.account.email, event: "logout", result: "ok" });
+    await auditProgress(store, { ...meta, email: session.account.email, role: session.account.role, target: session.account.email, event: "logout", result: "ok" });
   }
 
   return json(

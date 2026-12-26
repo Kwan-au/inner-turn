@@ -40,6 +40,7 @@ import requestsHandler from "../netlify/functions/progress-requests.mjs";
 import checklistsHandler from "../netlify/functions/progress-checklists.mjs";
 import adminTurnsHandler from "../netlify/functions/progress-admin-turns.mjs";
 import resetRequestHandler from "../netlify/functions/progress-auth-reset-request.mjs";
+import auditHandler from "../netlify/functions/progress-auth-audit.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SECRET = "test-progress-auth-secret-value-32chars";
@@ -392,6 +393,110 @@ describe("progress portal security", () => {
     assertApiPrivacyHeaders(res);
   });
 
+  it("records audit events and blocks non-admin audit log reads", async () => {
+    await bootStores();
+
+    const failed = await loginHandler(makeRequest("/api/progress-auth/login", {
+      method: "POST",
+      body: { email: MANAGER.email, password: "wrong-password-value" }
+    }), { ip: "127.0.0.1" });
+    assert.equal(failed.status, 401);
+
+    const resetReq = await resetRequestHandler(makeRequest("/api/progress-auth/request-reset", {
+      method: "POST",
+      body: { email: CLEANER.email }
+    }), { ip: "127.0.0.1" });
+    assert.equal(resetReq.status, 200);
+
+    const rawReset = "audit-reset-token-abcdefghijklmnopqrstuvwxyz";
+    const { resetBlobKey } = await import("../netlify/lib/progress-auth.mjs");
+    await authMem.setJSON(resetBlobKey(rawReset), {
+      email: CLEANER.email,
+      createdAt: Date.now(),
+      expiresAt: Date.now() + 30 * 60 * 1000,
+      used: false
+    });
+    const confirm = await resetConfirmHandler(makeRequest("/api/progress-auth/confirm-reset", {
+      method: "POST",
+      body: { token: rawReset, password: "brand-new-password" }
+    }), { ip: "127.0.0.1" });
+    assert.equal(confirm.status, 200);
+
+    const adminToken = await login(ADMIN.email);
+    const upsert = await adminManagersHandler(makeRequest("/api/progress-auth/admin-managers", {
+      method: "POST",
+      token: adminToken,
+      body: {
+        name: "Audit Manager",
+        company: "Audit Stays",
+        email: "audit.manager@example.com",
+        confirmationRef: "Written OK 26 Dec 2026",
+        dashboardPath: ""
+      }
+    }), { ip: "127.0.0.1" });
+    assert.equal(upsert.status, 200);
+
+    const createdTurn = await adminTurnsHandler(makeRequest("/api/progress/admin-turns", {
+      method: "POST",
+      token: adminToken,
+      body: {
+        property: "1 Audit St, Richmond",
+        suburb: "Richmond",
+        managerEmail: MANAGER.email,
+        cleanerEmail: CLEANER.email,
+        beds: 2
+      }
+    }), { ip: "127.0.0.1" });
+    assert.equal(createdTurn.status, 201);
+    const createdBody = await createdTurn.json();
+    const turnId = createdBody.turn?.id;
+    assert.ok(turnId);
+
+    const payout = await adminTurnsHandler(makeRequest("/api/progress/admin-turns", {
+      method: "PATCH",
+      token: adminToken,
+      body: { id: turnId, payoutStatus: "Paid", payoutRef: "PAY-AUDIT-1" }
+    }), { ip: "127.0.0.1" });
+    assert.equal(payout.status, 200);
+
+    const adminAudit = await readJson(await auditHandler(makeRequest("/api/progress-auth/audit", { token: adminToken })));
+    assert.equal(adminAudit.res.status, 200);
+    assertApiPrivacyHeaders(adminAudit.res);
+    const events = adminAudit.data.events || [];
+    const types = events.map((ev) => `${ev.event}:${ev.result}`);
+    assert.equal(types.some((t) => t === "login:denied"), true);
+    assert.equal(types.some((t) => t.startsWith("reset_request:")), true);
+    assert.equal(types.some((t) => t === "reset_confirm:ok"), true);
+    assert.equal(types.some((t) => t === "admin_upsert_manager:created"), true);
+    assert.equal(types.some((t) => t === "admin_turn_create:ok"), true);
+    assert.equal(types.some((t) => t === "admin_turn_payout:ok"), true);
+    for (const ev of events) {
+      assert.ok(ev.at);
+      assert.ok(ev.atAedt);
+      const blob = JSON.stringify(ev).toLowerCase();
+      assert.equal(blob.includes("wrong-password-value"), false);
+      assert.equal(blob.includes("brand-new-password"), false);
+      assert.equal(blob.includes(rawReset.toLowerCase()), false);
+      assert.equal(blob.includes(PASSWORD), false);
+    }
+
+    const unauth = await auditHandler(makeRequest("/api/progress-auth/audit"));
+    assert.equal(unauth.status, 401);
+
+    const managerToken = await login(MANAGER.email);
+    const managerAudit = await auditHandler(makeRequest("/api/progress-auth/audit", { token: managerToken }));
+    assert.equal(managerAudit.status, 403);
+
+    const cleanerLogin = await readJson(await loginHandler(makeRequest("/api/progress-auth/login", {
+      method: "POST",
+      body: { email: CLEANER.email, password: "brand-new-password" }
+    }), { ip: "127.0.0.1" }));
+    assert.equal(cleanerLogin.res.status, 200, cleanerLogin.data.error || "cleaner login after reset failed");
+    const cleanerToken = (cleanerLogin.res.headers.get("Set-Cookie") || "").split(";")[0].slice(COOKIE_NAME.length + 1);
+    const cleanerAudit = await auditHandler(makeRequest("/api/progress-auth/audit", { token: cleanerToken }));
+    assert.equal(cleanerAudit.status, 403);
+  });
+
   it("keeps /progress HTML and JS free of inline styles, scripts, and handlers", async () => {
     const progressDir = path.join(ROOT, "progress");
     const files = await readdir(progressDir);
@@ -424,5 +529,10 @@ describe("progress portal security", () => {
     assert.equal(tracker.includes("$567"), false);
     assert.equal(tracker.includes("$1,134"), false);
     assert.equal(tracker.includes("1134"), false);
+
+    const onFile = await readFile(path.join(progressDir, "on-file.html"), "utf8");
+    assert.equal(onFile.includes("Security Activity"), true);
+    assert.equal(onFile.includes("data-security-activity"), true);
+    assert.equal(onFile.includes("/progress/on-file-admin.js"), true);
   });
 });

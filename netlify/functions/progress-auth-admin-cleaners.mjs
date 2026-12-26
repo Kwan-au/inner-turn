@@ -118,6 +118,7 @@ export default async (req, context) => {
       await auditProgress(store, {
         ...meta,
         email: adminEmail,
+        role: "admin",
         event: "admin_cleaner_send_setup",
         result: mail.sent ? "sent" : "mail_failed",
         detail: `target=${email}${mail.reason ? " reason=" + mail.reason : ""}`
@@ -146,6 +147,7 @@ export default async (req, context) => {
       await auditProgress(store, {
         ...meta,
         email: adminEmail,
+        role: "admin",
         event: "admin_enable_cleaner",
         result: "enabled",
         detail: `target=${email}`
@@ -179,6 +181,7 @@ export default async (req, context) => {
       await auditProgress(store, {
         ...meta,
         email: adminEmail,
+        role: "admin",
         event: "admin_disable_cleaner",
         result: "disabled",
         detail: `target=${email}`
@@ -280,8 +283,10 @@ export default async (req, context) => {
     await auditProgress(store, {
       ...meta,
       email: adminEmail,
+      role: "admin",
       event: prev ? "admin_update_cleaner" : "admin_add_cleaner",
       result: "ok",
+      target: email,
       detail: `target=${email} path=${record.dashboardPath || "/progress/portal.html"} setup_mail=${emailSent}`
     });
 
@@ -332,6 +337,7 @@ export default async (req, context) => {
   await auditProgress(store, {
     ...meta,
     email: adminEmail,
+    role: "admin",
     event: "admin_revoke_cleaner",
     result: "ok",
     detail: `target=${email}${isBuiltIn ? " builtin=1" : ""}`

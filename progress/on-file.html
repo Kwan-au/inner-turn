@@ -86,6 +86,22 @@
       <ul class="coc-alert-list" data-coc-alert-list></ul>
     </section>
 
+    <details class="section admin-add-section security-activity" id="security-activity" data-security-activity>
+      <summary class="security-activity-summary">
+        <span>
+          <strong id="security-activity-title">Security Activity</strong>
+          <span class="pill pill-admin">Admin only · Recent portal events</span>
+        </span>
+      </summary>
+      <p class="sub admin-add-sub">Recent sign-in, password, roster, and turn events with Australia/Melbourne timestamps. Passwords, reset tokens, and secrets are never stored in this log.</p>
+      <div class="security-activity-toolbar">
+        <button class="btn" type="button" data-security-refresh>Refresh activity</button>
+        <span class="live-meta" data-security-status role="status" aria-live="polite">Open to load recent events</span>
+      </div>
+      <div class="admin-banner is-hidden" role="status" aria-live="polite" data-security-banner></div>
+      <ol class="security-activity-list" data-security-list></ol>
+    </details>
+
     <section class="section admin-add-section" id="add-manager" aria-labelledby="add-manager-title">
       <div class="section-head dir-group-head">
         <h2 id="add-manager-title">Add Confirmed Manager (Email Portal Access)</h2>

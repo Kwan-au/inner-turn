@@ -12,6 +12,7 @@ import {
   normalizeEmail
 } from "./progress-roster.mjs";
 import { authStore as resolveAuthStore } from "./progress-stores.mjs";
+import { formatAedt } from "./progress-data.mjs";
 
 const scrypt = promisify(scryptCb);
 
@@ -464,18 +465,119 @@ export const LIMITS = {
 
 // ---------- Audit log (never logs passwords or tokens) ----------
 
-export async function auditProgress(store, entry) {
-  const row = {
-    at: new Date().toISOString(),
-    event: String(entry.event || "").slice(0, 40),
-    email: normalizeEmail(entry.email).slice(0, 120),
+export const AUDIT_PREFIX = "audit/";
+export const AUDIT_RECENT_KEY = "audit:recent";
+export const AUDIT_RECENT_MAX = 200;
+export const AUDIT_BLOB_MAX = 400;
+
+const SECRET_FIELD_RE = /(password|passwd|token|secret|cookie|authorization|reset)/i;
+
+function scrubAuditText(raw, maxLen) {
+  let s = String(raw || "").replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim();
+  s = s.replace(/(password|passwd|token|secret|cookie|authorization)\s*[:=]\s*\S+/gi, "$1=[redacted]");
+  return s.slice(0, maxLen);
+}
+
+function parseTargetFromDetail(detail) {
+  const m = String(detail || "").match(/(?:^|\s)target=([^\s]+)/i);
+  return m ? normalizeEmail(m[1]) || m[1].slice(0, 120) : "";
+}
+
+export function sanitizeAuditEntry(entry = {}) {
+  const parsed = entry.at ? new Date(entry.at) : new Date();
+  const now = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+  const event = scrubAuditText(entry.event, 40);
+  const email = normalizeEmail(entry.actor || entry.email).slice(0, 120);
+  const target = scrubAuditText(entry.target || parseTargetFromDetail(entry.detail), 120);
+  const result = scrubAuditText(entry.result, 40);
+  const detail = scrubAuditText(entry.detail, 180);
+  const role = scrubAuditText(entry.role, 20);
+  const summary = scrubAuditText(
+    entry.summary || [event, result, target || email, detail].filter(Boolean).join(" · "),
+    220
+  );
+  return {
+    at: now.toISOString(),
+    atAedt: scrubAuditText(entry.atAedt, 60) || formatAedt(now),
+    event,
+    email,
+    actor: email,
+    role,
+    target,
     ip: String(entry.ip || "").slice(0, 64),
-    result: String(entry.result || "").slice(0, 40),
-    detail: String(entry.detail || "").slice(0, 160)
+    ua: String(entry.ua || "").slice(0, 180),
+    result,
+    detail,
+    summary
   };
-  console.log(JSON.stringify({ kind: "progress-auth-audit", ...row }));
-  const key = "audit/" + String(9e15 - Date.now()).padStart(16, "0") + "-" + randomBytes(3).toString("hex");
-  await store.setJSON(key, row).catch(() => {});
+}
+
+async function pruneAuditBlobs(store) {
+  try {
+    const listed = await store.list({ prefix: AUDIT_PREFIX });
+    const keys = (Array.isArray(listed?.blobs) ? listed.blobs : []).map((b) => b.key).sort();
+    if (keys.length <= AUDIT_BLOB_MAX) return;
+    const extra = keys.slice(AUDIT_BLOB_MAX);
+    await Promise.all(extra.map((key) => store.delete(key).catch((err) => {
+      console.error("progress-auth: audit prune delete failed", key, err?.message);
+    })));
+  } catch (err) {
+    console.error("progress-auth: audit prune failed", err?.message);
+  }
+}
+
+async function appendRecentAudit(store, row) {
+  const current = (await store.get(AUDIT_RECENT_KEY, { type: "json" }).catch(() => null)) || {};
+  const events = Array.isArray(current.events) ? current.events : [];
+  events.unshift(row);
+  await store.setJSON(AUDIT_RECENT_KEY, {
+    version: 1,
+    updatedAt: row.at,
+    events: events.slice(0, AUDIT_RECENT_MAX)
+  });
+}
+
+export async function auditProgress(store, entry) {
+  try {
+    const row = sanitizeAuditEntry(entry);
+    console.log(JSON.stringify({ kind: "progress-auth-audit", ...row, ua: undefined }));
+    const key = AUDIT_PREFIX + String(9e15 - Date.now()).padStart(16, "0") + "-" + randomBytes(3).toString("hex");
+    try {
+      await store.setJSON(key, row);
+    } catch (err) {
+      console.error("progress-auth: audit blob write failed", err?.message);
+    }
+    try {
+      await appendRecentAudit(store, row);
+    } catch (err) {
+      console.error("progress-auth: audit recent index write failed", err?.message);
+    }
+    await pruneAuditBlobs(store);
+  } catch (err) {
+    console.error("progress-auth: audit logging failed", err?.message);
+  }
+}
+
+export async function readAuditEvents(store, limit = 80) {
+  const cap = Math.max(1, Math.min(AUDIT_RECENT_MAX, Number(limit) || 80));
+  try {
+    const recent = await store.get(AUDIT_RECENT_KEY, { type: "json" });
+    if (Array.isArray(recent?.events) && recent.events.length) {
+      return recent.events.slice(0, cap).map((row) => sanitizeAuditEntry(row));
+    }
+  } catch (err) {
+    console.error("progress-auth: audit recent read failed", err?.message);
+  }
+
+  try {
+    const listed = await store.list({ prefix: AUDIT_PREFIX });
+    const keys = (Array.isArray(listed?.blobs) ? listed.blobs : []).map((b) => b.key).sort();
+    const rows = await Promise.all(keys.slice(0, cap).map((key) => store.get(key, { type: "json" }).catch(() => null)));
+    return rows.filter(Boolean);
+  } catch (err) {
+    console.error("progress-auth: audit list failed", err?.message);
+    return [];
+  }
 }
 
 // ---------- Outbound reset / setup email via Resend ----------

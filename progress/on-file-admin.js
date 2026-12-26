@@ -1005,4 +1005,83 @@
   }
 
   loadBuiltinAccess();
+
+  /* ==================== Security Activity audit log ==================== */
+  var securityCard = qs("[data-security-activity]");
+  var securityList = qs("[data-security-list]");
+  var securityStatus = qs("[data-security-status]");
+  var securityBanner = qs("[data-security-banner]");
+  var securityRefresh = qs("[data-security-refresh]");
+
+  function renderSecurityActivity(events) {
+    if (!securityList) return;
+    securityList.textContent = "";
+    if (!events.length) {
+      var empty = document.createElement("p");
+      empty.className = "security-activity-empty";
+      empty.textContent = "No security events recorded yet.";
+      securityList.appendChild(empty);
+      return;
+    }
+    events.forEach(function (ev) {
+      var li = document.createElement("li");
+      li.className = "security-activity-item";
+
+      var top = document.createElement("div");
+      top.className = "security-activity-item-top";
+      var type = document.createElement("span");
+      type.textContent = (ev.event || "event") + (ev.result ? " · " + ev.result : "");
+      var when = document.createElement("span");
+      when.textContent = ev.atAedt || ev.at || "";
+      top.appendChild(type);
+      top.appendChild(when);
+      li.appendChild(top);
+
+      var meta = document.createElement("div");
+      meta.className = "security-activity-item-meta";
+      [
+        ev.actor || ev.email ? ("Actor: " + (ev.actor || ev.email)) : "",
+        ev.role ? ("Role: " + ev.role) : "",
+        ev.target ? ("Target: " + ev.target) : "",
+        ev.summary || ev.detail || ""
+      ].filter(Boolean).forEach(function (txt) {
+        var sp = document.createElement("span");
+        sp.textContent = txt;
+        meta.appendChild(sp);
+      });
+      li.appendChild(meta);
+      securityList.appendChild(li);
+    });
+  }
+
+  function loadSecurityActivity() {
+    if (!securityList) return;
+    if (securityStatus) securityStatus.textContent = "Loading recent events...";
+    api("/api/progress-auth/audit?limit=80", { method: "GET" }).then(function (res) {
+      if (res.ok && res.data && res.data.ok) {
+        renderSecurityActivity(res.data.events || []);
+        if (securityStatus) {
+          securityStatus.textContent = (res.data.count || 0) + " recent event" + ((res.data.count || 0) === 1 ? "" : "s");
+        }
+        showBanner(securityBanner, "", "");
+      } else {
+        if (securityStatus) securityStatus.textContent = "Could not load security activity.";
+        showBanner(securityBanner, "err", (res.data && res.data.error) || "Admin access is required to view security activity.");
+      }
+    }).catch(function () {
+      if (securityStatus) securityStatus.textContent = "Could not load security activity.";
+      showBanner(securityBanner, "err", "Network error loading security activity.");
+    });
+  }
+
+  if (securityRefresh) {
+    securityRefresh.addEventListener("click", function () {
+      loadSecurityActivity();
+    });
+  }
+  if (securityCard) {
+    securityCard.addEventListener("toggle", function () {
+      if (securityCard.open) loadSecurityActivity();
+    });
+  }
 })();
