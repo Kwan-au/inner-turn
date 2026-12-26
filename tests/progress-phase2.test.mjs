@@ -104,6 +104,7 @@ describe("progress portal phase 2", () => {
       data: dataMem,
       photos: photoMem,
       issues: issueMem,
+      properties: createMemoryStore(),
       legacy: legacyMem
     });
     for (const account of [MANAGER, CLEANER, OTHER_CLEANER, ADMIN]) {

@@ -1,0 +1,230 @@
+/* Inner Turn Phase 3 — guest-ready strip, SOPs, iCal timeline.
+   Strict CSP: external stylesheet only. */
+
+:root {
+  --danger: #9b2c2c;
+  --danger-soft: #fdecea;
+  --danger-line: #e7b2ad;
+}
+
+.guest-strip {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px;
+  margin: 0 0 16px;
+}
+
+.guest-strip h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.guest-strip-lead {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.guest-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.guest-pill {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--neutral-soft);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.guest-pill[aria-pressed="true"] {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.guest-pill.is-ready {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.guest-pill.is-progress {
+  background: var(--amber-soft);
+  color: var(--amber);
+  border-color: var(--amber-line);
+}
+
+.guest-pill.is-scheduled {
+  background: var(--neutral-soft);
+  color: var(--ink);
+}
+
+.guest-pill.is-action {
+  background: var(--danger-soft, #fdecea);
+  color: var(--danger, #9b2c2c);
+  border-color: var(--danger-line, #e7b2ad);
+}
+
+.guest-count {
+  display: inline-block;
+  margin-left: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.phase3-panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px;
+  margin: 0 0 16px;
+}
+
+.phase3-panel h2,
+.phase3-panel h3 {
+  margin: 0 0 8px;
+}
+
+.phase3-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.phase3-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.phase3-field input,
+.phase3-field textarea,
+.phase3-field select {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+}
+
+.phase3-field textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+
+.phase3-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.phase3-msg {
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.phase3-msg.is-err {
+  color: var(--danger, #9b2c2c);
+}
+
+.ical-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.ical-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--hover-bg, var(--neutral-soft));
+}
+
+.ical-item input {
+  width: 20px;
+  height: 20px;
+  margin-top: 4px;
+}
+
+.sop-block,
+.turn-report-link {
+  margin-top: 8px;
+}
+
+.sop-block p {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+
+.turn.is-guest-hidden,
+.portal-turn-card.is-guest-hidden,
+.day-head.is-guest-hidden {
+  display: none !important;
+}
+
+.draft-notice {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--amber-soft);
+  color: var(--amber);
+  border: 1px solid var(--amber-line);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .guest-pill.is-action,
+:root:not([data-theme]) .guest-pill.is-action {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: var(--danger-line);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .guest-pill.is-action {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: var(--danger-line);
+  }
+}
+
+@media (max-width: 640px) {
+  .guest-pills {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .guest-pill {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media print {
+  .guest-strip,
+  .phase3-panel,
+  .turn-report-link,
+  .ical-list,
+  .draft-notice {
+    display: none !important;
+  }
+}

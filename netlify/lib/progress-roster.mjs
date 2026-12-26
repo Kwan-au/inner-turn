@@ -522,6 +522,9 @@ export function canAccessPath(account, rawPath) {
   ) {
     return true;
   }
+  if (p === "/progress/report.html" || p === "/progress/report") {
+    return account.role === "manager" || account.role === "admin";
+  }
   if (account.role === "admin" && account.routes.includes("*")) return true;
   // Non-admin accounts can NEVER access on-file.html
   if (p === "/progress/on-file.html") return false;

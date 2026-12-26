@@ -143,6 +143,7 @@ describe("progress portal security", () => {
       data: dataMem,
       photos: photoMem,
       issues: createMemoryStore(),
+      properties: createMemoryStore(),
       legacy: legacyMem
     });
     for (const account of [MANAGER, CLEANER, OTHER_CLEANER, ADMIN]) {
@@ -365,6 +366,14 @@ describe("progress portal security", () => {
     mutating.push(
       [issuesHandler, "/api/progress/issues", "POST", { turnId: "kttc-t1", category: "Damage", note: "Chip" }],
       [refPhotosHandler, "/api/progress/ref-photos", "POST", { property: "Unit 6, 78 Oxford St, Collingwood", zone: "kitchen" }]
+    );
+    const { default: turnReportHandler } = await import("../netlify/functions/progress-turn-report.mjs");
+    const { default: propertiesHandler } = await import("../netlify/functions/progress-properties.mjs");
+    const { default: icalHandler } = await import("../netlify/functions/progress-ical.mjs");
+    mutating.push(
+      [turnReportHandler, "/api/progress/turn-report", "POST", { turnId: "kttc-t1", action: "approve" }],
+      [propertiesHandler, "/api/progress/properties", "PUT", { property: "Unit 6, 78 Oxford St, Collingwood", linenSetup: "King + 2 singles" }],
+      [icalHandler, "/api/progress/ical", "POST", { action: "preview", url: "https://example.com/cal.ics" }]
     );
 
     for (const [handler, urlPath, method, body] of mutating) {

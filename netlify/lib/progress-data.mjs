@@ -11,6 +11,15 @@ import {
   projectReferencePhotos,
   propertyKey
 } from "./progress-zones.mjs";
+import {
+  applyStandingSopToTurn,
+  classifyGuestReady,
+  guestReadyLabel,
+  loadSopRecord,
+  projectManagerReview,
+  projectSopForAccount,
+  reviewBlobKey
+} from "./progress-phase3.mjs";
 
 function checklistBlobKey(turnId) {
   return "checklists/" + createHash("sha256").update("turn:" + turnId + ":cleaner").digest("hex");
@@ -669,6 +678,16 @@ export async function loadAllEnrichedTurns(store, { includeLegacy = true } = {})
         : {};
       merged.completionGate = evaluateCompletionGate(merged, merged.checklistItems);
 
+      const reviewRec = await store.get(reviewBlobKey(turn.id), { type: "json" }).catch(() => null);
+      merged.managerReview = reviewRec && typeof reviewRec === "object" ? reviewRec : null;
+
+      const sopRec = await loadSopRecord(merged.managerEmail, merged.property);
+      if (sopRec) applyStandingSopToTurn(merged, sopRec);
+      else merged.standingSop = null;
+
+      merged.guestReadyStatus = classifyGuestReady(merged);
+      merged.guestReadyLabel = guestReadyLabel(merged.guestReadyStatus);
+
       return merged;
     })
   );
@@ -742,6 +761,7 @@ export function projectTurnForAccount(turn, account) {
       .filter(Boolean),
     referencePhotos: turn.referencePhotos || {},
     propertyKey: turn.propertyKey || "",
+    standingSop: projectSopForAccount(turn.standingSop, account, turn.referencePhotos),
     isPast: isTurnPast(turn)
   };
 
@@ -754,6 +774,9 @@ export function projectTurnForAccount(turn, account) {
       cleanerCompany: turn.cleanerCompany || "",
       clientRate: turn.clientRate ?? null,
       clientRateLabel: turn.clientRateLabel || (turn.clientRate != null ? `$${turn.clientRate}` : "Quote on file"),
+      guestReadyStatus: turn.guestReadyStatus || classifyGuestReady(turn),
+      guestReadyLabel: turn.guestReadyLabel || guestReadyLabel(turn.guestReadyStatus || classifyGuestReady(turn)),
+      managerReview: projectManagerReview(turn.managerReview, account),
       dashboardPath: turn.dashboardPath || "/progress/view.html"
     };
   }
@@ -804,6 +827,9 @@ export function projectTurnForAccount(turn, account) {
     acceptanceUpdatedAt: turn.acceptanceUpdatedAt || "",
     acceptanceUpdatedAtAedt: turn.acceptanceUpdatedAtAedt || "",
     completionGate: turn.completionGate || evaluateCompletionGate(turn, turn.checklistItems || {}),
+    guestReadyStatus: turn.guestReadyStatus || classifyGuestReady(turn),
+    guestReadyLabel: turn.guestReadyLabel || guestReadyLabel(turn.guestReadyStatus || classifyGuestReady(turn)),
+    managerReview: projectManagerReview(turn.managerReview, account),
     dashboardPath: turn.dashboardPath || "/progress/view.html",
     cleanerSheetPath: turn.cleanerSheetPath || "/progress/view.html"
   };

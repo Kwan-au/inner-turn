@@ -1,0 +1,143 @@
+/* Inner Turn Turn Report — screen + print. Strict CSP. */
+
+.report-wrap {
+  max-width: 860px;
+}
+
+.public-return {
+  margin: 0 0 12px;
+}
+
+.public-return a {
+  color: var(--muted);
+}
+
+.report-hero {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.report-kicker {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.report-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.report-meta-box {
+  background: var(--neutral-soft);
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.report-meta-label {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.report-meta-value {
+  font-weight: 700;
+}
+
+.report-zone {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.report-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.report-photos img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--neutral-soft);
+}
+
+.report-check {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.report-check li {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.report-check li.is-done {
+  color: var(--accent);
+}
+
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 18px;
+}
+
+.report-actions .btn,
+.report-actions button {
+  min-height: 44px;
+}
+
+.report-flag-note {
+  width: 100%;
+  min-height: 72px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+
+.report-status {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.report-issue {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+
+@media print {
+  @page { margin: 12mm; }
+  body { background: #fff; color: #000; }
+  .topbar, .skip, .report-actions, .theme-toggle, .site-nav, .public-return, .footer .footer-nav,
+  .phase3-field, .report-status {
+    display: none !important;
+  }
+  .report-hero, .report-zone, .report-issue {
+    box-shadow: none;
+    break-inside: avoid;
+    border-color: #ccc;
+  }
+  .report-photos img { height: 120px; }
+  a { color: #000; text-decoration: none; }
+}
