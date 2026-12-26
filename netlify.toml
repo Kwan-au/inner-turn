@@ -3,6 +3,12 @@
   command = "npm install && node scripts/sync-partials.mjs"
   publish = "."
 
+# Keep ".html" in links. Netlify's Pretty URLs post-processing would otherwise rewrite
+# /progress/login.html to /progress/login, which the /progress/ edge gate treats as a
+# protected page and bounces back to the sign-in page. No public page links to a .html URL.
+[build.processing.html]
+  pretty_urls = false
+
 [functions]
   directory = "netlify/functions"
 
