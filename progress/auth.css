@@ -346,3 +346,128 @@
   outline-offset: 2px;
   border-radius: 4px;
 }
+
+.passkey-login {
+  margin-top: 16px;
+}
+
+.passkey-or {
+  margin: 0 0 10px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.passkey-login-btn {
+  width: 100%;
+  min-height: 44px;
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.passkey-card {
+  margin: 18px 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  padding: 0 14px;
+}
+
+.passkey-card[open] {
+  padding-bottom: 14px;
+}
+
+.passkey-summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+  list-style: none;
+}
+
+.passkey-summary::-webkit-details-marker {
+  display: none;
+}
+
+.passkey-summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+  flex: 0 0 auto;
+  margin-top: -4px;
+}
+
+.passkey-card[open] .passkey-summary::after {
+  transform: rotate(-135deg);
+  margin-top: 4px;
+}
+
+.passkey-register-form {
+  display: grid;
+  gap: 12px;
+  margin: 4px 0 14px;
+}
+
+.passkey-register-form .btn {
+  width: 100%;
+}
+
+.passkey-list {
+  display: grid;
+  gap: 8px;
+}
+
+.passkey-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.passkey-item-meta {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.passkey-item-meta strong {
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.passkey-item-note,
+.passkey-empty,
+.passkey-unsupported {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.passkey-remove-btn {
+  min-height: 44px;
+}
+
+.passkey-card .auth-status {
+  margin-top: 10px;
+}
+
+.passkey-card .auth-help {
+  margin-top: 0;
+}

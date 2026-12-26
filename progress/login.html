@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/progress/tracker.css">
   <link rel="stylesheet" href="/progress/auth.css">
   <script src="/progress/auth.js" defer></script>
+  <script src="/progress/passkeys.js" defer></script>
   <script src="/progress/theme.v1.js" defer></script>
 </head>
 <body class="auth-page">
@@ -41,7 +42,7 @@
       <form class="auth-form" method="post" action="/api/progress-auth/login" data-login-form novalidate>
         <div class="auth-field">
           <label for="login-email">On-file email address</label>
-          <input class="auth-input" id="login-email" name="email" type="email" autocomplete="username" inputmode="email" required placeholder="you@example.com.au">
+          <input class="auth-input" id="login-email" name="email" type="email" autocomplete="username webauthn" inputmode="email" required placeholder="you@example.com.au">
         </div>
 
         <div class="auth-field">
@@ -57,6 +58,12 @@
           <a class="btn" href="/progress/reset.html">Set / Reset Password</a>
         </div>
       </form>
+
+      <div class="passkey-login is-hidden" data-passkey-login>
+        <p class="passkey-or">or</p>
+        <button class="btn passkey-login-btn" type="button" data-passkey-login-btn>Sign in with Passkey (Face ID / Touch ID)</button>
+        <p class="auth-help">Optional. Email and password sign-in stays available if you prefer not to use a passkey.</p>
+      </div>
 
       <hr class="auth-divider">
       <p class="auth-help"><strong>First time signing in?</strong> Choose <a href="/progress/reset.html">Set / Reset Password</a> to have a one-time 30-minute setup link emailed to your on-file address.</p>
