@@ -1,4 +1,11 @@
-import { json, rejectUntrustedMutation, requireSession } from "../lib/progress-auth.mjs";
+import {
+  auditProgress,
+  authStore,
+  clientMeta,
+  json,
+  rejectUntrustedMutation,
+  requireSession
+} from "../lib/progress-auth.mjs";
 import { normalizeEmail } from "../lib/progress-roster.mjs";
 import {
   ACCEPTANCE_STATUSES,
@@ -10,8 +17,9 @@ import {
   projectTurnForAccount
 } from "../lib/progress-data.mjs";
 import { sendDeskAlert } from "../lib/progress-notify.mjs";
+import { evaluateCompletionGate } from "../lib/progress-zones.mjs";
 
-export default async (req) => {
+export default async (req, context) => {
   if (req.method !== "POST") {
     return json({ ok: false, error: "Method not allowed." }, 405);
   }
@@ -37,6 +45,7 @@ export default async (req) => {
   const status = cleanText(body?.status, 30);
   const acceptanceStatus = cleanText(body?.acceptanceStatus, 30);
   const note = cleanText(body?.note, 300);
+  const adminOverride = body?.adminOverride === true;
 
   if (!turnId) {
     return json({ ok: false, error: "Turn id is required." }, 400);
@@ -66,6 +75,31 @@ export default async (req) => {
 
   const nowIso = new Date().toISOString();
   const nowAedt = formatAedt(nowIso);
+
+  if (!isAcceptanceUpdate && status === "Complete") {
+    const gate = turn.completionGate || evaluateCompletionGate(turn, turn.checklistItems || {});
+    const adminCanOverride = account.role === "admin";
+    if (!gate.canComplete && !adminCanOverride) {
+      return json({
+        ok: false,
+        error: "Upload a photo for every required zone and finish the required checklist items before marking this turn Complete.",
+        missingZones: gate.missingZones,
+        missingZoneLabels: gate.missingZoneLabels,
+        missingChecklist: gate.missingChecklist
+      }, 400);
+    }
+    if (!gate.canComplete && adminCanOverride) {
+      await auditProgress(authStore(), {
+        ...clientMeta(req, context),
+        email: account.email,
+        role: account.role,
+        event: "admin_complete_override",
+        result: "ok",
+        target: turn.id,
+        detail: `override=${adminOverride ? "1" : "role"} missingZones=${(gate.missingZones || []).join(",") || "none"}`
+      });
+    }
+  }
 
   if (isAcceptanceUpdate) {
     await store.setJSON("turn-acceptance:" + turn.id, {

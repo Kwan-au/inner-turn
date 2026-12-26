@@ -9,6 +9,7 @@ import {
   photoStore
 } from "../lib/progress-data.mjs";
 import { sendDeskAlert } from "../lib/progress-notify.mjs";
+import { normalizeZoneId } from "../lib/progress-zones.mjs";
 
 const ALLOWED_TYPES = new Map([
   ["image/jpeg", "jpg"],
@@ -75,6 +76,7 @@ export default async (req) => {
     }
 
     const caption = cleanText(body?.caption, 160);
+    const zone = normalizeZoneId(body?.zone);
     const rawContentType = cleanText(body?.contentType, 40).toLowerCase();
     const ext = ALLOWED_TYPES.get(rawContentType);
     if (!ext) {
@@ -111,6 +113,16 @@ export default async (req) => {
       metadata: {
         turnId: turn.id,
         contentType,
+        zone,
+        uploadedAt: nowIso,
+        uploadedByEmail: account.email
+      }
+    });
+    await pStore.set("img/" + photoId, bytes, {
+      metadata: {
+        turnId: turn.id,
+        contentType,
+        zone,
         uploadedAt: nowIso,
         uploadedByEmail: account.email
       }
@@ -120,6 +132,7 @@ export default async (req) => {
       id: photoId,
       turnId: turn.id,
       caption,
+      zone,
       contentType,
       bytes: bytes.length,
       uploadedAt: nowIso,
@@ -128,6 +141,14 @@ export default async (req) => {
       uploadedByName: account.name || account.email,
       uploadedByRole: account.role
     };
+
+    await dStore.setJSON("photo-meta:" + photoId, {
+      id: photoId,
+      turnId: turn.id,
+      contentType,
+      zone,
+      uploadedAt: nowIso
+    });
 
     photos.push(record);
     await dStore.setJSON(metaKey, {
@@ -193,6 +214,8 @@ export default async (req) => {
   }
 
   await pStore.delete(photoId).catch(() => {});
+  await pStore.delete("img/" + photoId).catch(() => {});
+  await dStore.delete("photo-meta:" + photoId).catch(() => {});
   const metaKey = "photos:" + turn.id;
   const existing = (await dStore.get(metaKey, { type: "json" }).catch(() => null)) || { photos: [] };
   const nextPhotos = (Array.isArray(existing.photos) ? existing.photos : []).filter((p) => p.id !== photoId);

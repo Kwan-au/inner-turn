@@ -142,6 +142,7 @@ describe("progress portal security", () => {
       auth: authMem,
       data: dataMem,
       photos: photoMem,
+      issues: createMemoryStore(),
       legacy: legacyMem
     });
     for (const account of [MANAGER, CLEANER, OTHER_CLEANER, ADMIN]) {
@@ -359,6 +360,12 @@ describe("progress portal security", () => {
       [checklistsHandler, "/api/progress/checklists?scope=turn:kttc-t1", "PUT", { items: {} }],
       [adminTurnsHandler, "/api/progress/admin-turns", "PATCH", { id: "kttc-t1", status: "Started" }]
     ];
+    const { default: issuesHandler } = await import("../netlify/functions/progress-issues.mjs");
+    const { default: refPhotosHandler } = await import("../netlify/functions/progress-ref-photos.mjs");
+    mutating.push(
+      [issuesHandler, "/api/progress/issues", "POST", { turnId: "kttc-t1", category: "Damage", note: "Chip" }],
+      [refPhotosHandler, "/api/progress/ref-photos", "POST", { property: "Unit 6, 78 Oxford St, Collingwood", zone: "kitchen" }]
+    );
 
     for (const [handler, urlPath, method, body] of mutating) {
       const crossOrigin = await handler(makeRequest(urlPath, {

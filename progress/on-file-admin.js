@@ -1084,4 +1084,114 @@
       if (securityCard.open) loadSecurityActivity();
     });
   }
+
+  var refForm = qs("[data-ref-photo-form]");
+  var refBanner = qs("[data-ref-banner]");
+  var refPreview = qs("[data-ref-preview]");
+  var refDelete = qs("[data-ref-delete]");
+
+  function readFileAsDataUrl(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error("Could not read photo.")); };
+      reader.onload = function () { resolve(String(reader.result || "")); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderRefPreview(zones) {
+    if (!refPreview) return;
+    refPreview.textContent = "";
+    ["kitchen", "bathroom", "bedrooms", "living", "final"].forEach(function (zone) {
+      var col = document.createElement("div");
+      col.className = "zone-compare-col";
+      var lbl = document.createElement("span");
+      lbl.className = "lbl";
+      lbl.textContent = zone;
+      col.appendChild(lbl);
+      var row = zones && zones[zone];
+      if (row && row.url) {
+        var img = document.createElement("img");
+        img.className = "photo-thumb-img";
+        img.src = row.url;
+        img.alt = "Reference photo for " + zone;
+        col.appendChild(img);
+      } else {
+        var empty = document.createElement("div");
+        empty.className = "zone-empty";
+        empty.textContent = "No reference photo on file for this zone yet.";
+        col.appendChild(empty);
+      }
+      refPreview.appendChild(col);
+    });
+  }
+
+  function loadRefPreview() {
+    if (!refForm) return;
+    var property = (qs("#ref-property", refForm) || {}).value || "";
+    if (!property.trim()) return;
+    api("/api/progress/ref-photos?property=" + encodeURIComponent(property.trim()), { method: "GET" })
+      .then(function (res) {
+        if (res.ok && res.data && res.data.ok) renderRefPreview(res.data.zones || {});
+      });
+  }
+
+  if (refForm) {
+    refForm.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var property = (qs("#ref-property", refForm).value || "").trim();
+      var zone = qs("#ref-zone", refForm).value;
+      var caption = (qs("#ref-caption", refForm).value || "").trim();
+      var file = qs("#ref-file", refForm).files && qs("#ref-file", refForm).files[0];
+      if (!property || !file) {
+        showBanner(refBanner, "err", "Enter the property address and choose a reference photo.");
+        return;
+      }
+      showBanner(refBanner, "info", "Saving reference photo...");
+      readFileAsDataUrl(file).then(function (dataUrl) {
+        return api("/api/progress/ref-photos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            property: property,
+            zone: zone,
+            caption: caption,
+            contentType: file.type || "image/jpeg",
+            dataBase64: dataUrl
+          })
+        });
+      }).then(function (res) {
+        if (!res.ok || !res.data || !res.data.ok) {
+          showBanner(refBanner, "err", (res.data && res.data.error) || "Could not save reference photo.");
+          return;
+        }
+        showBanner(refBanner, "ok", "Reference photo saved for " + property + ".");
+        renderRefPreview(res.data.zones || {});
+      }).catch(function () {
+        showBanner(refBanner, "err", "Network error saving reference photo.");
+      });
+    });
+    qs("#ref-property", refForm).addEventListener("change", loadRefPreview);
+  }
+
+  if (refDelete) {
+    refDelete.addEventListener("click", function () {
+      var property = (qs("#ref-property", refForm).value || "").trim();
+      var zone = qs("#ref-zone", refForm).value;
+      if (!property) {
+        showBanner(refBanner, "err", "Enter the property address first.");
+        return;
+      }
+      api("/api/progress/ref-photos?property=" + encodeURIComponent(property) + "&zone=" + encodeURIComponent(zone), {
+        method: "DELETE"
+      }).then(function (res) {
+        if (!res.ok || !res.data || !res.data.ok) {
+          showBanner(refBanner, "err", (res.data && res.data.error) || "Could not remove reference photo.");
+          return;
+        }
+        showBanner(refBanner, "ok", "Reference photo removed.");
+        renderRefPreview(res.data.zones || {});
+      });
+    });
+  }
 })();

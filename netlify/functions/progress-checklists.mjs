@@ -28,16 +28,19 @@ async function authorizeScope(account, scope, store) {
     return { ok: true, ownerKey: `${account.role === "admin" ? "shared" : account.email}|${scope}` };
   }
 
-  // Format 2: "turn:<turnId>" (per-turn checklist, e.g. cleaner job-sheet checklist or view.html)
-  if (scope.startsWith("turn:")) {
-    const turnId = scope.slice(5).split(":")[0];
+  // Format 2: "turn:<turnId>" or legacy "cleaner-turn-<turnId>"
+  if (scope.startsWith("turn:") || scope.startsWith("cleaner-turn-")) {
+    const turnId = scope.startsWith("turn:")
+      ? scope.slice(5).split(":")[0]
+      : scope.slice("cleaner-turn-".length);
     const turns = await loadAllEnrichedTurns(store);
     const turn = turns.find((t) => t.id === turnId || t.domTurnId === turnId);
     if (!turn || !canAccountAccessTurn(account, turn)) {
       return { ok: false, error: "Forbidden turn checklist scope." };
     }
-    // Separate manager vs cleaner checklists on the same turn so they never overwrite each other
-    const bucketRole = account.role === "cleaner" ? "cleaner" : "manager";
+    // Separate manager vs cleaner checklists on the same turn so they never overwrite each other.
+    // Admin job-sheet ticks share the cleaner completion checklist used by the photo gate.
+    const bucketRole = account.role === "manager" ? "manager" : "cleaner";
     return { ok: true, ownerKey: `turn:${turn.id}:${bucketRole}` };
   }
 

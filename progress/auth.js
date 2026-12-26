@@ -425,6 +425,16 @@
               card.appendChild(accBar);
             }
 
+            var cta = document.createElement("a");
+            cta.className = "btn btn-primary turn-primary-cta";
+            cta.href = role === "cleaner"
+              ? (t.cleanerSheetPath || "/progress/view.html")
+              : "/progress/view.html";
+            cta.textContent = role === "cleaner"
+              ? (t.status === "Started" ? "Continue turn" : t.status === "Complete" ? "View turn" : "Open turn")
+              : "Open turn";
+            card.appendChild(cta);
+
             container.appendChild(card);
           });
         }
