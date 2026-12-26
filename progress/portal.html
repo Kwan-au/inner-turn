@@ -21,9 +21,9 @@
   <script src="/progress/passkeys.js" defer></script>
   <script src="/progress/theme.v1.js" defer></script>
 </head>
-<body class="auth-page">
+<body class="auth-page portal-page">
   <a class="skip" href="#main-content">Skip to portal</a>
-  <div class="wrap auth-wrap">
+  <div class="wrap auth-wrap portal-wrap">
     <header class="topbar">
       <a class="brand" href="https://www.innerturn.com.au/">Inner Turn</a>
       <nav class="site-nav" aria-label="Inner Turn site">
@@ -35,111 +35,208 @@
 
     <p class="public-return"><a href="/">← Back to the public site</a></p>
 
-    <main id="main-content" class="auth-card" role="main" data-portal-root>
-      <span class="badge" data-portal-role>Verified account</span>
-      <h1 data-portal-name>Loading your portal...</h1>
-      <p class="auth-sub">Private portal for verified Inner Turn managers and cleaners on file. You only see dashboards assigned to your account.</p>
+    <main id="main-content" class="auth-card portal-shell" role="main" data-portal-root>
+      <header class="portal-hero">
+        <div class="portal-hero-main">
+          <div class="portal-hero-badges">
+            <span class="badge" data-portal-role>Verified account</span>
+            <span class="portal-company-pill" data-portal-company>Inner Turn</span>
+          </div>
+          <h1 data-portal-name>Loading your portal...</h1>
+          <p class="auth-sub portal-hero-sub">Signed in as <strong data-portal-email>—</strong>. You only see dashboards and settings assigned to your account.</p>
+        </div>
+        <div class="portal-hero-actions">
+          <a class="btn btn-primary" href="/progress/view.html">Live Turn View</a>
+          <a class="btn is-hidden" href="/progress/on-file.html" data-portal-admin-link>Admin Directory</a>
+        </div>
+      </header>
 
       <div class="auth-status is-hidden" role="status" aria-live="polite" data-auth-status></div>
 
-      <div class="auth-meta-grid">
-        <div class="auth-meta-box">
-          <div class="auth-meta-label">Business / Desk</div>
-          <div class="auth-meta-value" data-portal-company>—</div>
-        </div>
-        <div class="auth-meta-box">
-          <div class="auth-meta-label">Signed-in email</div>
-          <div class="auth-meta-value" data-portal-email>—</div>
-        </div>
-      </div>
+      <section class="portal-kpi-grid" aria-label="Account summary" data-portal-kpis></section>
 
-      <div class="portal-list" data-portal-list></div>
-      <section class="portal-turns-wrap is-hidden" id="payouts" data-portal-turns aria-label="Your turns and status">
-        <div class="portal-turns-head">
-          <h2 data-portal-turns-title>Your Changeover Turns</h2>
-          <a class="btn" href="/progress/view.html">Open Live Turn View</a>
+      <nav class="portal-tabs" role="tablist" aria-label="Portal sections" data-portal-tabs>
+        <button class="portal-tab is-active" type="button" role="tab" id="tab-overview" aria-selected="true" aria-controls="panel-overview" data-portal-tab="overview">Overview &amp; Turns</button>
+        <button class="portal-tab" type="button" role="tab" id="tab-profile" aria-selected="false" aria-controls="panel-profile" data-portal-tab="profile">Profile &amp; Settings</button>
+        <button class="portal-tab" type="button" role="tab" id="tab-security" aria-selected="false" aria-controls="panel-security" data-portal-tab="security">Security &amp; Passkeys</button>
+        <button class="portal-tab is-hidden" type="button" role="tab" id="tab-availability" aria-selected="false" aria-controls="panel-availability" data-portal-tab="availability">Availability</button>
+        <button class="portal-tab is-hidden" type="button" role="tab" id="tab-request-turn" aria-selected="false" aria-controls="panel-request-turn" data-portal-tab="request-turn">Request New Turn</button>
+      </nav>
+
+      <!-- Panel 1: Overview & Turns -->
+      <section class="portal-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-portal-panel="overview">
+        <div class="portal-section-head">
+          <h2>Assigned Dashboards</h2>
+          <span class="live-meta">Private, account-scoped links</span>
         </div>
-        <div class="portal-turn-group" data-portal-upcoming></div>
-        <div class="portal-turn-group" data-portal-past></div>
+        <div class="portal-list" data-portal-list></div>
+
+        <section class="portal-turns-wrap is-hidden" id="payouts" data-portal-turns aria-label="Your turns and status">
+          <div class="portal-turns-head">
+            <h2 data-portal-turns-title>Your Changeover Turns</h2>
+            <a class="btn" href="/progress/view.html">Open Live Turn View</a>
+          </div>
+          <div class="portal-turn-group" data-portal-upcoming></div>
+          <div class="portal-turn-group" data-portal-past></div>
+        </section>
+
+        <div class="portal-empty is-hidden" data-portal-empty-manager>
+          <h2>Your booking is confirmed on file</h2>
+          <p>Your booking is confirmed on file. Your live changeover dashboard is being prepared by the Inner Turn desk — questions: <a href="mailto:desk@innerturn.com.au">desk@innerturn.com.au</a>.</p>
+          <p>Operating notes: the guest thread stays with the manager, the desk never holds keys or attends on site, nothing books without written OK, and a photo pack is posted on the thread for every completed turn.</p>
+        </div>
+
+        <div class="portal-empty is-hidden" data-portal-empty>
+          <h2>No active turns assigned yet</h2>
+          <p>Your account is verified on file with Inner Turn. When a changeover turn is offered and confirmed in writing, your job sheet will appear right here.</p>
+          <p>Operating notes: nothing books without written OK, the desk never holds keys or attends on site, and a photo pack is posted on the thread for every completed turn.</p>
+        </div>
       </section>
 
-      <section class="portal-avail-wrap is-hidden" id="availability" data-portal-availability aria-labelledby="portal-avail-title">
-        <div class="portal-turns-head">
-          <h2 id="portal-avail-title">My Availability</h2>
-          <span class="live-meta" data-avail-updated>Not saved yet</span>
+      <!-- Panel 2: Profile & Settings -->
+      <section class="portal-panel is-hidden" id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" data-portal-panel="profile">
+        <div class="portal-section-head">
+          <div>
+            <h2>Profile &amp; Settings</h2>
+            <p class="live-meta">Update your display name, business label, phone, and contact preferences. Changes sync across devices.</p>
+          </div>
+          <span class="live-meta" data-profile-updated>Not updated yet</span>
         </div>
-        <p class="live-meta">Let the Inner Turn desk know which days, suburbs, and windows suit you for upcoming overflow turns.</p>
-        <form class="req-form-grid" data-avail-form novalidate>
-          <fieldset class="avail-days-fieldset req-field-full">
-            <legend class="avail-legend">Available days</legend>
-            <div class="avail-days-grid">
-              <label class="avail-day-chip"><input type="checkbox" name="days" value="Mon"><span>Mon</span></label>
-              <label class="avail-day-chip"><input type="checkbox" name="days" value="Tue"><span>Tue</span></label>
-              <label class="avail-day-chip"><input type="checkbox" name="days" value="Wed"><span>Wed</span></label>
-              <label class="avail-day-chip"><input type="checkbox" name="days" value="Thu"><span>Thu</span></label>
-              <label class="avail-day-chip"><input type="checkbox" name="days" value="Fri"><span>Fri</span></label>
-              <label class="avail-day-chip"><input type="checkbox" name="days" value="Sat"><span>Sat</span></label>
-              <label class="avail-day-chip"><input type="checkbox" name="days" value="Sun"><span>Sun</span></label>
-            </div>
-          </fieldset>
+
+        <div class="auth-meta-grid portal-locked-meta">
+          <div class="auth-meta-box">
+            <div class="auth-meta-label">Account Email (Desk-managed)</div>
+            <div class="auth-meta-value" data-profile-locked-email>—</div>
+          </div>
+          <div class="auth-meta-box">
+            <div class="auth-meta-label">Account Role (Desk-managed)</div>
+            <div class="auth-meta-value" data-profile-locked-role>—</div>
+          </div>
+        </div>
+
+        <div class="auth-status is-hidden" role="status" aria-live="polite" data-profile-status></div>
+
+        <form class="req-form-grid portal-profile-form" data-profile-form novalidate>
           <label class="req-field">
-            Preferred Melbourne suburbs / areas
-            <input type="text" name="suburbs" maxlength="240" placeholder="e.g. Richmond, South Yarra, Southbank, St Kilda">
+            Display Name *
+            <input type="text" name="displayName" id="profile-display-name" maxlength="80" required autocomplete="name" placeholder="Your name as shown in the portal">
           </label>
           <label class="req-field">
-            Typical start / finish window
-            <input type="text" name="window" maxlength="120" placeholder="e.g. 9:30am to 4:00pm">
+            Business / Agency Name
+            <input type="text" name="company" id="profile-company" maxlength="100" autocomplete="organization" placeholder="e.g. Keys to The Castle or Eco Quick Clean">
+          </label>
+          <label class="req-field">
+            Mobile / Direct Phone
+            <input type="tel" name="phone" id="profile-phone" maxlength="30" autocomplete="tel" placeholder="e.g. 0400 000 000">
+          </label>
+          <label class="req-field">
+            Preferred Contact Method
+            <select name="preferredContact" id="profile-preferred-contact">
+              <option value="email">Email</option>
+              <option value="phone">Phone call</option>
+              <option value="sms">SMS</option>
+            </select>
           </label>
           <label class="req-field req-field-full">
-            Availability notes
-            <textarea name="notes" rows="2" maxlength="500" placeholder="e.g. Team of 2 on weekends, can take back-to-back 2-bed turns, away 15-18 Jan"></textarea>
+            Melbourne Suburbs / Portfolio Areas
+            <input type="text" name="suburbs" id="profile-suburbs" maxlength="200" placeholder="e.g. Richmond, South Yarra, Southbank, St Kilda">
           </label>
-          <div class="req-field-full live-row">
-            <button class="live-btn is-active" type="submit" data-avail-submit>Save Availability</button>
-            <span class="live-msg" data-avail-msg role="status" aria-live="polite"></span>
+          <label class="req-field req-field-full">
+            Standing Notes for Inner Turn Desk
+            <textarea name="notes" id="profile-notes" rows="3" maxlength="400" placeholder="e.g. Best time to call, invoice contact, access preferences"></textarea>
+          </label>
+          <div class="req-field-full portal-form-actions">
+            <button class="btn btn-primary" type="submit" data-profile-save-btn>Save Profile Settings</button>
+            <span class="live-meta">Email address and access scope are managed by Inner Turn desk.</span>
           </div>
         </form>
       </section>
 
-      <div class="portal-manager-req is-hidden" data-portal-new-turn></div>
-
-      <div class="portal-empty is-hidden" data-portal-empty-manager>
-        <h2>Your booking is confirmed on file</h2>
-        <p>Your booking is confirmed on file. Your live changeover dashboard is being prepared by the Inner Turn desk — questions: <a href="mailto:desk@innerturn.com.au">desk@innerturn.com.au</a>.</p>
-        <p>Operating notes: the guest thread stays with the manager, the desk never holds keys or attends on site, nothing books without written OK, and a photo pack is posted on the thread for every completed turn.</p>
-      </div>
-
-      <div class="portal-empty is-hidden" data-portal-empty>
-        <h2>No active turns assigned yet</h2>
-        <p>Your account is verified on file with Inner Turn. When a changeover turn is offered and confirmed in writing, your job sheet will appear right here.</p>
-        <p>Operating notes: nothing books without written OK, the desk never holds keys or attends on site, and a photo pack is posted on the thread for every completed turn.</p>
-      </div>
-
-      <details class="passkey-card" data-passkey-card>
-        <summary class="passkey-summary">Passkeys (Face ID / Touch ID)</summary>
-        <p class="auth-help">Optional. Add a passkey to sign in with Face ID, Touch ID, or a device security key. Email and password stay available.</p>
-        <div class="auth-status is-hidden" role="status" aria-live="polite" data-passkey-status></div>
-        <p class="passkey-unsupported is-hidden" data-passkey-unsupported>This browser does not support passkeys. You can keep using email and password.</p>
-        <div data-passkey-manage>
-          <form class="passkey-register-form" data-passkey-register-form>
-            <div class="auth-field">
-              <label for="passkey-label">Device label (optional)</label>
-              <input class="auth-input" id="passkey-label" name="label" type="text" maxlength="80" placeholder="e.g. iPhone, Pixel, MacBook">
-            </div>
-            <button class="btn btn-primary" type="submit" data-passkey-register-btn>Add a passkey</button>
-          </form>
-          <div class="passkey-list" data-passkey-list></div>
-          <p class="passkey-empty" data-passkey-empty>No passkeys registered yet.</p>
+      <!-- Panel 3: Security & Passkeys -->
+      <section class="portal-panel is-hidden" id="panel-security" role="tabpanel" aria-labelledby="tab-security" data-portal-panel="security">
+        <div class="portal-section-head">
+          <div>
+            <h2>Security &amp; Passkeys</h2>
+            <p class="live-meta">Manage Face ID / Touch ID sign-in, password resets, and your active session.</p>
+          </div>
         </div>
-      </details>
 
-      <div class="auth-actions">
-        <a class="btn" href="/progress/reset.html">Change password</a>
-        <button class="btn" type="button" data-signout-btn>Sign out</button>
-      </div>
+        <details class="passkey-card" data-passkey-card open>
+          <summary class="passkey-summary">Passkeys (Face ID / Touch ID)</summary>
+          <p class="auth-help">Optional. Add a passkey to sign in with Face ID, Touch ID, or a device security key. Email and password stay available.</p>
+          <div class="auth-status is-hidden" role="status" aria-live="polite" data-passkey-status></div>
+          <p class="passkey-unsupported is-hidden" data-passkey-unsupported>This browser does not support passkeys. You can keep using email and password.</p>
+          <div data-passkey-manage>
+            <form class="passkey-register-form" data-passkey-register-form>
+              <div class="auth-field">
+                <label for="passkey-label">Device label (optional)</label>
+                <input class="auth-input" id="passkey-label" name="label" type="text" maxlength="80" placeholder="e.g. iPhone, Pixel, MacBook">
+              </div>
+              <button class="btn btn-primary" type="submit" data-passkey-register-btn>Add a passkey</button>
+            </form>
+            <div class="passkey-list" data-passkey-list></div>
+            <p class="passkey-empty" data-passkey-empty>No passkeys registered yet.</p>
+          </div>
+        </details>
+
+        <div class="portal-security-box">
+          <h3>Password &amp; Session Controls</h3>
+          <p class="live-meta">Sessions use a signed, HttpOnly cookie verified on the server. Signing out or resetting your password immediately revokes older sessions across devices.</p>
+          <div class="auth-actions">
+            <a class="btn" href="/progress/reset.html">Reset / Change Password</a>
+            <button class="btn" type="button" data-signout-btn>Sign out</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 4: Cleaner Availability -->
+      <section class="portal-panel is-hidden" id="panel-availability" role="tabpanel" aria-labelledby="tab-availability" data-portal-panel="availability">
+        <div class="portal-avail-wrap" id="availability" data-portal-availability aria-labelledby="portal-avail-title">
+          <div class="portal-turns-head">
+            <h2 id="portal-avail-title">My Availability</h2>
+            <span class="live-meta" data-avail-updated>Not saved yet</span>
+          </div>
+          <p class="live-meta">Let the Inner Turn desk know which days, suburbs, and windows suit you for upcoming overflow turns.</p>
+          <form class="req-form-grid" data-avail-form novalidate>
+            <fieldset class="avail-days-fieldset req-field-full">
+              <legend class="avail-legend">Available days</legend>
+              <div class="avail-days-grid">
+                <label class="avail-day-chip"><input type="checkbox" name="days" value="Mon"><span>Mon</span></label>
+                <label class="avail-day-chip"><input type="checkbox" name="days" value="Tue"><span>Tue</span></label>
+                <label class="avail-day-chip"><input type="checkbox" name="days" value="Wed"><span>Wed</span></label>
+                <label class="avail-day-chip"><input type="checkbox" name="days" value="Thu"><span>Thu</span></label>
+                <label class="avail-day-chip"><input type="checkbox" name="days" value="Fri"><span>Fri</span></label>
+                <label class="avail-day-chip"><input type="checkbox" name="days" value="Sat"><span>Sat</span></label>
+                <label class="avail-day-chip"><input type="checkbox" name="days" value="Sun"><span>Sun</span></label>
+              </div>
+            </fieldset>
+            <label class="req-field">
+              Preferred Melbourne suburbs / areas
+              <input type="text" name="suburbs" maxlength="240" placeholder="e.g. Richmond, South Yarra, Southbank, St Kilda">
+            </label>
+            <label class="req-field">
+              Typical start / finish window
+              <input type="text" name="window" maxlength="120" placeholder="e.g. 9:30am to 4:00pm">
+            </label>
+            <label class="req-field req-field-full">
+              Availability notes
+              <textarea name="notes" rows="2" maxlength="500" placeholder="e.g. Team of 2 on weekends, can take back-to-back 2-bed turns, away 15-18 Jan"></textarea>
+            </label>
+            <div class="req-field-full live-row">
+              <button class="live-btn is-active" type="submit" data-avail-submit>Save Availability</button>
+              <span class="live-msg" data-avail-msg role="status" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Panel 5: Manager New Turn Request -->
+      <section class="portal-panel is-hidden" id="panel-request-turn" role="tabpanel" aria-labelledby="tab-request-turn" data-portal-panel="request-turn">
+        <div class="portal-manager-req" data-portal-new-turn></div>
+      </section>
 
       <hr class="auth-divider">
-      <p class="auth-help">Questions or availability updates? Email <a href="mailto:desk@innerturn.com.au">desk@innerturn.com.au</a> or call <a href="tel:0451224857">0451 224 857</a>.</p>
+      <p class="auth-help">Questions or schedule updates? Email <a href="mailto:desk@innerturn.com.au">desk@innerturn.com.au</a> or call <a href="tel:0451224857">0451 224 857</a>.</p>
     </main>
 
     <footer class="foot">

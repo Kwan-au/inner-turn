@@ -713,7 +713,46 @@
   refreshExtra();
   setInterval(updateCountdowns, 15 * 60 * 1000);
 
-  /* ---------- Portal session bar (Sign out) ---------- */
+  /* ---------- Profile dropdown menu (all authenticated /progress/ pages) ---------- */
+  function computeInitials(name, email) {
+    var src = String(name || '').trim();
+    if (src) {
+      var parts = src.split(/\s+/).filter(Boolean);
+      if (parts.length >= 2) {
+        return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+      }
+      if (parts[0].length >= 2) return parts[0].slice(0, 2).toUpperCase();
+      return parts[0].charAt(0).toUpperCase();
+    }
+    var em = String(email || '').split('@')[0] || 'IT';
+    return em.slice(0, 2).toUpperCase();
+  }
+
+  function roleLabelText(role) {
+    if (role === 'admin') return 'Admin';
+    if (role === 'manager') return 'Manager';
+    return 'Cleaner';
+  }
+
+  function buildChevronSvg() {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('width', '14');
+    svg.setAttribute('height', '14');
+    svg.setAttribute('viewBox', '0 0 20 20');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('class', 'profile-caret-svg');
+    var path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', 'M5.5 7.75L10 12.25L14.5 7.75');
+    path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', '2');
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(path);
+    return svg;
+  }
+
   function initPortalSessionBar() {
     var topbar = document.querySelector('header.topbar');
     if (!topbar || topbar.querySelector('[data-portal-session-bar]')) return;
@@ -721,22 +760,135 @@
       .then(function (res) { return res.ok ? res.json() : null; })
       .then(function (data) {
         if (!data || !data.authenticated || !data.user) return;
+        var u = data.user;
+        var displayName = u.displayName || u.name || u.email;
+        var roleKey = u.role === 'admin' ? 'admin' : u.role === 'manager' ? 'manager' : 'cleaner';
+        var roleText = roleLabelText(roleKey);
+
         var bar = document.createElement('div');
-        bar.className = 'topbar-auth';
+        bar.className = 'topbar-auth profile-menu';
         bar.setAttribute('data-portal-session-bar', 'true');
 
-        var userSpan = document.createElement('span');
-        userSpan.className = 'topbar-user';
-        userSpan.textContent = data.user.email;
+        var trigger = document.createElement('button');
+        trigger.className = 'profile-trigger';
+        trigger.setAttribute('type', 'button');
+        trigger.setAttribute('aria-haspopup', 'menu');
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.setAttribute('aria-label', 'Account menu for ' + displayName);
+        trigger.setAttribute('data-profile-trigger', 'true');
 
-        var portalLink = document.createElement('a');
-        portalLink.className = 'nav-link';
-        portalLink.setAttribute('href', '/progress/portal.html');
-        portalLink.textContent = 'My Portal';
+        var avatar = document.createElement('span');
+        avatar.className = 'profile-avatar is-' + roleKey;
+        avatar.setAttribute('aria-hidden', 'true');
+        avatar.setAttribute('data-profile-avatar', 'true');
+        avatar.textContent = computeInitials(displayName, u.email);
+
+        var nameSpan = document.createElement('span');
+        nameSpan.className = 'profile-trigger-name';
+        nameSpan.setAttribute('data-profile-trigger-name', 'true');
+        nameSpan.textContent = displayName;
+
+        var rolePill = document.createElement('span');
+        rolePill.className = 'profile-role-pill is-' + roleKey;
+        rolePill.textContent = roleText;
+
+        var caretWrap = document.createElement('span');
+        caretWrap.className = 'profile-caret';
+        caretWrap.setAttribute('aria-hidden', 'true');
+        caretWrap.appendChild(buildChevronSvg());
+
+        trigger.appendChild(avatar);
+        trigger.appendChild(nameSpan);
+        trigger.appendChild(rolePill);
+        trigger.appendChild(caretWrap);
+
+        var dropdown = document.createElement('div');
+        dropdown.className = 'profile-dropdown is-hidden';
+        dropdown.setAttribute('role', 'menu');
+        dropdown.setAttribute('aria-label', 'Account and portal menu');
+        dropdown.setAttribute('data-profile-dropdown', 'true');
+
+        var head = document.createElement('div');
+        head.className = 'profile-dd-head';
+
+        var headTop = document.createElement('div');
+        headTop.className = 'profile-dd-head-row';
+        var ddName = document.createElement('strong');
+        ddName.className = 'profile-dd-name';
+        ddName.setAttribute('data-profile-dd-name', 'true');
+        ddName.textContent = displayName;
+        var ddRole = document.createElement('span');
+        ddRole.className = 'profile-role-pill is-' + roleKey;
+        ddRole.textContent = roleText;
+        headTop.appendChild(ddName);
+        headTop.appendChild(ddRole);
+
+        var ddEmail = document.createElement('span');
+        ddEmail.className = 'profile-dd-email';
+        ddEmail.textContent = u.email;
+
+        head.appendChild(headTop);
+        head.appendChild(ddEmail);
+        dropdown.appendChild(head);
+
+        var div1 = document.createElement('div');
+        div1.className = 'profile-dd-sep';
+        div1.setAttribute('role', 'separator');
+        dropdown.appendChild(div1);
+
+        var links = [
+          { label: 'Profile & Settings', href: '/progress/portal.html#profile', note: 'Name, contact & preferences' },
+          { label: 'My Portal', href: '/progress/portal.html', note: 'Overview & assigned turns' },
+          { label: 'Live Turn View', href: '/progress/view.html', note: 'Live status & photo packs' }
+        ];
+        if (roleKey === 'admin') {
+          links.push({ label: 'Admin Directory', href: '/progress/on-file.html', note: 'Managers, cleaners & payouts' });
+        }
+        links.push({ label: 'Passkeys & Security', href: '/progress/portal.html#security', note: 'Face ID, Touch ID & password' });
+
+        function closeMenu(focusTrigger) {
+          dropdown.classList.add('is-hidden');
+          trigger.setAttribute('aria-expanded', 'false');
+          bar.classList.remove('is-open');
+          if (focusTrigger) trigger.focus();
+        }
+
+        function openMenu() {
+          dropdown.classList.remove('is-hidden');
+          trigger.setAttribute('aria-expanded', 'true');
+          bar.classList.add('is-open');
+        }
+
+        links.forEach(function (item) {
+          var a = document.createElement('a');
+          a.className = 'profile-dd-item';
+          a.setAttribute('role', 'menuitem');
+          a.setAttribute('href', item.href);
+
+          var t = document.createElement('span');
+          t.className = 'profile-dd-item-title';
+          t.textContent = item.label;
+          var sub = document.createElement('span');
+          sub.className = 'profile-dd-item-note';
+          sub.textContent = item.note;
+          a.appendChild(t);
+          a.appendChild(sub);
+
+          a.addEventListener('click', function () {
+            closeMenu(false);
+          });
+          dropdown.appendChild(a);
+        });
+
+        var div2 = document.createElement('div');
+        div2.className = 'profile-dd-sep';
+        div2.setAttribute('role', 'separator');
+        dropdown.appendChild(div2);
 
         var outBtn = document.createElement('button');
-        outBtn.className = 'topbar-signout';
+        outBtn.className = 'profile-dd-item profile-dd-signout';
         outBtn.setAttribute('type', 'button');
+        outBtn.setAttribute('role', 'menuitem');
         outBtn.textContent = 'Sign out';
         outBtn.addEventListener('click', function () {
           outBtn.disabled = true;
@@ -745,11 +897,44 @@
             .then(function () { window.location.assign('/progress/login.html'); })
             .catch(function () { window.location.assign('/progress/login.html'); });
         });
+        dropdown.appendChild(outBtn);
 
-        bar.appendChild(userSpan);
-        bar.appendChild(portalLink);
-        bar.appendChild(outBtn);
+        trigger.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          if (dropdown.classList.contains('is-hidden')) {
+            openMenu();
+          } else {
+            closeMenu(false);
+          }
+        });
+
+        document.addEventListener('click', function (ev) {
+          if (!bar.contains(ev.target) && !dropdown.classList.contains('is-hidden')) {
+            closeMenu(false);
+          }
+        });
+
+        document.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape' && !dropdown.classList.contains('is-hidden')) {
+            ev.preventDefault();
+            closeMenu(true);
+          }
+        });
+
+        bar.appendChild(trigger);
+        bar.appendChild(dropdown);
         topbar.appendChild(bar);
+
+        window.InnerTurnProfileMenu = {
+          update: function (profile) {
+            if (!profile) return;
+            var nextName = profile.displayName || profile.name || u.email;
+            avatar.textContent = computeInitials(nextName, u.email);
+            nameSpan.textContent = nextName;
+            ddName.textContent = nextName;
+            trigger.setAttribute('aria-label', 'Account menu for ' + nextName);
+          }
+        };
       })
       .catch(function () {});
   }

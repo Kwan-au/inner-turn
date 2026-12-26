@@ -253,6 +253,8 @@
     var companyEl = qs("[data-portal-company]");
     var roleEl = qs("[data-portal-role]");
     var emailEl = qs("[data-portal-email]");
+    var adminLinkEl = qs("[data-portal-admin-link]");
+    var kpiGridEl = qs("[data-portal-kpis]");
     var listEl = qs("[data-portal-list]");
     var emptyEl = qs("[data-portal-empty]");
     var emptyManagerEl = qs("[data-portal-empty-manager]");
@@ -270,19 +272,250 @@
       });
     }
 
+    function activateTab(tabName, updateHash) {
+      var tabs = qsa("[data-portal-tab]", root);
+      var panels = qsa("[data-portal-panel]", root);
+      var targetTab = qs('[data-portal-tab="' + tabName + '"]', root);
+      if (!targetTab || targetTab.classList.contains("is-hidden")) {
+        tabName = "overview";
+      }
+
+      tabs.forEach(function (btn) {
+        var active = btn.getAttribute("data-portal-tab") === tabName;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+        btn.setAttribute("tabindex", active ? "0" : "-1");
+      });
+      panels.forEach(function (panel) {
+        var active = panel.getAttribute("data-portal-panel") === tabName;
+        panel.classList.toggle("is-hidden", !active);
+      });
+
+      if (updateHash) {
+        var nextHash = "#" + tabName;
+        if (window.location.hash !== nextHash) {
+          try {
+            window.history.replaceState(null, "", nextHash);
+          } catch (e) {
+            window.location.hash = nextHash;
+          }
+        }
+      }
+    }
+
+    function tabFromHash() {
+      var h = (window.location.hash || "").replace(/^#/, "").toLowerCase();
+      if (h === "profile" || h === "security" || h === "availability" || h === "request-turn" || h === "overview") {
+        return h;
+      }
+      return "overview";
+    }
+
+    qsa("[data-portal-tab]", root).forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        activateTab(btn.getAttribute("data-portal-tab"), true);
+      });
+      btn.addEventListener("keydown", function (ev) {
+        if (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") return;
+        var visibleTabs = qsa("[data-portal-tab]", root).filter(function (b) { return !b.classList.contains("is-hidden"); });
+        var idx = visibleTabs.indexOf(btn);
+        if (idx === -1) return;
+        ev.preventDefault();
+        var nextIdx = ev.key === "ArrowRight"
+          ? (idx + 1) % visibleTabs.length
+          : (idx - 1 + visibleTabs.length) % visibleTabs.length;
+        var nextBtn = visibleTabs[nextIdx];
+        nextBtn.focus();
+        activateTab(nextBtn.getAttribute("data-portal-tab"), true);
+      });
+    });
+
+    window.addEventListener("hashchange", function () {
+      activateTab(tabFromHash(), false);
+    });
+
+    function buildKpiCard(label, value, note, href) {
+      var el = document.createElement(href ? "a" : "div");
+      el.className = "portal-kpi-card" + (href ? " is-link" : "");
+      if (href) el.setAttribute("href", href);
+      var lbl = document.createElement("span");
+      lbl.className = "portal-kpi-label";
+      lbl.textContent = label;
+      var val = document.createElement("strong");
+      val.className = "portal-kpi-value";
+      val.textContent = String(value);
+      var sub = document.createElement("span");
+      sub.className = "portal-kpi-note";
+      sub.textContent = note;
+      el.appendChild(lbl);
+      el.appendChild(val);
+      el.appendChild(sub);
+      return el;
+    }
+
+    function renderRoleKpis(u, turns) {
+      if (!kpiGridEl) return;
+      kpiGridEl.textContent = "";
+      var list = Array.isArray(turns) ? turns : [];
+      var upcoming = list.filter(function (t) { return !t.isPast; });
+      var complete = list.filter(function (t) { return t.status === "Complete"; });
+      var dashCount = Array.isArray(u.dashboards) ? u.dashboards.length : 0;
+
+      if (u.role === "admin") {
+        var pendingOffer = list.filter(function (t) { return t.acceptanceStatus === "Offered"; }).length;
+        kpiGridEl.appendChild(buildKpiCard("Active Turns", upcoming.length, list.length + " total tracked", "/progress/view.html"));
+        kpiGridEl.appendChild(buildKpiCard("Completed", complete.length, "Photo packs & reports", "/progress/view.html"));
+        kpiGridEl.appendChild(buildKpiCard("Awaiting Offer", pendingOffer, "Cleaner confirmation", "/progress/on-file.html"));
+        kpiGridEl.appendChild(buildKpiCard("Desk Directory", "Open", "Managers, cleaners & payouts", "/progress/on-file.html"));
+      } else if (u.role === "manager") {
+        var inProgress = upcoming.filter(function (t) { return t.status === "Started"; }).length;
+        kpiGridEl.appendChild(buildKpiCard("Upcoming Turns", upcoming.length, inProgress ? inProgress + " in progress now" : "Confirmed on schedule", "/progress/view.html"));
+        kpiGridEl.appendChild(buildKpiCard("Guest-Ready", complete.length, "Completed with turn report", "/progress/view.html"));
+        kpiGridEl.appendChild(buildKpiCard("Dashboards", dashCount, "Assigned to your account"));
+        kpiGridEl.appendChild(buildKpiCard("Need a Turn?", "Request", "Log an overflow changeover", "#request-turn"));
+      } else {
+        var offered = list.filter(function (t) { return t.acceptanceStatus === "Offered"; }).length;
+        var paidCount = list.filter(function (t) { return t.payoutStatus === "Paid"; }).length;
+        var pendingPay = list.filter(function (t) { return t.payoutStatus && t.payoutStatus !== "Paid"; }).length;
+        kpiGridEl.appendChild(buildKpiCard("Upcoming Turns", upcoming.length, "Assigned to your account", "/progress/view.html"));
+        kpiGridEl.appendChild(buildKpiCard("Action Needed", offered, offered ? "Accept or decline below" : "All offers answered"));
+        kpiGridEl.appendChild(buildKpiCard("Payouts", paidCount + " paid", pendingPay ? pendingPay + " pending / scheduled" : "Up to date"));
+        kpiGridEl.appendChild(buildKpiCard("Availability", "Update", "Set days & suburbs", "#availability"));
+      }
+    }
+
     apiSession().then(function (sess) {
       if (!sess || !sess.authenticated || !sess.user) {
         window.location.assign("/progress/login.html?next=%2Fprogress%2Fportal.html");
         return;
       }
       var u = sess.user;
-      if (nameEl) nameEl.textContent = u.name || u.email;
+      var displayName = u.displayName || u.name || u.email;
+      var roleLabel = u.role === "admin" ? "Desk Admin" : u.role === "manager" ? "Verified Manager" : "Verified Cleaner";
+
+      if (nameEl) nameEl.textContent = "Welcome back, " + displayName;
       if (companyEl) companyEl.textContent = u.company || "Inner Turn";
-      if (roleEl) roleEl.textContent = u.role === "admin" ? "Desk Admin" : u.role === "manager" ? "Verified Manager" : "Verified Cleaner";
+      if (roleEl) roleEl.textContent = roleLabel;
       if (emailEl) emailEl.textContent = u.email;
+      if (adminLinkEl && u.role === "admin") adminLinkEl.classList.remove("is-hidden");
 
+      // Show role-specific tabs
+      if (u.role === "cleaner") {
+        var avTab = qs('[data-portal-tab="availability"]', root);
+        if (avTab) avTab.classList.remove("is-hidden");
+      }
+      if (u.role === "manager") {
+        var reqTab = qs('[data-portal-tab="request-turn"]', root);
+        if (reqTab) reqTab.classList.remove("is-hidden");
+      }
 
+      // Activate initial tab from URL hash
+      activateTab(tabFromHash(), false);
+
+      // Render initial KPIs before turns finish loading
+      renderRoleKpis(u, []);
+
+      // ---------- Profile & Settings tab ----------
+      var profForm = qs("[data-profile-form]", root);
+      var profStatus = qs("[data-profile-status]", root);
+      var profUpdated = qs("[data-profile-updated]", root);
+      var profSaveBtn = qs("[data-profile-save-btn]", root);
+      var lockedEmail = qs("[data-profile-locked-email]", root);
+      var lockedRole = qs("[data-profile-locked-role]", root);
+      if (lockedEmail) lockedEmail.textContent = u.email;
+      if (lockedRole) lockedRole.textContent = roleLabel;
+
+      function fillProfileForm(p) {
+        if (!profForm || !p) return;
+        if (profForm.elements.displayName) profForm.elements.displayName.value = p.displayName || "";
+        if (profForm.elements.company) profForm.elements.company.value = p.company || "";
+        if (profForm.elements.phone) profForm.elements.phone.value = p.phone || "";
+        if (profForm.elements.preferredContact) profForm.elements.preferredContact.value = p.preferredContact || "email";
+        if (profForm.elements.suburbs) profForm.elements.suburbs.value = p.suburbs || "";
+        if (profForm.elements.notes) profForm.elements.notes.value = p.notes || "";
+        if (profUpdated) {
+          profUpdated.textContent = p.updatedAtAedt ? ("Updated " + p.updatedAtAedt) : "Not updated yet";
+        }
+      }
+
+      if (profForm) {
+        fetch("/api/progress/profile", {
+          method: "GET",
+          credentials: "same-origin",
+          headers: { "Accept": "application/json" }
+        })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (pdata) {
+            if (pdata && pdata.ok && pdata.profile) {
+              fillProfileForm(pdata.profile);
+            }
+          })
+          .catch(function () {});
+
+        profForm.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var payload = {
+            displayName: profForm.elements.displayName ? profForm.elements.displayName.value.trim() : "",
+            company: profForm.elements.company ? profForm.elements.company.value.trim() : "",
+            phone: profForm.elements.phone ? profForm.elements.phone.value.trim() : "",
+            preferredContact: profForm.elements.preferredContact ? profForm.elements.preferredContact.value : "email",
+            suburbs: profForm.elements.suburbs ? profForm.elements.suburbs.value.trim() : "",
+            notes: profForm.elements.notes ? profForm.elements.notes.value.trim() : ""
+          };
+
+          if (!payload.displayName) {
+            setStatus(profStatus, "err", "Display name is required.");
+            return;
+          }
+
+          if (profSaveBtn) {
+            profSaveBtn.disabled = true;
+            profSaveBtn.textContent = "Saving...";
+          }
+          setStatus(profStatus, "info", "Saving your profile settings...");
+
+          fetch("/api/progress/profile", {
+            method: "PUT",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(payload)
+          })
+            .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, data: d }; }); })
+            .then(function (res) {
+              if (profSaveBtn) {
+                profSaveBtn.disabled = false;
+                profSaveBtn.textContent = "Save Profile Settings";
+              }
+              if (!res.ok || !res.data || !res.data.ok || !res.data.profile) {
+                setStatus(profStatus, "err", (res.data && res.data.error) || "Could not save profile settings.");
+                return;
+              }
+              var saved = res.data.profile;
+              fillProfileForm(saved);
+              if (nameEl) nameEl.textContent = "Welcome back, " + (saved.displayName || u.email);
+              if (companyEl) companyEl.textContent = saved.company || "Inner Turn";
+              if (window.InnerTurnProfileMenu && typeof window.InnerTurnProfileMenu.update === "function") {
+                window.InnerTurnProfileMenu.update(saved);
+              }
+              setStatus(
+                profStatus,
+                "ok",
+                "Profile saved" + (saved.updatedAtAedt ? " (" + saved.updatedAtAedt + ")." : ".")
+              );
+            })
+            .catch(function () {
+              if (profSaveBtn) {
+                profSaveBtn.disabled = false;
+                profSaveBtn.textContent = "Save Profile Settings";
+              }
+              setStatus(profStatus, "err", "Network error while saving profile. Please try again.");
+            });
+        });
+      }
+
+      // ---------- Turns list ----------
       function renderPortalTurns(role, turns) {
+        renderRoleKpis(u, turns);
         var wrap = qs("[data-portal-turns]");
         var upBox = qs("[data-portal-upcoming]");
         var pastBox = qs("[data-portal-past]");
@@ -426,6 +659,9 @@
               card.appendChild(accBar);
             }
 
+            var actionsRow = document.createElement("div");
+            actionsRow.className = "portal-turn-actions";
+
             var cta = document.createElement("a");
             cta.className = "btn btn-primary turn-primary-cta";
             cta.href = role === "cleaner"
@@ -434,16 +670,17 @@
             cta.textContent = role === "cleaner"
               ? (t.status === "Started" ? "Continue turn" : t.status === "Complete" ? "View turn" : "Open turn")
               : "Open turn";
-            card.appendChild(cta);
+            actionsRow.appendChild(cta);
 
             if (role === "manager" || role === "admin") {
               var reportCta = document.createElement("a");
               reportCta.className = "btn turn-report-link";
               reportCta.href = "/progress/report.html?turn=" + encodeURIComponent(t.id);
               reportCta.textContent = "Open Turn Report";
-              card.appendChild(reportCta);
+              actionsRow.appendChild(reportCta);
             }
 
+            card.appendChild(actionsRow);
             container.appendChild(card);
           });
         }
@@ -464,13 +701,11 @@
         .catch(function () {});
 
       if (u.role === "cleaner") {
-        var availWrap = qs("[data-portal-availability]");
         var availForm = qs("[data-avail-form]");
         var availMsg = qs("[data-avail-msg]");
         var availUpdated = qs("[data-avail-updated]");
         var availBtn = qs("[data-avail-submit]");
-        if (availWrap && availForm) {
-          availWrap.classList.remove("is-hidden");
+        if (availForm) {
           fetch("/api/progress/availability", { method: "GET", credentials: "same-origin", headers: { "Accept": "application/json" } })
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (adata) {
@@ -527,7 +762,6 @@
       if (u.role === "manager" && window.InnerTurnLive && window.InnerTurnLive.buildNewTurnRequestCard) {
         var mgrReqWrap = qs("[data-portal-new-turn]");
         if (mgrReqWrap) {
-          mgrReqWrap.classList.remove("is-hidden");
           mgrReqWrap.textContent = "";
           mgrReqWrap.appendChild(window.InnerTurnLive.buildNewTurnRequestCard());
         }
