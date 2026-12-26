@@ -1,0 +1,331 @@
+/* Inner Turn — /progress/ login, credential reset, and portal client logic.
+   CSP-safe: zero inline handlers, zero inline styles. */
+(function () {
+  "use strict";
+
+  function qs(sel, root) { return (root || document).querySelector(sel); }
+  function qsa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  function setStatus(el, kind, message) {
+    if (!el) return;
+    el.classList.remove("is-hidden", "is-info", "is-ok", "is-err");
+    if (!message) {
+      el.classList.add("is-hidden");
+      el.textContent = "";
+      return;
+    }
+    el.classList.add(kind === "ok" ? "is-ok" : kind === "err" ? "is-err" : "is-info");
+    el.textContent = message;
+  }
+
+  function wirePasswordToggles() {
+    qsa("[data-toggle-pw]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var targetId = btn.getAttribute("data-toggle-pw");
+        var input = targetId ? document.getElementById(targetId) : null;
+        if (!input) return;
+        var showing = input.getAttribute("type") === "text";
+        input.setAttribute("type", showing ? "password" : "text");
+        btn.textContent = showing ? "Show" : "Hide";
+        btn.setAttribute("aria-pressed", showing ? "false" : "true");
+      });
+    });
+  }
+
+  function apiPost(url, payload) {
+    return fetch(url, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload || {})
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        return { ok: res.ok, status: res.status, data: data };
+      });
+    });
+  }
+
+  function apiSession() {
+    return fetch("/api/progress-auth/session", {
+      method: "GET",
+      credentials: "same-origin",
+      headers: { "Accept": "application/json" }
+    }).then(function (res) {
+      return res.json().catch(function () { return { authenticated: false }; });
+    }).catch(function () {
+      return { authenticated: false };
+    });
+  }
+
+  function initLogin() {
+    var form = qs("[data-login-form]");
+    if (!form) return;
+
+    var statusEl = qs("[data-auth-status]");
+    var submitBtn = qs("[data-submit-btn]", form);
+    var emailInput = qs("#login-email", form);
+    var pwInput = qs("#login-password", form);
+    var params = new URLSearchParams(window.location.search);
+    var nextPath = params.get("next") || "";
+
+    // Check if already signed in
+    apiSession().then(function (sess) {
+      if (sess && sess.authenticated && sess.user) {
+        var dest = (nextPath && nextPath.indexOf("/progress/") === 0) ? nextPath : (sess.user.home || "/progress/portal.html");
+        setStatus(statusEl, "ok", "You are already signed in as " + sess.user.email + ". Opening your dashboard...");
+        window.setTimeout(function () { window.location.assign(dest); }, 450);
+      }
+    });
+
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var email = (emailInput && emailInput.value || "").trim();
+      var password = pwInput ? pwInput.value : "";
+
+      if (!email || !password) {
+        setStatus(statusEl, "err", "Please enter both your on-file email address and password.");
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Signing in...";
+      }
+      setStatus(statusEl, "info", "Checking your credentials...");
+
+      apiPost("/api/progress-auth/login", { email: email, password: password, next: nextPath })
+        .then(function (res) {
+          if (res.ok && res.data && res.data.ok) {
+            setStatus(statusEl, "ok", "Signed in. Redirecting to your dashboard...");
+            window.location.assign(res.data.redirect || "/progress/portal.html");
+            return;
+          }
+          setStatus(statusEl, "err", (res.data && res.data.error) || "Sign-in failed. Please try again.");
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Sign in";
+          }
+        })
+        .catch(function () {
+          setStatus(statusEl, "err", "Network error while signing in. Please try again.");
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Sign in";
+          }
+        });
+    });
+  }
+
+  function initReset() {
+    var reqSection = qs("[data-reset-request-section]");
+    var confirmSection = qs("[data-reset-confirm-section]");
+    if (!reqSection || !confirmSection) return;
+
+    var statusEl = qs("[data-auth-status]");
+    var params = new URLSearchParams(window.location.search);
+    var token = (params.get("token") || "").trim();
+
+    if (token) {
+      // Remove token from address bar immediately to avoid leaking it in history/screenshots
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState({}, document.title, "/progress/reset.html");
+      }
+      reqSection.classList.add("is-hidden");
+      confirmSection.classList.remove("is-hidden");
+
+      var confirmForm = qs("[data-reset-confirm-form]");
+      var pw1 = qs("#new-password", confirmForm);
+      var pw2 = qs("#confirm-password", confirmForm);
+      var strengthHint = qs("[data-pw-strength]");
+      var submitBtn = qs("[data-submit-btn]", confirmForm);
+      var doneActions = qs("[data-reset-done-actions]");
+
+      function updateHint() {
+        if (!strengthHint || !pw1) return;
+        var val = pw1.value || "";
+        strengthHint.classList.remove("ok", "warn");
+        if (!val) {
+          strengthHint.textContent = "Minimum 10 characters. A passphrase of 3 or 4 words works great.";
+        } else if (val.length < 10) {
+          strengthHint.classList.add("warn");
+          strengthHint.textContent = (10 - val.length) + " more character(s) needed (minimum 10).";
+        } else {
+          strengthHint.classList.add("ok");
+          strengthHint.textContent = "Good length (" + val.length + " characters).";
+        }
+      }
+
+      if (pw1) pw1.addEventListener("input", updateHint);
+
+      confirmForm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var p1 = pw1 ? pw1.value : "";
+        var p2 = pw2 ? pw2.value : "";
+
+        if (p1.length < 10) {
+          setStatus(statusEl, "err", "Password must be at least 10 characters long.");
+          return;
+        }
+        if (p1 !== p2) {
+          setStatus(statusEl, "err", "Passwords do not match. Please re-enter both fields.");
+          return;
+        }
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Saving password...";
+        }
+        setStatus(statusEl, "info", "Saving your new password...");
+
+        apiPost("/api/progress-auth/confirm-reset", { token: token, password: p1 })
+          .then(function (res) {
+            if (res.ok && res.data && res.data.ok) {
+              setStatus(statusEl, "ok", res.data.message || "Your password has been saved.");
+              confirmForm.classList.add("is-hidden");
+              if (doneActions) doneActions.classList.remove("is-hidden");
+              return;
+            }
+            setStatus(statusEl, "err", (res.data && res.data.error) || "Could not reset password.");
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = "Save new password";
+            }
+          })
+          .catch(function () {
+            setStatus(statusEl, "err", "Network error while saving password. Please try again.");
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = "Save new password";
+            }
+          });
+      });
+      return;
+    }
+
+    // Request reset link mode
+    var reqForm = qs("[data-reset-request-form]");
+    var emailInput = qs("#reset-email", reqForm);
+    var reqBtn = qs("[data-submit-btn]", reqForm);
+
+    reqForm.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var email = (emailInput && emailInput.value || "").trim();
+      if (!email || email.indexOf("@") === -1) {
+        setStatus(statusEl, "err", "Please enter a valid email address.");
+        return;
+      }
+
+      if (reqBtn) {
+        reqBtn.disabled = true;
+        reqBtn.textContent = "Sending link...";
+      }
+      setStatus(statusEl, "info", "Processing your request...");
+
+      apiPost("/api/progress-auth/request-reset", { email: email })
+        .then(function (res) {
+          if (res.ok && res.data && res.data.ok) {
+            setStatus(statusEl, "ok", res.data.message || "If that email is on file with Inner Turn, we have sent a reset link.");
+            if (emailInput) emailInput.value = "";
+          } else {
+            setStatus(statusEl, "err", (res.data && res.data.error) || "Could not send reset link.");
+          }
+          if (reqBtn) {
+            reqBtn.disabled = false;
+            reqBtn.textContent = "Email me a reset link";
+          }
+        })
+        .catch(function () {
+          setStatus(statusEl, "err", "Network error. Please try again.");
+          if (reqBtn) {
+            reqBtn.disabled = false;
+            reqBtn.textContent = "Email me a reset link";
+          }
+        });
+    });
+  }
+
+  function initPortal() {
+    var root = qs("[data-portal-root]");
+    if (!root) return;
+
+    var statusEl = qs("[data-auth-status]");
+    var nameEl = qs("[data-portal-name]");
+    var companyEl = qs("[data-portal-company]");
+    var roleEl = qs("[data-portal-role]");
+    var emailEl = qs("[data-portal-email]");
+    var listEl = qs("[data-portal-list]");
+    var emptyEl = qs("[data-portal-empty]");
+    var emptyManagerEl = qs("[data-portal-empty-manager]");
+    var signoutBtn = qs("[data-signout-btn]");
+
+    if (signoutBtn) {
+      signoutBtn.addEventListener("click", function () {
+        signoutBtn.disabled = true;
+        signoutBtn.textContent = "Signing out...";
+        apiPost("/api/progress-auth/logout", {}).then(function () {
+          window.location.assign("/progress/login.html");
+        }).catch(function () {
+          window.location.assign("/progress/login.html");
+        });
+      });
+    }
+
+    apiSession().then(function (sess) {
+      if (!sess || !sess.authenticated || !sess.user) {
+        window.location.assign("/progress/login.html?next=%2Fprogress%2Fportal.html");
+        return;
+      }
+      var u = sess.user;
+      if (nameEl) nameEl.textContent = u.name || u.email;
+      if (companyEl) companyEl.textContent = u.company || "Inner Turn";
+      if (roleEl) roleEl.textContent = u.role === "admin" ? "Desk Admin" : u.role === "manager" ? "Verified Manager" : "Verified Cleaner";
+      if (emailEl) emailEl.textContent = u.email;
+
+      var items = Array.isArray(u.dashboards) ? u.dashboards : [];
+      if (items.length === 0) {
+        if (listEl) listEl.classList.add("is-hidden");
+        if (u.role === "manager" && emptyManagerEl) {
+          emptyManagerEl.classList.remove("is-hidden");
+        } else if (emptyEl) {
+          emptyEl.classList.remove("is-hidden");
+        }
+        setStatus(statusEl, "", "");
+        return;
+      }
+
+      if (listEl) {
+        listEl.textContent = "";
+        items.forEach(function (d) {
+          var a = document.createElement("a");
+          a.className = "portal-item";
+          a.setAttribute("href", d.path);
+
+          var left = document.createElement("div");
+          var t = document.createElement("div");
+          t.className = "portal-item-title";
+          t.textContent = d.title;
+          var n = document.createElement("div");
+          n.className = "portal-item-note";
+          n.textContent = d.note || "";
+          left.appendChild(t);
+          left.appendChild(n);
+
+          var cta = document.createElement("span");
+          cta.className = "btn btn-primary";
+          cta.textContent = "Open";
+
+          a.appendChild(left);
+          a.appendChild(cta);
+          listEl.appendChild(a);
+        });
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    wirePasswordToggles();
+    initLogin();
+    initReset();
+    initPortal();
+  });
+})();

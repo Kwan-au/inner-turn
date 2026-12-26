@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#184e3b">
+  <title>My Portal — Inner Turn Dashboards</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/progress/tracker.css">
+  <link rel="stylesheet" href="/progress/auth.css">
+  <script src="/progress/auth.js" defer></script>
+</head>
+<body class="auth-page">
+  <a class="skip" href="#main-content">Skip to portal</a>
+  <div class="wrap auth-wrap">
+    <header class="topbar">
+      <a class="brand" href="https://www.innerturn.com.au/">Inner Turn</a>
+      <nav class="site-nav" aria-label="Inner Turn site">
+        <a class="nav-link" href="https://www.innerturn.com.au/">Inner Turn Home</a>
+        <a class="nav-link nav-link-quote" href="https://www.innerturn.com.au/quote">Quote a Listing</a>
+      </nav>
+    </header>
+
+    <main id="main-content" class="auth-card" role="main" data-portal-root>
+      <span class="badge" data-portal-role>Verified account</span>
+      <h1 data-portal-name>Loading your portal...</h1>
+      <p class="auth-sub">Private portal for verified Inner Turn managers and cleaners on file. You only see dashboards assigned to your account.</p>
+
+      <div class="auth-status is-hidden" role="status" aria-live="polite" data-auth-status></div>
+
+      <div class="auth-meta-grid">
+        <div class="auth-meta-box">
+          <div class="auth-meta-label">Business / Desk</div>
+          <div class="auth-meta-value" data-portal-company>—</div>
+        </div>
+        <div class="auth-meta-box">
+          <div class="auth-meta-label">Signed-in email</div>
+          <div class="auth-meta-value" data-portal-email>—</div>
+        </div>
+      </div>
+
+      <div class="portal-list" data-portal-list></div>
+
+      <div class="portal-empty is-hidden" data-portal-empty-manager>
+        <h2>Your booking is confirmed on file</h2>
+        <p>Your booking is confirmed on file. Your live changeover dashboard is being prepared by the Inner Turn desk — questions: <a href="mailto:desk@innerturn.com.au">desk@innerturn.com.au</a>.</p>
+        <p>Operating notes: the guest thread stays with the manager, the desk never holds keys or attends on site, nothing books without written OK, and a photo pack is posted on the thread for every completed turn.</p>
+      </div>
+
+      <div class="portal-empty is-hidden" data-portal-empty>
+        <h2>No active turns assigned yet</h2>
+        <p>Your account is verified on file with Inner Turn. When a changeover turn is offered and confirmed in writing, your job sheet will appear right here.</p>
+        <p>Operating notes: nothing books without written OK, the desk never holds keys or attends on site, and a photo pack is posted on the thread for every completed turn.</p>
+      </div>
+
+      <div class="auth-actions">
+        <a class="btn" href="/progress/reset.html">Change password</a>
+        <button class="btn" type="button" data-signout-btn>Sign out</button>
+      </div>
+
+      <hr class="auth-divider">
+      <p class="auth-help">Questions or availability updates? Email <a href="mailto:desk@innerturn.com.au">desk@innerturn.com.au</a> or call <a href="tel:0451224857">0451 224 857</a>.</p>
+    </main>
+
+    <footer class="foot">
+      <nav class="site-nav foot-nav" aria-label="Inner Turn site">
+        <a class="nav-link" href="https://www.innerturn.com.au/">Inner Turn Home</a>
+        <a class="nav-link nav-link-quote" href="https://www.innerturn.com.au/quote">Quote a Listing</a>
+      </nav>
+      <strong>Inner Turn</strong> · Melbourne Changeover Desk<br>
+      <a href="mailto:desk@innerturn.com.au">desk@innerturn.com.au</a> · <a href="tel:0451224857">0451 224 857</a> · ABN 20 235 092 068
+    </footer>
+  </div>
+</body>
+</html>

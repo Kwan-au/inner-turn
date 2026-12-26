@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#184e3b">
+  <title>Portal Sign In — Inner Turn Dashboards</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/progress/tracker.css">
+  <link rel="stylesheet" href="/progress/auth.css">
+  <script src="/progress/auth.js" defer></script>
+</head>
+<body class="auth-page">
+  <a class="skip" href="#main-content">Skip to sign in</a>
+  <div class="wrap auth-wrap">
+    <header class="topbar">
+      <a class="brand" href="https://www.innerturn.com.au/">Inner Turn</a>
+      <nav class="site-nav" aria-label="Inner Turn site">
+        <a class="nav-link" href="https://www.innerturn.com.au/">Inner Turn Home</a>
+        <a class="nav-link nav-link-quote" href="https://www.innerturn.com.au/quote">Quote a Listing</a>
+      </nav>
+    </header>
+
+    <main id="main-content" class="auth-card" role="main">
+      <span class="badge">Verified on-file access</span>
+      <h1>Sign in to your Inner Turn dashboard</h1>
+      <p class="auth-sub">Enter the email address you have on file with Inner Turn and your portal password.</p>
+
+      <div class="auth-trust" role="note">
+        <strong>Private &amp; isolated access:</strong> Private portal for verified Inner Turn managers and cleaners on file. Each account only accesses its own assigned dashboards.
+      </div>
+
+      <div class="auth-status is-hidden" role="status" aria-live="polite" data-auth-status></div>
+
+      <form class="auth-form" method="post" action="/api/progress-auth/login" data-login-form novalidate>
+        <div class="auth-field">
+          <label for="login-email">On-file email address</label>
+          <input class="auth-input" id="login-email" name="email" type="email" autocomplete="username" inputmode="email" required placeholder="you@example.com.au">
+        </div>
+
+        <div class="auth-field">
+          <label for="login-password">Password</label>
+          <div class="auth-input-row">
+            <input class="auth-input" id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
+            <button class="auth-toggle-pw" type="button" data-toggle-pw="login-password" aria-pressed="false">Show</button>
+          </div>
+        </div>
+
+        <div class="auth-actions">
+          <button class="btn btn-primary" type="submit" data-submit-btn>Sign in</button>
+          <a class="btn" href="/progress/reset.html">Set / Reset Password</a>
+        </div>
+      </form>
+
+      <hr class="auth-divider">
+      <p class="auth-help"><strong>First time signing in?</strong> Choose <a href="/progress/reset.html">Set / Reset Password</a> to have a one-time 30-minute setup link emailed to your on-file address.</p>
+      <p class="auth-help">Need help or want to update your on-file email? Contact <a href="mailto:desk@innerturn.com.au">desk@innerturn.com.au</a> or call <a href="tel:0451224857">0451 224 857</a>.</p>
+    </main>
+
+    <footer class="foot">
+      <nav class="site-nav foot-nav" aria-label="Inner Turn site">
+        <a class="nav-link" href="https://www.innerturn.com.au/">Inner Turn Home</a>
+        <a class="nav-link nav-link-quote" href="https://www.innerturn.com.au/quote">Quote a Listing</a>
+      </nav>
+      <strong>Inner Turn</strong> · Melbourne Changeover Desk<br>
+      <a href="mailto:desk@innerturn.com.au">desk@innerturn.com.au</a> · <a href="tel:0451224857">0451 224 857</a> · ABN 20 235 092 068
+    </footer>
+  </div>
+</body>
+</html>

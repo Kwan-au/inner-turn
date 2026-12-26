@@ -675,3 +675,17 @@
   [headers.values]
     Content-Type = "text/plain; charset=utf-8"
     Cache-Control = "public, max-age=0, must-revalidate"
+
+# Unlisted /progress/ dashboards. Overrides the sitewide /* values for these paths only.
+# More specific Netlify header rules replace the same header from /* (verified on /brand.v1.css).
+[[headers]]
+  for = "/progress/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive, nosnippet"
+    Cache-Control = "private, no-store, max-age=0, must-revalidate"
+    Referrer-Policy = "no-referrer"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    Content-Security-Policy = "default-src 'self'; style-src 'self'; script-src 'self'; script-src-attr 'none'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self' https://www.innerturn.com.au"
+

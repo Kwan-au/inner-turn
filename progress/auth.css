@@ -1,0 +1,260 @@
+/* Inner Turn — /progress/ portal authentication & account views.
+   CSP-safe: external stylesheet only, zero inline styles. */
+
+.auth-wrap {
+  max-width: 680px;
+}
+
+.auth-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px 22px;
+  margin-bottom: 14px;
+}
+
+.auth-card h1 {
+  margin: 10px 0 8px;
+  font-size: 24px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.auth-sub {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+
+.auth-trust {
+  background: var(--accent-soft);
+  border: 1px solid rgba(24, 78, 59, 0.18);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 0 0 20px;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.auth-trust strong {
+  color: var(--accent);
+}
+
+.auth-form {
+  display: grid;
+  gap: 14px;
+}
+
+.auth-field {
+  display: grid;
+  gap: 6px;
+}
+
+.auth-field label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.auth-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.auth-input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  background: #ffffff;
+}
+
+.auth-input:focus {
+  outline: 3px solid rgba(24, 78, 59, 0.2);
+  border-color: var(--accent);
+}
+
+.auth-toggle-pw {
+  flex: 0 0 auto;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-toggle-pw:hover {
+  background: var(--neutral-soft);
+}
+
+.auth-hint {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.auth-hint.ok {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.auth-hint.warn {
+  color: var(--amber);
+}
+
+.auth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.auth-status {
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 14px;
+  margin: 0 0 14px;
+  border: 1px solid transparent;
+}
+
+.auth-status.is-hidden,
+.is-hidden {
+  display: none;
+}
+
+.auth-status.is-info {
+  background: var(--neutral-soft);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.auth-status.is-ok {
+  background: var(--accent-soft);
+  border-color: rgba(24, 78, 59, 0.25);
+  color: var(--accent);
+}
+
+.auth-status.is-err {
+  background: var(--amber-soft);
+  border-color: var(--amber-line);
+  color: var(--amber);
+}
+
+.auth-divider {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 20px 0 16px;
+}
+
+.auth-help {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.auth-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.auth-meta-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.auth-meta-label {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+.auth-meta-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.portal-list {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.portal-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.portal-item:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.portal-item-title {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.portal-item-note {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.portal-empty {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 16px 0;
+}
+
+.portal-empty h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.portal-empty p {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.portal-empty p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 560px) {
+  .auth-card {
+    padding: 18px 16px;
+  }
+  .auth-card h1 {
+    font-size: 21px;
+  }
+}

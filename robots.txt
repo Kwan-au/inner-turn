@@ -10,5 +10,6 @@ Disallow: /auth.js
 Disallow: /api/
 Disallow: /partials/
 Disallow: /scripts/
+Disallow: /progress/
 Sitemap: https://www.innerturn.com.au/sitemap.xml
 

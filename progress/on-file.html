@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#184e3b">
+  <title>Managers &amp; Cleaners on File — Internal Desk Directory | Inner Turn</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/progress/tracker.css">
+  <link rel="stylesheet" href="/progress/on-file.css">
+  <script src="/progress/tracker.js" defer></script>
+  <script src="/progress/on-file.js" defer></script>
+</head>
+<body class="dir-page" data-sheet="directory">
+  <a class="skip" href="#directory">Skip to directory</a>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="https://www.innerturn.com.au/">Inner Turn</a>
+      <nav class="site-nav" aria-label="Inner Turn site">
+        <a class="nav-link" href="https://www.innerturn.com.au/">Inner Turn Home</a>
+        <a class="nav-link nav-link-quote" href="https://www.innerturn.com.au/quote">Quote a Listing</a>
+      </nav>
+      <span class="topbar-meta">Internal desk directory · Melbourne (AEDT)</span>
+    </header>
+
+    <p class="internal-notice" role="note"><strong>Internal Desk Directory</strong> (Unlisted — do not share with clients or cleaners). This page lists managers and cleaners together for desk use only.</p>
+
+    <section class="hero" aria-labelledby="dir-title">
+      <div class="hero-badges">
+        <span class="badge">Updated 26 Dec 2026</span>
+        <span class="badge wait">Internal only</span>
+      </div>
+      <h1 id="dir-title">Managers &amp; Cleaners on File</h1>
+      <p class="sub">Who the desk has on file, who is still in onboarding, and which live /progress/ dashboards belong to each.</p>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Managers on file</div>
+          <div class="stat-value" data-kpi-managers-confirmed data-base-confirmed="1">1</div>
+          <div class="stat-note" data-kpi-managers-note>Keys to The Castle · confirmed lot</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Cleaners on file</div>
+          <div class="stat-value">6</div>
+          <div class="stat-note">Incl. Sparkling, quote-only</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Pending / in progress</div>
+          <div class="stat-value">4</div>
+          <div class="stat-note">1 manager lead · 3 cleaners</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Active properties</div>
+          <div class="stat-value">6</div>
+          <div class="stat-note">3 live dashboards · 1–2 Jan 2027</div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="actions" aria-label="Directory actions">
+      <a class="btn btn-primary" href="#add-manager">Add Confirmed Manager</a>
+      <button class="btn" type="button" data-copy-directory><span data-copy-directory-label>Copy Summary</span></button>
+      <button class="btn" type="button" data-print>Print / Save PDF</button>
+      <a class="btn" href="mailto:desk@innerturn.com.au">Email Desk</a>
+      <a class="btn" href="tel:0451224857">Call Desk</a>
+      <span class="action-status" role="status" aria-live="polite" data-dir-status></span>
+    </nav>
+
+    <section class="section admin-add-section" id="add-manager" aria-labelledby="add-manager-title">
+      <div class="section-head dir-group-head">
+        <h2 id="add-manager-title">Add Confirmed Manager (Email Portal Access)</h2>
+        <span class="pill pill-admin">Admin only · Live access</span>
+      </div>
+      <p class="sub admin-add-sub">Once a manager confirms a changeover in writing via <a href="mailto:desk@innerturn.com.au">desk@innerturn.com.au</a>, add them here to grant isolated <code>/progress/</code> login and email password-reset access immediately — no code edit or redeploy required.</p>
+
+      <div class="admin-banner is-hidden" role="status" aria-live="polite" data-admin-banner></div>
+
+      <form class="admin-form" data-add-manager-form novalidate>
+        <div class="admin-grid">
+          <div class="admin-field">
+            <label for="mgr-name">Manager full name <span class="req" aria-hidden="true">*</span></label>
+            <input id="mgr-name" name="name" type="text" required maxlength="120" autocomplete="off" placeholder="e.g. Sarah Chen">
+          </div>
+          <div class="admin-field">
+            <label for="mgr-company">Company / agency <span class="req" aria-hidden="true">*</span></label>
+            <input id="mgr-company" name="company" type="text" required maxlength="140" autocomplete="off" placeholder="e.g. Bayside Stays">
+          </div>
+          <div class="admin-field">
+            <label for="mgr-email">Confirmed email <span class="req" aria-hidden="true">*</span></label>
+            <input id="mgr-email" name="email" type="email" required maxlength="200" autocomplete="off" placeholder="e.g. sarah@baysidestays.com.au">
+          </div>
+          <div class="admin-field">
+            <label for="mgr-phone">Phone <span class="opt">(optional)</span></label>
+            <input id="mgr-phone" name="phone" type="tel" maxlength="40" autocomplete="off" placeholder="e.g. 0412 345 678">
+          </div>
+          <div class="admin-field">
+            <label for="mgr-suburbs">Suburbs / portfolio <span class="opt">(optional)</span></label>
+            <input id="mgr-suburbs" name="suburbs" type="text" maxlength="240" autocomplete="off" placeholder="e.g. Southbank, Docklands, Richmond">
+          </div>
+          <div class="admin-field">
+            <label for="mgr-lot">Lot / booking summary <span class="opt">(optional)</span></label>
+            <input id="mgr-lot" name="lotSummary" type="text" maxlength="300" autocomplete="off" placeholder="e.g. 3-bed Southbank · Sat 9 Jan 2027">
+          </div>
+          <div class="admin-field admin-field-full">
+            <label for="mgr-ref">Written email confirmation reference <span class="req" aria-hidden="true">*</span></label>
+            <input id="mgr-ref" name="confirmationRef" type="text" required maxlength="300" autocomplete="off" placeholder="e.g. 27 Dec 2026 — Confirmed 3-bed Southbank turn via desk@">
+            <span class="field-hint">Required guardrail: nothing books or gets portal access without written OK on file.</span>
+          </div>
+          <div class="admin-field admin-field-full">
+            <label for="mgr-path">Assigned dashboard path <span class="opt">(optional)</span></label>
+            <input id="mgr-path" name="dashboardPath" type="text" maxlength="120" autocomplete="off" placeholder="/progress/client-jan-2027.html">
+            <span class="field-hint">Leave blank to default to <code>/progress/portal.html</code> until a dedicated dashboard is built. Only lowercase <code>/progress/&lt;slug&gt;.html</code> paths are accepted; desk and cleaner sheets are blocked.</span>
+          </div>
+        </div>
+
+        <label class="admin-check">
+          <input id="mgr-send-setup" name="sendSetupEmail" type="checkbox">
+          <span>
+            <strong>Send set-password email right away</strong>
+            <span class="field-hint">Unchecked by default. If ticked, sends a 30-minute single-use setup link via <code>agent@innerturn.com.au</code> (reply-to <code>desk@innerturn.com.au</code>).</span>
+          </span>
+        </label>
+
+        <div class="admin-form-actions">
+          <button class="btn btn-primary" type="submit" data-add-manager-submit>Save Manager &amp; Grant Access</button>
+          <button class="btn" type="reset" data-add-manager-reset>Clear Form</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="section" id="directory" aria-labelledby="directory-title">
+      <div class="section-head">
+        <h2 id="directory-title">Directory</h2>
+      </div>
+
+      <div class="tools dir-tools">
+        <div class="filters" role="group" aria-label="Filter by role">
+          <button class="active" type="button" data-role-filter="all" aria-pressed="true">All roles</button>
+          <button type="button" data-role-filter="manager" aria-pressed="false">Managers</button>
+          <button type="button" data-role-filter="cleaner" aria-pressed="false">Cleaners</button>
+        </div>
+        <div class="filters" role="group" aria-label="Filter by status">
+          <button class="active" type="button" data-status-filter="all" aria-pressed="true">All statuses</button>
+          <button type="button" data-status-filter="on-file" aria-pressed="false">On File</button>
+          <button type="button" data-status-filter="in-progress" aria-pressed="false">In Progress</button>
+          <button type="button" data-status-filter="pending" aria-pressed="false">Pending</button>
+        </div>
+        <label class="search">
+          <span class="sr-only">Search name, business, suburb or email</span>
+          <svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.5 4a6.5 6.5 0 1 0 4.03 11.6l4.43 4.44 1.42-1.42-4.44-4.43A6.5 6.5 0 0 0 10.5 4Zm0 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Z"/></svg>
+          <input type="search" data-dir-search placeholder="Search name, business, suburb or email..." autocomplete="off" enterkeyhint="search">
+        </label>
+      </div>
+
+      <div class="view-options">
+        <div class="view-group" role="group" aria-label="View mode">
+          <span class="view-label" id="dir-view-label">View</span>
+          <div class="seg" aria-labelledby="dir-view-label">
+            <button type="button" data-view-mode="cards" aria-pressed="true">Cards</button>
+            <button type="button" data-view-mode="table" aria-pressed="false">Compact Table</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="summary" data-dir-summary aria-live="polite">Showing 11 of 11 entries</p>
+
+      <section class="dir-group" data-dir-group="manager" aria-labelledby="managers-title">
+        <div class="section-head dir-group-head">
+          <h3 id="managers-title">Managers on File</h3>
+          <span class="meta" data-managers-group-meta>2 managers · 1 confirmed · 1 lead</span>
+        </div>
+        <div class="dir-scroll" tabindex="0" role="region" aria-label="Managers table, scroll sideways for all columns">
+          <table class="dir-table">
+            <thead>
+              <tr>
+                <th scope="col">Manager</th>
+                <th scope="col">Contact</th>
+                <th scope="col">Suburbs / portfolio</th>
+                <th scope="col">Lots / status</th>
+                <th scope="col">Card-rate tier / notes</th>
+                <th scope="col">Dashboard &amp; access</th>
+              </tr>
+            </thead>
+            <tbody data-managers-tbody>
+              <tr class="dir-row" data-entry data-role="manager" data-status="on-file" data-search="ryan whelan keys to the castle ryan@whelan.tc collingwood carlton south yarra southbank confirmed">
+                <td data-label="Manager">
+                  <strong class="dir-name" data-field="name">Ryan Whelan</strong>
+                  <span class="meta" data-field="business">Keys to The Castle · Owner/Director</span>
+                  <span class="pill ok">On File · Confirmed</span>
+                </td>
+                <td data-label="Contact">
+                  <a href="mailto:ryan@whelan.tc">ryan@whelan.tc</a><br>
+                  <a href="tel:0422278275">0422 278 275</a>
+                </td>
+                <td data-label="Suburbs / portfolio">South Yarra and nearby: Collingwood, Carlton, South Yarra, Southbank</td>
+                <td data-label="Lots / status">6 properties locked in writing for Fri 1 Jan and Sat 2 Jan 2027 (3 each day). Access details expected Sun 27 Dec. Client supplies linen.</td>
+                <td data-label="Card-rate tier / notes">Published card rates, GST not charged: 1-bed $149 · 2-bed $189 · 3-bed $229 · 4-bed $279. Confirmed lot total $1,134.</td>
+                <td data-label="Dashboard"><a href="/progress/kttc-jan-2027.html">Manager dashboard</a></td>
+              </tr>
+              <tr class="dir-row" data-entry data-role="manager" data-status="pending" data-search="philip 001 property services info@001propertyservices.com.au southbank south yarra richmond docklands lead backup">
+                <td data-label="Manager">
+                  <strong class="dir-name" data-field="name">Philip</strong>
+                  <span class="meta" data-field="business">001 Property Services</span>
+                  <span class="pill pending">Pending · Lead</span>
+                </td>
+                <td data-label="Contact">
+                  <a href="mailto:info@001propertyservices.com.au">info@001propertyservices.com.au</a><br>
+                  <span class="meta">Phone: Pending / Not recorded</span>
+                </td>
+                <td data-label="Suburbs / portfolio">Southbank, South Yarra, Richmond (Docklands also mentioned in follow-up)</td>
+                <td data-label="Lots / status">No lot pack. Said on 19 Nov he would keep the desk as a backup over the holidays. Follow-up sent 24 Dec, no reply recorded.</td>
+                <td data-label="Card-rate tier / notes">No confirmed lot. Published card rates apply if a lot is quoted.</td>
+                <td data-label="Dashboard">No dashboard</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="meta dir-group-note">Other managers who replied that they would keep Inner Turn in mind (360 Lease, 10 Nov; Host Easy BnB, 2 Nov) have no lot and are not listed as on file.</p>
+      </section>
+
+      <section class="dir-group" data-dir-group="cleaner" aria-labelledby="cleaners-title">
+        <div class="section-head dir-group-head">
+          <h3 id="cleaners-title">Cleaners on File</h3>
+          <span class="meta">9 cleaners · 6 on file · 3 in progress</span>
+        </div>
+        <div class="dir-scroll" tabindex="0" role="region" aria-label="Cleaners table, scroll sideways for all columns">
+          <table class="dir-table dir-table-cleaners">
+            <thead>
+              <tr>
+                <th scope="col">Cleaner</th>
+                <th scope="col">Contact</th>
+                <th scope="col">Suburbs covered</th>
+                <th scope="col">FILE checklist</th>
+                <th scope="col">Status</th>
+                <th scope="col">Job sheet</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="dir-row" data-entry data-role="cleaner" data-status="on-file" data-search="ricky eco quick clean ecoquick mand enterprises 20 646 863 096 info@ecoquickclean.com.au cranbourne southbank docklands south yarra richmond">
+                <td data-label="Cleaner">
+                  <strong class="dir-name" data-field="name">Ricky</strong>
+                  <span class="meta" data-field="business">Eco Quick Clean · Mand Enterprises Pty Ltd</span>
+                  <span class="meta">ABN 20 646 863 096</span>
+                </td>
+                <td data-label="Contact">
+                  <a href="mailto:info@ecoquickclean.com.au">info@ecoquickclean.com.au</a><br>
+                  <a href="tel:0451498257">0451 498 257</a>
+                </td>
+                <td data-label="Suburbs covered">Based Cranbourne East. Confirmed in writing: Southbank, Docklands, South Yarra, Richmond.</td>
+                <td data-label="FILE checklist">
+                  <ul class="checklist">
+                    <li><span class="ck ok">ABN</span> Recorded</li>
+                    <li><span class="ck ok">CoC</span> AAMI, public liability $5M, to 4:00pm 11 Sep 2027</li>
+                    <li><span class="ck ok">Agreement</span> Signed copy returned; desk acknowledged 26 Dec</li>
+                    <li><span class="ck ok">Locked rates</span> Recorded on file</li>
+                  </ul>
+                </td>
+                <td data-label="Status"><span class="pill ok">On File</span><span class="meta">Assigned Fri 1 Jan · 3 turns</span></td>
+                <td data-label="Job sheet"><a href="/progress/kttc-fri-1jan-ricky.html">Fri 1 Jan job sheet</a></td>
+              </tr>
+
+              <tr class="dir-row" data-entry data-role="cleaner" data-status="on-file" data-search="dean whitten kleen professional services 64 957 005 080 dean@kleenprofessionalservices.com dromana peninsula bayside casey">
+                <td data-label="Cleaner">
+                  <strong class="dir-name" data-field="name">Dean Whitten</strong>
+                  <span class="meta" data-field="business">Kleen Professional Services</span>
+                  <span class="meta">ABN 64 957 005 080</span>
+                </td>
+                <td data-label="Contact">
+                  <a href="mailto:dean@kleenprofessionalservices.com">dean@kleenprofessionalservices.com</a><br>
+                  <a href="tel:0444580220">0444 580 220</a>
+                </td>
+                <td data-label="Suburbs covered">Mornington Peninsula / Bayside / Casey (Dromana)</td>
+                <td data-label="FILE checklist">
+                  <ul class="checklist">
+                    <li><span class="ck ok">ABN</span> Recorded</li>
+                    <li><span class="ck ok">CoC</span> AAMI, public liability $20M, 24 Aug 2026 to 24 Aug 2027</li>
+                    <li><span class="ck ok">Agreement</span> Signed, received 27 Oct 2026</li>
+                    <li><span class="ck ok">Locked rates</span> Desk approved 25 Sep 2026 (1-bed desk exception). A later written re-send promised 1 Dec is not confirmed received.</li>
+                  </ul>
+                </td>
+                <td data-label="Status"><span class="pill ok">On File</span></td>
+                <td data-label="Job sheet">No job sheet</td>
+              </tr>
+
+              <tr class="dir-row" data-entry data-role="cleaner" data-status="on-file" data-search="saye brooks prestine cleaning services 33 474 463 403 paidaustralia@prestinecleaningservices.com.au sunshine north inner west">
+                <td data-label="Cleaner">
+                  <strong class="dir-name" data-field="name">Saye Brooks</strong>
+                  <span class="meta" data-field="business">Prestine Cleaning Services</span>
+                  <span class="meta">ABN 33 474 463 403</span>
+                </td>
+                <td data-label="Contact">
+                  <a href="mailto:paidaustralia@prestinecleaningservices.com.au">paidaustralia@prestinecleaningservices.com.au</a><br>
+                  <a href="tel:0427211656">0427 211 656</a>
+                </td>
+                <td data-label="Suburbs covered">Sunshine North / inner west. Site lists suburbs within 60 km.</td>
+                <td data-label="FILE checklist">
+                  <ul class="checklist">
+                    <li><span class="ck ok">ABN</span> Recorded</li>
+                    <li><span class="ck ok">CoC</span> Berkley / BizCover GL-0010472, public liability $10M, to 12 Feb 2027</li>
+                    <li><span class="ck wait">Agreement</span> Sent 14 Oct, chased 22 Oct. Signed copy: Pending / Not recorded</li>
+                    <li><span class="ck ok">Locked rates</span> Recorded on file (filed 12 Oct 2026)</li>
+                  </ul>
+                </td>
+                <td data-label="Status"><span class="pill ok">On File</span><span class="meta">South Yarra cover not confirmed in writing</span></td>
+                <td data-label="Job sheet">No job sheet</td>
+              </tr>
+
+              <tr class="dir-row" data-entry data-role="cleaner" data-status="on-file" data-search="john kalu ontime beyond clean otbc 98 700 558 729 admin@ontimebeyondclean.com.au officer mornington peninsula south-east">
+                <td data-label="Cleaner">
+                  <strong class="dir-name" data-field="name">John Kalu</strong>
+                  <span class="meta" data-field="business">OnTime Beyond Clean · OTBC Group Pty Ltd</span>
+                  <span class="meta">ABN 98 700 558 729</span>
+                </td>
+                <td data-label="Contact">
+                  <a href="mailto:admin@ontimebeyondclean.com.au">admin@ontimebeyondclean.com.au</a><br>
+                  <a href="tel:0468741735">0468 741 735</a>
+                </td>
+                <td data-label="Suburbs covered">Mornington Peninsula / south-east (Officer)</td>
+                <td data-label="FILE checklist">
+                  <ul class="checklist">
+                    <li><span class="ck ok">ABN</span> Recorded</li>
+                    <li><span class="ck ok">CoC</span> BizCover / QBE, public liability $10M, 7 Sep 2026 to 7 Sep 2027</li>
+                    <li><span class="ck wait">Agreement</span> Pending / Not recorded</li>
+                    <li><span class="ck wait">Locked rates</span> Desk exception 21 Oct (floor rate). Written 2/3/4-bed figures: Pending / Not recorded</li>
+                  </ul>
+                </td>
+                <td data-label="Status"><span class="pill ok">On File</span><span class="meta">Desk exception</span></td>
+                <td data-label="Job sheet">No job sheet</td>
+              </tr>
+
+              <tr class="dir-row" data-entry data-role="cleaner" data-status="on-file" data-search="jordan collins dream clean jmcollins 17 693 759 232 dreamcleanwarrnambool@outlook.com warrnambool south west">
+                <td data-label="Cleaner">
+                  <strong class="dir-name" data-field="name">Jordan Collins</strong>
+                  <span class="meta" data-field="business">Dream Clean · JMCOLLINS PTY LTD</span>
+                  <span class="meta">ABN 17 693 759 232</span>
+                </td>
+                <td data-label="Contact">
+                  <a href="mailto:dreamcleanwarrnambool@outlook.com">dreamcleanwarrnambool@outlook.com</a><br>
+                  <a href="tel:0409575162">0409 575 162</a>
+                </td>
+                <td data-label="Suburbs covered">Warrnambool / south-west Victoria. Melbourne reach not confirmed.</td>
+                <td data-label="FILE checklist">
+                  <ul class="checklist">
+                    <li><span class="ck ok">ABN</span> Recorded, active</li>
+                    <li><span class="ck ok">CoC</span> Elders / QBE, broadform liability $20M, 17 Feb 2026 to 17 Feb 2027</li>
+                    <li><span class="ck wait">Agreement</span> Pending / Not recorded</li>
+                    <li><span class="ck ok">Locked rates</span> Recorded on file (filed 23 Nov 2026)</li>
+                  </ul>
+                </td>
+                <td data-label="Status"><span class="pill ok">On File</span></td>
+                <td data-label="Job sheet">No job sheet</td>
+              </tr>
+
+              <tr class="dir-row" data-entry data-role="cleaner" data-status="on-file" data-search="corey le anna sparkling cleaning services 93 735 804 993 hello@sparklingcleaningservices.com.au quote-only">
+                <td data-label="Cleaner">
+                  <strong class="dir-name" data-field="name">Corey Le &amp; Anna</strong>
+                  <span class="meta" data-field="business">Sparkling Cleaning Services · The Trustee for A &amp; C Sparkling Clean Family Trust</span>
+                  <span class="meta">ABN 93 735 804 993</span>
+                </td>
+                <td data-label="Contact">
+                  <a href="mailto:hello@sparklingcleaningservices.com.au">hello@sparklingcleaningservices.com.au</a><br>
+                  <a href="tel:0413494211">0413 494 211</a>
+                </td>
+                <td data-label="Suburbs covered">Melbourne. Took the Sat 2 Jan Southbank and South Yarra turns. Full suburb list: Pending / Not recorded</td>
+                <td data-label="FILE checklist">
+                  <ul class="checklist">
+                    <li><span class="ck ok">ABN</span> Recorded (trust)</li>
+                    <li><span class="ck ok">CoC</span> AAMI SPD015950241, public liability $10M, 30 Nov 2026 to 4:00pm 11 Aug 2027</li>
+                    <li><span class="ck wait">Agreement</span> Signature requested before proceeding (26 Dec). Signed copy: Pending / Not recorded</li>
+                    <li><span class="ck ok">Locked rates</span> Quote-only: rates sit above the pay lock, so each job needs a written manager quote</li>
+                  </ul>
+                </td>
+                <td data-label="Status"><span class="pill ok">On File</span><span class="meta">Quote-only · assigned Sat 2 Jan · 3 turns</span></td>
+                <td data-label="Job sheet"><a href="/progress/kttc-sat-2jan-corey.html">Sat 2 Jan job sheet</a></td>
+              </tr>
+
+              <tr class="dir-row" data-entry data-role="cleaner" data-status="in-progress" data-search="sharon rai rai cleaning commercial cleaning melbourne vic webwise 87 672 176 680 rai@raicleaning.com.au truganina hold">
+                <td data-label="Cleaner">
+                  <strong class="dir-name" data-field="name">Sharon Rai</strong>
+                  <span class="meta" data-field="business">Rai Cleaning · Commercial Cleaning Melbourne Vic</span>
+                  <span class="meta">ABN 87 672 176 680 (Webwise Global Solutions Pty Ltd)</span>
+                </td>
+                <td data-label="Contact">
+                  <a href="mailto:rai@raicleaning.com.au">rai@raicleaning.com.au</a><br>
+                  <span class="meta">Phone: Pending / Not recorded</span>
+                </td>
+                <td data-label="Suburbs covered">Truganina base. Pending / Not recorded in detail</td>
+                <td data-label="FILE checklist">
+                  <ul class="checklist">
+                    <li><span class="ck wait">ABN</span> Entity mismatch: returned agreement names Rai Residential Cleaning Services Pty Ltd (ABN 54 159 796 031)</li>
+                    <li><span class="ck ok">CoC</span> Allianz, public liability $20M, 21 Sep 2026 to 21 Sep 2027</li>
+                    <li><span class="ck wait">Agreement</span> Returned 23 Oct, but ABN, rates, dates and desk countersignature are blank</li>
+                    <li><span class="ck wait">Locked rates</span> On hold: 29 Oct rates stated ex GST, which breaks the pay lock</li>
+                  </ul>
+                </td>
+                <td data-label="Status"><span class="pill wait">In Progress · Hold</span></td>
+                <td data-label="Job sheet">No job sheet</td>
+              </tr>
+
+              <tr class="dir-row" data-entry data-role="cleaner" data-status="in-progress" data-search="kevin ozclean 49 595 600 465 info@ozclean.au south east melbourne hold">
+                <td data-label="Cleaner">
+                  <strong class="dir-name" data-field="name">Kevin</strong>
+                  <span class="meta" data-field="business">OzClean</span>
+                  <span class="meta">ABN 49 595 600 465</span>
+                </td>
+                <td data-label="Contact">
+                  <a href="mailto:info@ozclean.au">info@ozclean.au</a><br>
+                  <span class="meta">Phone: Pending / Not recorded</span>
+                </td>
+                <td data-label="Suburbs covered">South East Melbourne</td>
+                <td data-label="FILE checklist">
+                  <ul class="checklist">
+                    <li><span class="ck ok">ABN</span> Recorded</li>
+                    <li><span class="ck wait">CoC</span> Current public liability PDF still owed</li>
+                    <li><span class="ck wait">Agreement</span> Pending / Not recorded</li>
+                    <li><span class="ck ok">Locked rates</span> Rates offered sit inside the pay lock. Named person and mobile still owed.</li>
+                  </ul>
+                </td>
+                <td data-label="Status"><span class="pill wait">In Progress · Hold</span><span class="meta">25 Dec check-in bounced (undeliverable)</span></td>
+                <td data-label="Job sheet">No job sheet</td>
+              </tr>
+
+              <tr class="dir-row" data-entry data-role="cleaner" data-status="in-progress" data-search="jhonatan gonzalez top bnb cleaning topbnb 64 743 241 068 contact@topbnbcleaning.com.au cbd inner north bayside lead">
+                <td data-label="Cleaner">
+                  <strong class="dir-name" data-field="name">Jhonatan Gonzalez</strong>
+                  <span class="meta" data-field="business">Top BNB Cleaning</span>
+                  <span class="meta">ABN 64 743 241 068</span>
+                </td>
+                <td data-label="Contact">
+                  <a href="mailto:contact@topbnbcleaning.com.au">contact@topbnbcleaning.com.au</a><br>
+                  <a href="tel:0416939951">0416 939 951</a>
+                </td>
+                <td data-label="Suburbs covered">CBD / inner north / Bayside</td>
+                <td data-label="FILE checklist">
+                  <ul class="checklist">
+                    <li><span class="ck ok">ABN</span> Recorded</li>
+                    <li><span class="ck wait">CoC</span> Still owed. On 26 Dec he wrote that the certificate would be sent shortly.</li>
+                    <li><span class="ck wait">Agreement</span> Pending / Not recorded</li>
+                    <li><span class="ck ok">Locked rates</span> Written rates recorded, inside the pay lock</li>
+                  </ul>
+                </td>
+                <td data-label="Status"><span class="pill wait">In Progress · Lead</span><span class="meta">Not on file until the CoC arrives</span></td>
+                <td data-label="Job sheet">No job sheet</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-hint">Swipe sideways to see every column.</p>
+      </section>
+
+      <p class="empty is-hidden" data-dir-empty>No entries match those filters. Try another name or choose All.</p>
+    </section>
+
+    <section class="section" aria-labelledby="gaps-title">
+      <div class="section-head">
+        <h2 id="gaps-title">Data gaps</h2>
+      </div>
+      <ul class="notes">
+        <li><strong>Signed agreements not recorded:</strong> Prestine, OnTime Beyond Clean, Dream Clean and Sparkling. Sparkling was asked to sign before proceeding on 26 Dec.</li>
+        <li><strong>OnTime Beyond Clean:</strong> written 2/3/4-bed dollar figures are still open.</li>
+        <li><strong>Sharon Rai:</strong> hold until the engaging ABN is confirmed and a GST-inclusive re-quote fits the pay lock.</li>
+        <li><strong>OzClean:</strong> CoC PDF and named contact still owed, and the 25 Dec email bounced.</li>
+        <li><strong>Top BNB Cleaning:</strong> certificate of currency still owed.</li>
+        <li><strong>Philip / 001 Property Services:</strong> phone number not recorded, and no reply to the 24 Dec follow-up.</li>
+      </ul>
+    </section>
+
+    <section class="section" aria-labelledby="notes-title">
+      <div class="section-head">
+        <h2 id="notes-title">Operating Notes</h2>
+      </div>
+      <ul class="notes">
+        <li><strong>Guest communication:</strong> The guest thread stays with the manager.</li>
+        <li><strong>On site:</strong> The desk never holds keys or attends.</li>
+        <li><strong>Bookings:</strong> Nothing books without written OK.</li>
+        <li><strong>FILE:</strong> Contractors must be on FILE (ABN, current CoC/public liability, signed agreement, locked rates) before any job or login access.</li>
+        <li><strong>Photo packs:</strong> A completion photo pack is mandatory and is posted on the email thread.</li>
+        <li><strong>Sharing:</strong> This internal directory is unlisted. Do not share it with clients or cleaners.</li>
+      </ul>
+    </section>
+
+    <footer class="footer">
+      <nav class="footer-nav" aria-label="Inner Turn site">
+        <a class="nav-link" href="https://www.innerturn.com.au/">Inner Turn Home</a>
+        <a class="nav-link nav-link-quote" href="https://www.innerturn.com.au/quote">Quote a Listing</a>
+      </nav>
+      <strong>Inner Turn</strong> · Melbourne Changeover Desk<br>
+      <a href="mailto:desk@innerturn.com.au">desk@innerturn.com.au</a> · <a href="tel:0451224857">0451 224 857</a><br>
+      ABN 20 235 092 068 · GST not charged
+    </footer>
+  </div>
+</body>
+</html>

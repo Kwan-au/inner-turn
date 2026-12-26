@@ -1,0 +1,328 @@
+/* Inner Turn — manager dashboard extras: section navigation, Property Management Checklist, Property Management History.
+   Loaded only by manager pages, after /progress/tracker.css. CSP-safe: no inline styles needed anywhere. */
+
+/* ---------- Quick-jump section navigation ---------- */
+.jump.jump-sections {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  flex-wrap: nowrap;
+  padding: 8px 2px;
+  margin: 0 0 12px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.jump.jump-sections a { background: var(--card); }
+.jump.jump-sections a:hover,
+.jump.jump-sections a:focus-visible { background: var(--accent-soft); }
+#schedule, #access, #checklist, #history, #contacts, #payment, #report, #extra, #milestones, #notes {
+  scroll-margin-top: 72px;
+}
+.anchor-alias { display: block; height: 0; }
+
+.section-kicker {
+  display: inline-block;
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.mx-intro { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+
+/* ---------- Shared controls ---------- */
+.mx-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.mx-controls .field select { width: 100%; }
+.mx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mx-chips button {
+  min-height: 40px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mx-chips button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.mx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.mx-actions .btn { flex: 1 1 180px; }
+.mx-status {
+  display: block;
+  min-height: 18px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+/* ---------- Property Management Checklist ---------- */
+.pm-progress {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.pm-progress-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+.pm-progress-label { font-weight: 700; color: var(--accent); }
+.pm-progress-scope { color: var(--muted); }
+.pm-bar { height: 12px; }
+
+.pm-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.pm-fact {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  min-width: 0;
+}
+.pm-fact dt {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.pm-fact dd { margin: 2px 0 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+
+.pm-stages {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.pm-stage {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 12px 6px;
+  background: var(--card);
+}
+.pm-stage-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-bottom: 6px;
+}
+.pm-stage-head h3 { margin: 0; font-size: 15px; }
+.pm-stage-count { font-size: 12px; font-weight: 700; color: var(--muted); }
+.pm-list { list-style: none; margin: 0; padding: 0; }
+.pm-item { border-top: 1px solid var(--line); }
+.pm-item:first-child { border-top: 0; }
+.pm-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 2px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.pm-check input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.pm-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pm-title { font-size: 14px; font-weight: 600; }
+.pm-item.is-done .pm-title { color: var(--muted); text-decoration: line-through; text-decoration-color: #b9b5ab; }
+.pm-note { font-size: 12.5px; color: var(--muted); font-weight: 400; }
+.pm-record {
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--neutral-soft);
+  color: var(--muted);
+}
+.pm-record.is-confirmed { background: var(--accent-soft); color: var(--accent); }
+.pm-record.is-waiting { background: var(--amber-soft); color: var(--amber); }
+
+.pm-rollup { margin-top: 14px; }
+.pm-rollup h3 { margin: 0 0 6px; font-size: 14px; }
+.pm-rollup-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pm-rollup-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  font-size: 13px;
+}
+.pm-rollup-list button {
+  grid-column: 1;
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.pm-rollup-list progress { grid-column: 1 / -1; width: 100%; height: 6px; }
+.pm-rollup-pct { font-weight: 700; color: var(--accent); white-space: nowrap; }
+.pm-rollup-list progress,
+.pm-bar {
+  display: block;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--neutral-soft);
+  appearance: none;
+  -webkit-appearance: none;
+}
+.pm-rollup-list progress { appearance: none; }
+.pm-bar, .pm-rollup-list progress { width: 100%; }
+.pm-bar::-webkit-progress-bar, .pm-rollup-list progress::-webkit-progress-bar { background: var(--neutral-soft); border-radius: 999px; }
+.pm-bar::-webkit-progress-value, .pm-rollup-list progress::-webkit-progress-value { background: var(--accent); border-radius: 999px; }
+.pm-bar::-moz-progress-bar, .pm-rollup-list progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
+.pm-saved-note { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+
+/* ---------- Property Management History ---------- */
+.hist-summary {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.hist-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.hist-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 18px;
+  border-left: 2px solid var(--line);
+  display: grid;
+  gap: 10px;
+}
+.hist-item {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  padding: 10px 12px;
+  break-inside: avoid;
+}
+.hist-item::before {
+  content: "";
+  position: absolute;
+  left: -25px;
+  top: 16px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+}
+.hist-item[data-phase="upcoming"]::before { background: #fff; border-color: var(--amber); }
+.hist-item[data-phase="upcoming"] { border-style: dashed; background: #fffdf9; }
+.hist-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.hist-date { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+.hist-title { margin: 0; font-size: 14.5px; font-weight: 700; }
+.hist-prop { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+.hist-text { margin: 4px 0 0; font-size: 13.5px; }
+.hist-ref { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+.hist-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.hist-badge.logged { background: var(--accent-soft); color: var(--accent); }
+.hist-badge.confirmed { background: var(--accent); color: #fff; }
+.hist-badge.upcoming { background: var(--amber-soft); color: var(--amber); }
+.hist-badge.scheduled { background: var(--ink); color: #fff; }
+.hist-badge.pending { background: var(--neutral-soft); color: var(--muted); }
+.hist-type {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+}
+.hist-empty { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+
+/* ---------- Responsive ---------- */
+@media (min-width: 640px) {
+  .mx-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+  .pm-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+  .pm-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .jump.jump-sections { flex-wrap: wrap; overflow-x: visible; }
+}
+@media (max-width: 639px) {
+  .mx-chips button { min-height: 44px; }
+  .pm-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- Print / PDF ---------- */
+@media print {
+  .jump.jump-sections, .mx-controls, .mx-actions, .mx-status { display: none !important; }
+  .pm-rollup button { color: #000; text-decoration: none; cursor: default; }
+  .pm-stage, .pm-item, .pm-progress, .hist-item { break-inside: avoid; }
+  .pm-check input[type="checkbox"] { accent-color: #000; }
+  .hist-item[data-phase="upcoming"] { border-style: solid; background: #fff; }
+  .hist-badge, .pm-record, .hist-type { border: 1px solid #999; background: #fff !important; color: #000 !important; }
+  .hist-list { border-left-color: #999; }
+  .rates-hidden .rate-sensitive { display: none !important; }
+}
