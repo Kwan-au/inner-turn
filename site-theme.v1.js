@@ -43,6 +43,17 @@
       const menu = header.querySelector(':scope > .menu');
       if (menu) header.insertBefore(btn, menu); else header.appendChild(btn);
     }
+    // Portal login icon: same circle as the theme toggle, placed immediately before it.
+    if (btn && btn.parentNode && !btn.parentNode.querySelector(':scope > .portal-link')) {
+      const portal = document.createElement('a');
+      portal.className = 'portal-link';
+      portal.href = '/progress/login.html';
+      portal.rel = 'nofollow';
+      portal.setAttribute('aria-label', 'Portal login');
+      portal.setAttribute('title', 'Portal login');
+      portal.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="8.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.2 19.4c.8-3.5 3.4-5.3 6.8-5.3s6 1.8 6.8 5.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+      btn.parentNode.insertBefore(portal, btn);
+    }
     btn.addEventListener('click', () => {
       const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       try { localStorage.setItem(KEY, next); } catch (e) {}

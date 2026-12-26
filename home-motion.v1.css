@@ -136,3 +136,9 @@ html.theme-ready .button{transition:background-color .2s ease,color .2s ease,bor
   .hm-progress{display:none}
   html.hm-on .hm-r{opacity:1!important;transform:none!important}
 }
+
+/* Portal login icon: same press feedback as the theme toggle, gentle icon lift on hover. */
+.portal-link{transition:transform .3s var(--hm-spring),border-color .25s ease}
+.portal-link:active{transform:scale(.92)}
+@media (hover:hover) and (pointer:fine){.portal-link:hover svg{transform:translateY(-1px)}.portal-link svg{transition:transform .3s var(--hm-spring)}}
+@media (prefers-reduced-motion:reduce){.portal-link,.portal-link svg{transition:none!important}.portal-link:hover svg,.portal-link:active{transform:none}}

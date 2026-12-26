@@ -1094,3 +1094,176 @@ body[data-view="table"] .table-hint { display: block; }
 @media print {
   .topbar-auth { display: none; }
 }
+
+
+/* ---------- Light / dark mode for every /progress/ page ----------
+   Same contract as the public site: /theme-init.v1.js sets html[data-theme] before paint
+   (saved "it-theme" choice, otherwise the system setting), and /progress/theme.v1.js runs the
+   toggle in the top bar. Without JS there is no data-theme, so the system setting is followed
+   through prefers-color-scheme and the original light design stays the default. */
+:root { --focus: #2f7d5f; --on-ink: #fff; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e0d0b;
+  --card: #1a1814;
+  --ink: #f3eee5;
+  --muted: #b3ac9f;
+  --line: #36312a;
+  --accent: #8fd0b3;
+  --accent-ink: #0c1f17;
+  --accent-soft: #172a22;
+  --amber: #e8bd7c;
+  --amber-soft: #2b2316;
+  --amber-line: #6b5530;
+  --neutral-soft: #24211c;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 22px rgba(0, 0, 0, 0.30);
+  --focus: #8fd0b3;
+  --btn-hover: #a9dcc4;
+  --hover-line: #4a4439;
+  --hover-bg: #211e19;
+  --danger: #f0a8a0;
+  --danger-soft: #321d1b;
+  --danger-line: #6e3a35;
+  --info: #b9c3f5;
+  --info-soft: #1f2236;
+  --notice-bg: #2a2316;
+  --notice-line: #6b5530;
+  --notice-ink: #ecc98e;
+  --on-ink: #0e0d0b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+  color-scheme: dark;
+  --bg: #0e0d0b;
+  --card: #1a1814;
+  --ink: #f3eee5;
+  --muted: #b3ac9f;
+  --line: #36312a;
+  --accent: #8fd0b3;
+  --accent-ink: #0c1f17;
+  --accent-soft: #172a22;
+  --amber: #e8bd7c;
+  --amber-soft: #2b2316;
+  --amber-line: #6b5530;
+  --neutral-soft: #24211c;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 22px rgba(0, 0, 0, 0.30);
+  --focus: #8fd0b3;
+  --btn-hover: #a9dcc4;
+  --hover-line: #4a4439;
+  --hover-bg: #211e19;
+  --danger: #f0a8a0;
+  --danger-soft: #321d1b;
+  --danger-line: #6e3a35;
+  --info: #b9c3f5;
+  --info-soft: #1f2236;
+  --notice-bg: #2a2316;
+  --notice-line: #6b5530;
+  --notice-ink: #ecc98e;
+  --on-ink: #0e0d0b;
+  }
+}
+
+  /* Hardcoded light surfaces and inks, remapped for dark. */
+  :root[data-theme="dark"] :focus-visible { outline-color: var(--focus); }
+  :root[data-theme="dark"] .skip { color: var(--on-ink); }
+  :root[data-theme="dark"] .btn:hover, :root[data-theme="dark"] .nav-link:hover { border-color: var(--hover-line); background: var(--hover-bg); }
+  :root[data-theme="dark"] .btn-primary:hover, :root[data-theme="dark"] .nav-link-quote:hover { background: var(--btn-hover); border-color: var(--btn-hover); }
+  :root[data-theme="dark"] .nav-link-quote, :root[data-theme="dark"] .footer .nav-link-quote, :root[data-theme="dark"] .dot.done, :root[data-theme="dark"] .hist-badge.confirmed { color: var(--accent-ink); }
+  :root[data-theme="dark"] .filters button.active, :root[data-theme="dark"] .seg button[aria-pressed="true"], :root[data-theme="dark"] .badge.countdown, :root[data-theme="dark"] .hist-badge.scheduled { color: var(--on-ink); }
+  :root[data-theme="dark"] .pill.priority { background: var(--danger-soft); color: var(--danger); }
+  :root[data-theme="dark"] .pill.drafted { background: var(--info-soft); color: var(--info); }
+  :root[data-theme="dark"] .steps li[data-state="next"], :root[data-theme="dark"] .pending-bar { background: var(--amber-soft); }
+  :root[data-theme="dark"] .contact-card { background: var(--card); }
+  :root[data-theme="dark"] .auth-input, :root[data-theme="dark"] .admin-field input, :root[data-theme="dark"] .admin-field select, :root[data-theme="dark"] .admin-field textarea { background: var(--card); }
+  :root[data-theme="dark"] .auth-trust { border-color: rgba(143, 208, 179, 0.28); }
+  :root[data-theme="dark"] .auth-input:focus { outline-color: rgba(143, 208, 179, 0.35); }
+  :root[data-theme="dark"] .auth-status.is-ok { border-color: rgba(143, 208, 179, 0.35); }
+  :root[data-theme="dark"] .public-return a:hover { color: var(--btn-hover); }
+  :root[data-theme="dark"] .public-return a:focus-visible { outline-color: rgba(143, 208, 179, 0.55); }
+  :root[data-theme="dark"] .internal-notice { background: var(--notice-bg); border-color: var(--notice-line); border-left-color: #c9963f; color: var(--notice-ink); }
+  :root[data-theme="dark"] body.dir-page[data-view="cards"] .dir-row, :root[data-theme="dark"] body.dir-page:not([data-view="table"]) .dir-row { background: var(--card); }
+  :root[data-theme="dark"] .role-pill, :root[data-theme="dark"] .dir-role { border-color: rgba(143, 208, 179, 0.30); }
+  :root[data-theme="dark"] .pill-admin { background: var(--accent-soft); border-color: rgba(143, 208, 179, 0.30); }
+  :root[data-theme="dark"] .admin-banner.ok { border-color: rgba(143, 208, 179, 0.35); color: var(--accent); }
+  :root[data-theme="dark"] .admin-banner.err { background: var(--danger-soft); border-color: var(--danger-line); color: var(--danger); }
+  :root[data-theme="dark"] .btn-danger { background: var(--card); border-color: var(--danger-line); color: var(--danger); }
+  :root[data-theme="dark"] .btn-danger:hover, :root[data-theme="dark"] .btn-danger:focus-visible { background: var(--danger-soft); border-color: var(--danger); }
+  :root[data-theme="dark"] .dir-row-status.err, :root[data-theme="dark"] .admin-field .req { color: var(--danger); }
+  :root[data-theme="dark"] .pm-item.is-done .pm-title { text-decoration-color: #6b655a; }
+  :root[data-theme="dark"] .hist-item[data-phase="upcoming"] { background: var(--amber-soft); }
+  :root[data-theme="dark"] .hist-item[data-phase="upcoming"]::before { background: var(--card); }
+@media (prefers-color-scheme: dark) {
+  /* Hardcoded light surfaces and inks, remapped for dark. */
+  :root:not([data-theme]) :focus-visible { outline-color: var(--focus); }
+  :root:not([data-theme]) .skip { color: var(--on-ink); }
+  :root:not([data-theme]) .btn:hover, :root:not([data-theme]) .nav-link:hover { border-color: var(--hover-line); background: var(--hover-bg); }
+  :root:not([data-theme]) .btn-primary:hover, :root:not([data-theme]) .nav-link-quote:hover { background: var(--btn-hover); border-color: var(--btn-hover); }
+  :root:not([data-theme]) .nav-link-quote, :root:not([data-theme]) .footer .nav-link-quote, :root:not([data-theme]) .dot.done, :root:not([data-theme]) .hist-badge.confirmed { color: var(--accent-ink); }
+  :root:not([data-theme]) .filters button.active, :root:not([data-theme]) .seg button[aria-pressed="true"], :root:not([data-theme]) .badge.countdown, :root:not([data-theme]) .hist-badge.scheduled { color: var(--on-ink); }
+  :root:not([data-theme]) .pill.priority { background: var(--danger-soft); color: var(--danger); }
+  :root:not([data-theme]) .pill.drafted { background: var(--info-soft); color: var(--info); }
+  :root:not([data-theme]) .steps li[data-state="next"], :root:not([data-theme]) .pending-bar { background: var(--amber-soft); }
+  :root:not([data-theme]) .contact-card { background: var(--card); }
+  :root:not([data-theme]) .auth-input, :root:not([data-theme]) .admin-field input, :root:not([data-theme]) .admin-field select, :root:not([data-theme]) .admin-field textarea { background: var(--card); }
+  :root:not([data-theme]) .auth-trust { border-color: rgba(143, 208, 179, 0.28); }
+  :root:not([data-theme]) .auth-input:focus { outline-color: rgba(143, 208, 179, 0.35); }
+  :root:not([data-theme]) .auth-status.is-ok { border-color: rgba(143, 208, 179, 0.35); }
+  :root:not([data-theme]) .public-return a:hover { color: var(--btn-hover); }
+  :root:not([data-theme]) .public-return a:focus-visible { outline-color: rgba(143, 208, 179, 0.55); }
+  :root:not([data-theme]) .internal-notice { background: var(--notice-bg); border-color: var(--notice-line); border-left-color: #c9963f; color: var(--notice-ink); }
+  :root:not([data-theme]) body.dir-page[data-view="cards"] .dir-row, :root:not([data-theme]) body.dir-page:not([data-view="table"]) .dir-row { background: var(--card); }
+  :root:not([data-theme]) .role-pill, :root:not([data-theme]) .dir-role { border-color: rgba(143, 208, 179, 0.30); }
+  :root:not([data-theme]) .pill-admin { background: var(--accent-soft); border-color: rgba(143, 208, 179, 0.30); }
+  :root:not([data-theme]) .admin-banner.ok { border-color: rgba(143, 208, 179, 0.35); color: var(--accent); }
+  :root:not([data-theme]) .admin-banner.err { background: var(--danger-soft); border-color: var(--danger-line); color: var(--danger); }
+  :root:not([data-theme]) .btn-danger { background: var(--card); border-color: var(--danger-line); color: var(--danger); }
+  :root:not([data-theme]) .btn-danger:hover, :root:not([data-theme]) .btn-danger:focus-visible { background: var(--danger-soft); border-color: var(--danger); }
+  :root:not([data-theme]) .dir-row-status.err, :root:not([data-theme]) .admin-field .req { color: var(--danger); }
+  :root:not([data-theme]) .pm-item.is-done .pm-title { text-decoration-color: #6b655a; }
+  :root:not([data-theme]) .hist-item[data-phase="upcoming"] { background: var(--amber-soft); }
+  :root:not([data-theme]) .hist-item[data-phase="upcoming"]::before { background: var(--card); }
+}
+
+/* Smooth colour change while switching (class set briefly by theme.v1.js). */
+html.theme-switching body, html.theme-switching body *, html.theme-switching body *::before, html.theme-switching body *::after {
+  transition: background-color 0.28s ease, border-color 0.28s ease, color 0.2s ease, fill 0.2s ease, box-shadow 0.28s ease !important;
+}
+
+/* Theme toggle in the /progress/ top bar: same circle as the public site header. */
+.topbar .theme-toggle {
+  order: 9; /* stays last if the portal session bar is added to the top bar */
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin-left: auto;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.25s ease, transform 0.22s ease;
+}
+.topbar .site-nav + .theme-toggle { margin-left: 0; }
+.topbar .theme-toggle:hover { border-color: var(--accent); }
+.topbar .theme-toggle:active { transform: scale(0.94); }
+.topbar .theme-toggle svg { grid-area: 1 / 1; display: block; transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.topbar .theme-toggle .icon-moon { opacity: 0; transform: rotate(-70deg) scale(0.82); }
+:root[data-theme="dark"] .topbar .theme-toggle .icon-sun { opacity: 0; transform: rotate(70deg) scale(0.82); }
+:root[data-theme="dark"] .topbar .theme-toggle .icon-moon { opacity: 1; transform: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .topbar .theme-toggle .icon-sun { opacity: 0; transform: rotate(70deg) scale(0.82); }
+  :root:not([data-theme]) .topbar .theme-toggle .icon-moon { opacity: 1; transform: none; }
+}
+:root:not([data-theme]) .topbar .theme-toggle { display: none; }
+.topbar .theme-toggle:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  html.theme-switching body, html.theme-switching body *, html.theme-switching body *::before, html.theme-switching body *::after { transition: none !important; }
+  .topbar .theme-toggle, .topbar .theme-toggle svg { transition: none; }
+}
+@media print {
+  .topbar .theme-toggle { display: none !important; }
+}

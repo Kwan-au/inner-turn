@@ -434,3 +434,13 @@ html.js-motion .pack-grid figure:nth-child(6){animation-delay:4.5s}
 @media (min-width:1080px){
   .primary-nav .nav-login{display:none}
 }
+
+/* Portal login icon in the homepage header: same circle as the light/dark toggle, placed just before it. */
+.portal-link{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0;text-decoration:none}
+.portal-link:hover{border-color:var(--line-strong);color:var(--ink);text-decoration:none}
+.portal-link svg{display:block}
+:root:not([data-theme]) .portal-link{display:none}
+@media print{.portal-link{display:none}}
+/* Portal login icon: keep the homepage header on one row on narrow phones. */
+@media (max-width:339px){.head-row{gap:10px}.brand{gap:8px}.brand-name{font-size:1.05rem}}
+@media (min-width:420px) and (max-width:459px){.head-quote{display:none}}
