@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/progress/tracker.css">
   <link rel="stylesheet" href="/progress/auth.css">
   <link rel="stylesheet" href="/progress/live-sync.css">
+  <script src="/progress/live-sync.js" defer></script>
   <script src="/progress/auth.js" defer></script>
   <script src="/progress/theme.v1.js" defer></script>
 </head>
@@ -23,8 +24,8 @@
         <a class="nav-link" href="https://www.innerturn.com.au/">Inner Turn Home</a>
         <a class="nav-link nav-link-quote" href="https://www.innerturn.com.au/quote">Quote a Listing</a>
       </nav>
-          <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Switch theme" title="Switch theme"></button>
-</header>
+      <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Switch theme" title="Switch theme"></button>
+    </header>
 
     <p class="public-return"><a href="/">← Back to the public site</a></p>
 
@@ -55,6 +56,46 @@
         <div class="portal-turn-group" data-portal-upcoming></div>
         <div class="portal-turn-group" data-portal-past></div>
       </section>
+
+      <section class="portal-avail-wrap is-hidden" data-portal-availability aria-labelledby="portal-avail-title">
+        <div class="portal-turns-head">
+          <h2 id="portal-avail-title">My Availability</h2>
+          <span class="live-meta" data-avail-updated>Not saved yet</span>
+        </div>
+        <p class="live-meta">Let the Inner Turn desk know which days, suburbs, and windows suit you for upcoming overflow turns.</p>
+        <form class="req-form-grid" data-avail-form novalidate>
+          <fieldset class="avail-days-fieldset req-field-full">
+            <legend class="avail-legend">Available days</legend>
+            <div class="avail-days-grid">
+              <label class="avail-day-chip"><input type="checkbox" name="days" value="Mon"><span>Mon</span></label>
+              <label class="avail-day-chip"><input type="checkbox" name="days" value="Tue"><span>Tue</span></label>
+              <label class="avail-day-chip"><input type="checkbox" name="days" value="Wed"><span>Wed</span></label>
+              <label class="avail-day-chip"><input type="checkbox" name="days" value="Thu"><span>Thu</span></label>
+              <label class="avail-day-chip"><input type="checkbox" name="days" value="Fri"><span>Fri</span></label>
+              <label class="avail-day-chip"><input type="checkbox" name="days" value="Sat"><span>Sat</span></label>
+              <label class="avail-day-chip"><input type="checkbox" name="days" value="Sun"><span>Sun</span></label>
+            </div>
+          </fieldset>
+          <label class="req-field">
+            Preferred Melbourne suburbs / areas
+            <input type="text" name="suburbs" maxlength="240" placeholder="e.g. Richmond, South Yarra, Southbank, St Kilda">
+          </label>
+          <label class="req-field">
+            Typical start / finish window
+            <input type="text" name="window" maxlength="120" placeholder="e.g. 9:30am to 4:00pm">
+          </label>
+          <label class="req-field req-field-full">
+            Availability notes
+            <textarea name="notes" rows="2" maxlength="500" placeholder="e.g. Team of 2 on weekends, can take back-to-back 2-bed turns, away 15-18 Jan"></textarea>
+          </label>
+          <div class="req-field-full live-row">
+            <button class="live-btn is-active" type="submit" data-avail-submit>Save Availability</button>
+            <span class="live-msg" data-avail-msg role="status" aria-live="polite"></span>
+          </div>
+        </form>
+      </section>
+
+      <div class="portal-manager-req is-hidden" data-portal-new-turn></div>
 
       <div class="portal-empty is-hidden" data-portal-empty-manager>
         <h2>Your booking is confirmed on file</h2>

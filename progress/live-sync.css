@@ -418,3 +418,235 @@
     display: none !important;
   }
 }
+
+/* ==================== Portal Upgrades: Acceptance, Availability, New Turn Request, CoC Alerts, Edit-in-Place ==================== */
+.acc-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--neutral-soft, #eceae4);
+  color: var(--ink, #171717);
+}
+.acc-pill.is-offered {
+  background: var(--amber-soft, #fef4e6);
+  color: var(--amber, #92560c);
+}
+.acc-pill.is-accepted {
+  background: var(--accent-soft, #e9f3ef);
+  color: var(--accent, #184e3b);
+}
+.acc-pill.is-declined {
+  background: var(--danger-soft, #fef2f2);
+  color: var(--danger, #b91c1c);
+}
+
+.live-btn.is-danger-active {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #ffffff;
+}
+
+.photo-file-label.is-busy {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.req-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.req-notice {
+  margin: 6px 0 0;
+  padding: 8px 11px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  background: var(--amber-soft, #fef4e6);
+  border: 1px solid var(--amber-line, #f0c98a);
+  color: var(--amber, #92560c);
+}
+
+.req-check-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink, #171717);
+  cursor: pointer;
+}
+
+/* Cleaner availability card on /progress/portal.html */
+.portal-avail-wrap,
+.portal-manager-req {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line, #e6e3dc);
+}
+
+.avail-days-fieldset {
+  border: 1px solid var(--line, #e6e3dc);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 0;
+}
+
+.avail-legend {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted, #64625d);
+  padding: 0 4px;
+}
+
+.avail-days-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.avail-day-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--line, #e6e3dc);
+  border-radius: 999px;
+  background: var(--card, #ffffff);
+  color: var(--ink, #171717);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* CoC Expiry Alerts on /progress/on-file.html */
+.coc-alerts-section {
+  border-left: 4px solid var(--amber, #92560c);
+}
+
+.coc-alert-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.coc-alert-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line, #e6e3dc);
+  background: var(--bg, #f6f5f2);
+  font-size: 13.5px;
+}
+
+.coc-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.coc-badge.is-expiring,
+.coc-pill-warn {
+  background: var(--amber-soft, #fef4e6);
+  color: var(--amber, #92560c);
+  border: 1px solid var(--amber-line, #f0c98a);
+}
+
+.coc-badge.is-lapsed,
+.coc-pill-danger {
+  background: var(--danger-soft, #fef2f2);
+  color: var(--danger, #b91c1c);
+  border: 1px solid var(--danger-line, #fecaca);
+}
+
+/* Admin Edit-in-Place Turn Panel */
+.admin-edit-panel {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line, #e6e3dc);
+  background: var(--bg, #f6f5f2);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px 10px;
+}
+
+/* Dark mode support matching tracker.css [data-theme="dark"] and system dark */
+:root[data-theme="dark"] .req-panel,
+:root[data-theme="dark"] .admin-edit-panel,
+:root[data-theme="dark"] .avail-day-chip {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .req-card,
+:root[data-theme="dark"] .coc-alert-item {
+  background: var(--bg);
+  border-color: var(--line);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .req-field,
+:root[data-theme="dark"] .req-check-inline {
+  color: var(--ink);
+}
+:root[data-theme="dark"] .req-field input,
+:root[data-theme="dark"] .req-field select,
+:root[data-theme="dark"] .req-field textarea {
+  background: var(--bg);
+  border-color: var(--line);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .live-btn.is-danger-active {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #111;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .req-panel,
+  :root:not([data-theme]) .admin-edit-panel,
+  :root:not([data-theme]) .avail-day-chip {
+    background: var(--card);
+    border-color: var(--line);
+    color: var(--ink);
+  }
+  :root:not([data-theme]) .req-card,
+  :root:not([data-theme]) .coc-alert-item {
+    background: var(--bg);
+    border-color: var(--line);
+    color: var(--ink);
+  }
+  :root:not([data-theme]) .req-field,
+  :root:not([data-theme]) .req-check-inline {
+    color: var(--ink);
+  }
+  :root:not([data-theme]) .req-field input,
+  :root:not([data-theme]) .req-field select,
+  :root:not([data-theme]) .req-field textarea {
+    background: var(--bg);
+    border-color: var(--line);
+    color: var(--ink);
+  }
+}

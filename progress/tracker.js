@@ -67,7 +67,7 @@
   var turns = all('[data-turn]');
   var dayHeads = all('[data-day-head]');
   var filterButtons = all('.filters button[data-filter]');
-  var searchInput = document.querySelector('[data-search]');
+  var searchInput = document.querySelector('input[data-search]');
   var summary = document.querySelector('[data-summary]');
   var empty = document.querySelector('[data-empty]');
   var currentFilter = 'all';
@@ -84,7 +84,7 @@
   }
 
   function applyFilters() {
-    var q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+    var q = (searchInput && typeof searchInput.value === 'string') ? searchInput.value.trim().toLowerCase() : '';
     var terms = q ? q.split(/\s+/) : [];
     var shown = 0, total = 0, sum = 0;
     var visibleDays = {};

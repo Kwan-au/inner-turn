@@ -325,6 +325,14 @@
             stPill.textContent = t.status || "Scheduled";
             badges.appendChild(stPill);
 
+            if ((role === "cleaner" || role === "admin") && t.acceptanceStatus) {
+              var accPill = document.createElement("span");
+              accPill.className = "acc-pill" +
+                (t.acceptanceStatus === "Accepted" ? " is-accepted" : t.acceptanceStatus === "Declined" ? " is-declined" : " is-offered");
+              accPill.textContent = "Offer: " + t.acceptanceStatus;
+              badges.appendChild(accPill);
+            }
+
             if ((role === "cleaner" || role === "admin") && t.payoutStatus) {
               var payPill = document.createElement("span");
               payPill.className = "payout-pill" +
@@ -364,6 +372,59 @@
             }
 
             card.appendChild(meta);
+
+            if (role === "cleaner") {
+              var accBar = document.createElement("div");
+              accBar.className = "live-controls acc-controls";
+
+              var noteIn = document.createElement("input");
+              noteIn.type = "text";
+              noteIn.className = "live-note-input";
+              noteIn.maxLength = 200;
+              noteIn.placeholder = "Optional note for desk";
+              noteIn.value = t.acceptanceNote || "";
+
+              var accMsg = document.createElement("span");
+              accMsg.className = "live-msg";
+
+              ["Accepted", "Declined"].forEach(function (accSt) {
+                var btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "live-btn" +
+                  (t.acceptanceStatus === accSt ? (accSt === "Declined" ? " is-danger-active" : " is-active") : "");
+                btn.textContent = accSt === "Accepted" ? "Accept turn" : "Decline turn";
+                btn.addEventListener("click", function () {
+                  btn.disabled = true;
+                  accMsg.classList.remove("is-err");
+                  accMsg.textContent = "Saving...";
+                  apiPost("/api/progress/turn-status", {
+                    turnId: t.id,
+                    action: "acceptance",
+                    acceptanceStatus: accSt,
+                    note: noteIn.value.trim()
+                  }).then(function (res) {
+                    btn.disabled = false;
+                    if (!res.ok || !res.data || !res.data.ok) {
+                      accMsg.classList.add("is-err");
+                      accMsg.textContent = (res.data && res.data.error) || "Could not save.";
+                      return;
+                    }
+                    var updatedTurns = turns.map(function (x) { return x.id === t.id ? res.data.turn : x; });
+                    renderPortalTurns(role, updatedTurns);
+                  }).catch(function () {
+                    btn.disabled = false;
+                    accMsg.classList.add("is-err");
+                    accMsg.textContent = "Network error.";
+                  });
+                });
+                accBar.appendChild(btn);
+              });
+
+              accBar.appendChild(noteIn);
+              accBar.appendChild(accMsg);
+              card.appendChild(accBar);
+            }
+
             container.appendChild(card);
           });
         }
@@ -382,6 +443,76 @@
           }
         })
         .catch(function () {});
+
+      if (u.role === "cleaner") {
+        var availWrap = qs("[data-portal-availability]");
+        var availForm = qs("[data-avail-form]");
+        var availMsg = qs("[data-avail-msg]");
+        var availUpdated = qs("[data-avail-updated]");
+        var availBtn = qs("[data-avail-submit]");
+        if (availWrap && availForm) {
+          availWrap.classList.remove("is-hidden");
+          fetch("/api/progress/availability", { method: "GET", credentials: "same-origin", headers: { "Accept": "application/json" } })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (adata) {
+              if (!adata || !adata.ok || !adata.availability) return;
+              var av = adata.availability;
+              var daySet = {};
+              (av.days || []).forEach(function (d) { daySet[d] = true; });
+              Array.prototype.slice.call(availForm.querySelectorAll('input[name="days"]')).forEach(function (cb) {
+                cb.checked = !!daySet[cb.value];
+              });
+              if (availForm.elements.suburbs) availForm.elements.suburbs.value = av.suburbs || "";
+              if (availForm.elements.window) availForm.elements.window.value = av.window || "";
+              if (availForm.elements.notes) availForm.elements.notes.value = av.notes || "";
+              if (availUpdated) {
+                availUpdated.textContent = av.updatedAtAedt ? ("Updated " + av.updatedAtAedt) : "Not saved yet";
+              }
+            }).catch(function () {});
+
+          availForm.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            var days = Array.prototype.slice.call(availForm.querySelectorAll('input[name="days"]:checked'))
+              .map(function (cb) { return cb.value; });
+            if (availBtn) availBtn.disabled = true;
+            if (availMsg) { availMsg.classList.remove("is-err"); availMsg.textContent = "Saving availability..."; }
+            fetch("/api/progress/availability", {
+              method: "PUT",
+              credentials: "same-origin",
+              headers: { "Content-Type": "application/json", "Accept": "application/json" },
+              body: JSON.stringify({
+                days: days,
+                suburbs: availForm.elements.suburbs ? availForm.elements.suburbs.value.trim() : "",
+                window: availForm.elements.window ? availForm.elements.window.value.trim() : "",
+                notes: availForm.elements.notes ? availForm.elements.notes.value.trim() : ""
+              })
+            }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, data: d }; }); })
+              .then(function (res) {
+                if (availBtn) availBtn.disabled = false;
+                if (!res.ok || !res.data || !res.data.ok) {
+                  if (availMsg) { availMsg.classList.add("is-err"); availMsg.textContent = (res.data && res.data.error) || "Could not save availability."; }
+                  return;
+                }
+                if (availMsg) availMsg.textContent = "Availability saved for Inner Turn desk.";
+                if (availUpdated && res.data.availability && res.data.availability.updatedAtAedt) {
+                  availUpdated.textContent = "Updated " + res.data.availability.updatedAtAedt;
+                }
+              }).catch(function () {
+                if (availBtn) availBtn.disabled = false;
+                if (availMsg) { availMsg.classList.add("is-err"); availMsg.textContent = "Network error saving availability."; }
+              });
+          });
+        }
+      }
+
+      if (u.role === "manager" && window.InnerTurnLive && window.InnerTurnLive.buildNewTurnRequestCard) {
+        var mgrReqWrap = qs("[data-portal-new-turn]");
+        if (mgrReqWrap) {
+          mgrReqWrap.classList.remove("is-hidden");
+          mgrReqWrap.textContent = "";
+          mgrReqWrap.appendChild(window.InnerTurnLive.buildNewTurnRequestCard());
+        }
+      }
 
       var items = Array.isArray(u.dashboards) ? u.dashboards : [];
       if (items.length === 0) {

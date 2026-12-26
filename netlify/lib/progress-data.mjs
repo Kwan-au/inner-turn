@@ -5,8 +5,10 @@ export const CARD_RATES = Object.freeze({ 1: 149, 2: 189, 3: 229, 4: 279 });
 export const SAME_DAY_EXTRAS = Object.freeze({ 1: 40, 2: 50, 3: 60, 4: 70 });
 
 export const TURN_STATUSES = Object.freeze(["Scheduled", "Started", "Complete"]);
+export const ACCEPTANCE_STATUSES = Object.freeze(["Offered", "Accepted", "Declined"]);
 export const PAYOUT_STATUSES = Object.freeze(["Pending", "Scheduled", "Paid"]);
 export const REQUEST_STATUSES = Object.freeze(["Logged", "Acknowledged", "Resolved"]);
+export const WEEKDAYS = Object.freeze(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
 
 export const DYNAMIC_TURNS_KEY = "turns:dynamic";
 export const REQUESTS_KEY = "requests:list";
@@ -54,6 +56,100 @@ export function formatAedt(dateOrIso = new Date()) {
   }
 }
 
+export function melbourneTodayIso(nowDate = new Date()) {
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Australia/Melbourne",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(nowDate);
+    const get = (t) => parts.find((p) => p.type === t)?.value || "";
+    return `${get("year")}-${get("month")}-${get("day")}`;
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+
+export function csvEscapeCell(raw) {
+  let s = raw === null || raw === undefined ? "" : String(raw);
+  s = s.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  if (/^[=+\-@\t]/.test(s)) {
+    s = "'" + s;
+  }
+  if (/[,"\n]/.test(s)) {
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  return s;
+}
+
+export function buildPayoutsCsv(turns) {
+  const header = [
+    "Turn ID",
+    "Date",
+    "Property",
+    "Cleaner",
+    "Cleaner Email",
+    "Status",
+    "Acceptance",
+    "Agreed Cleaner Pay (AUD)",
+    "Payout Status",
+    "Payout Reference",
+    "Manager",
+    "Published Client Rate (AUD)"
+  ];
+  const rows = [header.map(csvEscapeCell).join(",")];
+  for (const t of turns || []) {
+    const payVal = t.cleanerPay != null ? String(t.cleanerPay) : (t.cleanerPayLabel || "");
+    const rateVal = t.clientRate != null ? String(t.clientRate) : (t.clientRateLabel || "");
+    const mgrVal = [t.managerName, t.managerCompany ? "(" + t.managerCompany + ")" : "", t.managerEmail].filter(Boolean).join(" ");
+    const cleanerVal = [t.cleanerName, t.cleanerCompany ? "(" + t.cleanerCompany + ")" : ""].filter(Boolean).join(" ") || "Unassigned";
+    rows.push(
+      [
+        t.id || "",
+        t.dateIso || t.date || "",
+        t.property || "",
+        cleanerVal,
+        t.cleanerEmail || "",
+        t.status || "Scheduled",
+        t.acceptanceStatus || "Accepted",
+        payVal,
+        t.payoutStatus || "Pending",
+        t.payoutRef || "",
+        mgrVal,
+        rateVal
+      ].map(csvEscapeCell).join(",")
+    );
+  }
+  return rows.join("\r\n") + "\r\n";
+}
+
+export function parseCocExpiryIso(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const m = s.match(/(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\s+(\d{4})/i);
+  if (m) {
+    const months = { jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06", jul: "07", aug: "08", sep: "09", sept: "09", oct: "10", nov: "11", dec: "12" };
+    const mm = months[m[2].toLowerCase().slice(0, 4)] || months[m[2].toLowerCase().slice(0, 3)];
+    if (mm) return `${m[3]}-${mm}-${String(m[1]).padStart(2, "0")}`;
+  }
+  return "";
+}
+
+export function computeCocAlert(expiryRaw, nowDate = new Date()) {
+  const iso = parseCocExpiryIso(expiryRaw);
+  if (!iso) return { iso: "", daysLeft: null, severity: "unknown" };
+  const todayIso = melbourneTodayIso(nowDate);
+  const t0 = Date.parse(todayIso + "T00:00:00Z");
+  const t1 = Date.parse(iso + "T00:00:00Z");
+  if (Number.isNaN(t0) || Number.isNaN(t1)) return { iso: "", daysLeft: null, severity: "unknown" };
+  const daysLeft = Math.round((t1 - t0) / 86400000);
+  if (daysLeft < 0) return { iso, daysLeft, severity: "lapsed" };
+  if (daysLeft <= 60) return { iso, daysLeft, severity: "expiring" };
+  return { iso, daysLeft, severity: "ok" };
+}
+
 export const SEEDED_TURNS = Object.freeze([
   {
     id: "kttc-t1",
@@ -81,6 +177,7 @@ export const SEEDED_TURNS = Object.freeze([
     payoutStatus: "Pending",
     payoutRef: "",
     status: "Scheduled",
+    acceptanceStatus: "Accepted",
     dashboardPath: "/progress/kttc-jan-2027.html",
     cleanerSheetPath: "/progress/kttc-fri-1jan-ricky.html"
   },
@@ -110,6 +207,7 @@ export const SEEDED_TURNS = Object.freeze([
     payoutStatus: "Pending",
     payoutRef: "",
     status: "Scheduled",
+    acceptanceStatus: "Accepted",
     dashboardPath: "/progress/kttc-jan-2027.html",
     cleanerSheetPath: "/progress/kttc-fri-1jan-ricky.html"
   },
@@ -139,6 +237,7 @@ export const SEEDED_TURNS = Object.freeze([
     payoutStatus: "Pending",
     payoutRef: "",
     status: "Scheduled",
+    acceptanceStatus: "Accepted",
     dashboardPath: "/progress/kttc-jan-2027.html",
     cleanerSheetPath: "/progress/kttc-fri-1jan-ricky.html"
   },
@@ -168,6 +267,7 @@ export const SEEDED_TURNS = Object.freeze([
     payoutStatus: "Pending",
     payoutRef: "",
     status: "Scheduled",
+    acceptanceStatus: "Accepted",
     dashboardPath: "/progress/kttc-jan-2027.html",
     cleanerSheetPath: "/progress/kttc-sat-2jan-corey.html"
   },
@@ -197,6 +297,7 @@ export const SEEDED_TURNS = Object.freeze([
     payoutStatus: "Pending",
     payoutRef: "",
     status: "Scheduled",
+    acceptanceStatus: "Accepted",
     dashboardPath: "/progress/kttc-jan-2027.html",
     cleanerSheetPath: "/progress/kttc-sat-2jan-corey.html"
   },
@@ -226,6 +327,7 @@ export const SEEDED_TURNS = Object.freeze([
     payoutStatus: "Pending",
     payoutRef: "",
     status: "Scheduled",
+    acceptanceStatus: "Accepted",
     dashboardPath: "/progress/kttc-jan-2027.html",
     cleanerSheetPath: "/progress/kttc-sat-2jan-corey.html"
   }
@@ -258,6 +360,9 @@ export function sanitizeDynamicTurn(raw) {
   const cleanerPayLabel = cleanText(raw.cleanerPayLabel, 100) || (cleanerPay != null ? `$${cleanerPay}` : "As agreed");
 
   const status = TURN_STATUSES.includes(raw.status) ? raw.status : "Scheduled";
+  const acceptanceStatus = ACCEPTANCE_STATUSES.includes(raw.acceptanceStatus)
+    ? raw.acceptanceStatus
+    : "Offered";
   const payoutStatus = PAYOUT_STATUSES.includes(raw.payoutStatus) ? raw.payoutStatus : "Pending";
   const dateIso = /^\d{4}-\d{2}-\d{2}$/.test(String(raw.dateIso || "")) ? String(raw.dateIso) : "";
   const date = cleanText(raw.date, 60) || dateIso || "Date TBC";
@@ -288,6 +393,7 @@ export function sanitizeDynamicTurn(raw) {
     payoutStatus,
     payoutRef: cleanText(raw.payoutRef, 120),
     status,
+    acceptanceStatus,
     dashboardPath: "/progress/view.html",
     cleanerSheetPath: "/progress/view.html",
     createdAt: cleanText(raw.createdAt, 40),
@@ -383,6 +489,7 @@ export async function loadLegacyDashJobs() {
         payoutStatus,
         payoutRef: "",
         status,
+        acceptanceStatus: "Accepted",
         dashboardPath: "/progress/view.html",
         cleanerSheetPath: "/progress/view.html"
       };
@@ -391,6 +498,67 @@ export async function loadLegacyDashJobs() {
     console.error("progress-data: loadLegacyDashJobs bridge skipped", err?.message);
     return [];
   }
+}
+
+export function applyTurnOverride(turn, overrideRec) {
+  if (!overrideRec || typeof overrideRec !== "object") return turn;
+  const merged = { ...turn };
+  const textFields = [
+    ["property", 200],
+    ["suburb", 100],
+    ["date", 60],
+    ["window", 120],
+    ["accessNotes", 300],
+    ["linenNotes", 300],
+    ["managerName", 120],
+    ["managerCompany", 140],
+    ["cleanerName", 120],
+    ["cleanerCompany", 140],
+    ["clientRateLabel", 60],
+    ["cleanerPayLabel", 100]
+  ];
+  for (const [k, maxLen] of textFields) {
+    if (typeof overrideRec[k] === "string" && overrideRec[k] !== "") {
+      merged[k] = cleanText(overrideRec[k], maxLen);
+    } else if (overrideRec[k] === "" && (k === "accessNotes" || k === "linenNotes" || k === "suburb")) {
+      merged[k] = "";
+    }
+  }
+  if (typeof overrideRec.dateIso === "string" && /^\d{4}-\d{2}-\d{2}$/.test(overrideRec.dateIso)) {
+    merged.dateIso = overrideRec.dateIso;
+  }
+  if (overrideRec.beds !== undefined && overrideRec.beds !== null && overrideRec.beds !== "") {
+    const b = Number(overrideRec.beds);
+    if (Number.isFinite(b) && b >= 1 && b <= 10) merged.beds = Math.round(b);
+  }
+  if (overrideRec.baths !== undefined && overrideRec.baths !== null && overrideRec.baths !== "") {
+    const ba = Number(overrideRec.baths);
+    if (Number.isFinite(ba) && ba >= 1 && ba <= 10) merged.baths = Math.round(ba);
+  }
+  if (typeof overrideRec.managerEmail === "string" && overrideRec.managerEmail) {
+    merged.managerEmail = normalizeEmail(overrideRec.managerEmail);
+  }
+  if (typeof overrideRec.cleanerEmail === "string") {
+    merged.cleanerEmail = normalizeEmail(overrideRec.cleanerEmail);
+  }
+  if (overrideRec.clientRate !== undefined && overrideRec.clientRate !== null && overrideRec.clientRate !== "") {
+    const cr = Number(overrideRec.clientRate);
+    if (Number.isFinite(cr) && cr >= 0) {
+      merged.clientRate = Math.round(cr);
+      if (!overrideRec.clientRateLabel) merged.clientRateLabel = `$${merged.clientRate}`;
+    }
+  }
+  if (overrideRec.cleanerPay !== undefined && overrideRec.cleanerPay !== null && overrideRec.cleanerPay !== "") {
+    const cp = Number(overrideRec.cleanerPay);
+    if (Number.isFinite(cp) && cp >= 0) {
+      merged.cleanerPay = Math.round(cp);
+      if (!overrideRec.cleanerPayLabel) merged.cleanerPayLabel = `$${merged.cleanerPay}`;
+    }
+  }
+  if (overrideRec.acceptanceStatus && ACCEPTANCE_STATUSES.includes(overrideRec.acceptanceStatus)) {
+    merged.acceptanceStatus = overrideRec.acceptanceStatus;
+  }
+  return merged;
 }
 
 export async function loadAllEnrichedTurns(store, { includeLegacy = true } = {}) {
@@ -407,13 +575,18 @@ export async function loadAllEnrichedTurns(store, { includeLegacy = true } = {})
 
   const enriched = await Promise.all(
     baseTurns.map(async (turn) => {
-      const [statusRec, payoutRec, photosRec] = await Promise.all([
+      const [overrideRec, statusRec, acceptanceRec, payoutRec, photosRec] = await Promise.all([
+        turn.source !== "dynamic"
+          ? store.get("turn-override:" + turn.id, { type: "json" }).catch(() => null)
+          : Promise.resolve(null),
         store.get("turn-status:" + turn.id, { type: "json" }).catch(() => null),
+        store.get("turn-acceptance:" + turn.id, { type: "json" }).catch(() => null),
         store.get("turn-payout:" + turn.id, { type: "json" }).catch(() => null),
         store.get("photos:" + turn.id, { type: "json" }).catch(() => null)
       ]);
 
-      const merged = { ...turn };
+      const merged = applyTurnOverride({ ...turn }, overrideRec);
+
       if (statusRec && TURN_STATUSES.includes(statusRec.status)) {
         merged.status = statusRec.status;
         merged.statusNote = cleanText(statusRec.note, 300);
@@ -425,6 +598,20 @@ export async function loadAllEnrichedTurns(store, { includeLegacy = true } = {})
         merged.statusUpdatedAt = merged.statusUpdatedAt || "";
         merged.statusUpdatedAtAedt = merged.statusUpdatedAtAedt || "";
         merged.statusUpdatedBy = merged.statusUpdatedBy || "";
+      }
+
+      if (acceptanceRec && ACCEPTANCE_STATUSES.includes(acceptanceRec.acceptanceStatus)) {
+        merged.acceptanceStatus = acceptanceRec.acceptanceStatus;
+        merged.acceptanceNote = cleanText(acceptanceRec.note, 300);
+        merged.acceptanceUpdatedAt = cleanText(acceptanceRec.updatedAt, 40);
+        merged.acceptanceUpdatedAtAedt = cleanText(acceptanceRec.updatedAtAedt, 60) || (acceptanceRec.updatedAt ? formatAedt(acceptanceRec.updatedAt) : "");
+        merged.acceptanceUpdatedBy = cleanText(acceptanceRec.updatedBy, 120);
+      } else {
+        merged.acceptanceStatus = ACCEPTANCE_STATUSES.includes(merged.acceptanceStatus) ? merged.acceptanceStatus : "Accepted";
+        merged.acceptanceNote = merged.acceptanceNote || "";
+        merged.acceptanceUpdatedAt = merged.acceptanceUpdatedAt || "";
+        merged.acceptanceUpdatedAtAedt = merged.acceptanceUpdatedAtAedt || "";
+        merged.acceptanceUpdatedBy = merged.acceptanceUpdatedBy || "";
       }
 
       if (payoutRec && PAYOUT_STATUSES.includes(payoutRec.payoutStatus)) {
@@ -480,7 +667,8 @@ export function isTurnPast(turn, nowDate = new Date()) {
 }
 
 // STRICT ROLE & RATE SEPARATION PROJECTION:
-// - Manager NEVER receives cleanerPay, cleanerPayLabel, payoutStatus, payoutRef, payoutUpdatedAt, cleanerEmail
+// - Manager NEVER receives cleanerPay, cleanerPayLabel, payoutStatus, payoutRef, payoutUpdatedAt, cleanerEmail,
+//   acceptanceStatus, acceptanceNote, acceptanceUpdatedAt
 // - Cleaner NEVER receives clientRate, clientRateLabel, managerEmail
 // - Admin receives full record
 export function projectTurnForAccount(turn, account) {
@@ -535,6 +723,10 @@ export function projectTurnForAccount(turn, account) {
       payoutRef: turn.payoutRef || "",
       payoutUpdatedAt: turn.payoutUpdatedAt || "",
       payoutUpdatedAtAedt: turn.payoutUpdatedAtAedt || "",
+      acceptanceStatus: turn.acceptanceStatus || "Accepted",
+      acceptanceNote: turn.acceptanceNote || "",
+      acceptanceUpdatedAt: turn.acceptanceUpdatedAt || "",
+      acceptanceUpdatedAtAedt: turn.acceptanceUpdatedAtAedt || "",
       cleanerSheetPath: turn.cleanerSheetPath || "/progress/view.html"
     };
   }
@@ -556,6 +748,10 @@ export function projectTurnForAccount(turn, account) {
     payoutRef: turn.payoutRef || "",
     payoutUpdatedAt: turn.payoutUpdatedAt || "",
     payoutUpdatedAtAedt: turn.payoutUpdatedAtAedt || "",
+    acceptanceStatus: turn.acceptanceStatus || "Accepted",
+    acceptanceNote: turn.acceptanceNote || "",
+    acceptanceUpdatedAt: turn.acceptanceUpdatedAt || "",
+    acceptanceUpdatedAtAedt: turn.acceptanceUpdatedAtAedt || "",
     dashboardPath: turn.dashboardPath || "/progress/view.html",
     cleanerSheetPath: turn.cleanerSheetPath || "/progress/view.html"
   };

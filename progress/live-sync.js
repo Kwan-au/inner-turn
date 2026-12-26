@@ -1,5 +1,6 @@
-/* Inner Turn — Live turn status, auth-gated photo-pack upload/viewer, cleaner checklist sync,
-   and server-saved Access & Change Requests. Strict CSP compliant (zero inline styles/handlers). */
+/* Inner Turn — Live turn status, cleaner job acceptance, multi-photo batch upload/viewer,
+   cleaner checklist sync, and server-saved Access/Change & New Turn Requests.
+   Strict CSP compliant (zero inline styles/handlers). */
 (function () {
   "use strict";
 
@@ -90,33 +91,35 @@
   function readAndCompressImage(file) {
     return new Promise(function (resolve, reject) {
       if (!file || !/^image\/(jpeg|png|webp)$/i.test(file.type)) {
-        reject(new Error("Please select a JPEG, PNG, or WebP image."));
+        reject(new Error("Unsupported format (" + (file && file.name ? file.name : "file") + "): use JPEG, PNG, or WebP."));
         return;
       }
       var reader = new FileReader();
-      reader.onerror = function () { reject(new Error("Could not read image file.")); };
+      reader.onerror = function () { reject(new Error("Could not read " + (file.name || "image") + ".")); };
       reader.onload = function () {
         var dataUrl = String(reader.result || "");
-        // If small enough (< 1.2 MB), send as-is
-        if (file.size <= 1200 * 1024) {
+        if (file.size <= 1200000 && /^image\/(jpeg|png|webp)$/i.test(file.type)) {
           resolve({ contentType: file.type.toLowerCase(), dataBase64: dataUrl });
           return;
         }
         var img = new Image();
-        img.onerror = function () { resolve({ contentType: file.type.toLowerCase(), dataBase64: dataUrl }); };
+        img.onerror = function () { reject(new Error("Could not decode " + (file.name || "image") + ".")); };
         img.onload = function () {
           var maxDim = 1600;
           var w = img.naturalWidth || img.width;
           var h = img.naturalHeight || img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-            else { w = Math.round((w * maxDim) / h); h = maxDim; }
-          }
+          var scale = Math.min(1, maxDim / Math.max(w, h, 1));
+          var cw = Math.max(1, Math.round(w * scale));
+          var ch = Math.max(1, Math.round(h * scale));
           var canvas = document.createElement("canvas");
-          canvas.width = w;
-          canvas.height = h;
+          canvas.width = cw;
+          canvas.height = ch;
           var ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, w, h);
+          if (!ctx) {
+            resolve({ contentType: file.type.toLowerCase(), dataBase64: dataUrl });
+            return;
+          }
+          ctx.drawImage(img, 0, 0, cw, ch);
           var compressed = canvas.toDataURL("image/jpeg", 0.82);
           resolve({ contentType: "image/jpeg", dataBase64: compressed });
         };
@@ -127,7 +130,7 @@
   }
 
   /* ---------- Render live panel inside a turn <li> ---------- */
-  function renderLivePanel(turnEl, turn, role, canEditStatus) {
+  function renderLivePanel(turnEl, turn, role, canEditStatus, initialPhotoMsg, initialPhotoErr) {
     var existing = turnEl.querySelector("[data-live-panel]");
     if (existing) existing.remove();
 
@@ -135,7 +138,7 @@
     panel.className = "live-panel";
     panel.setAttribute("data-live-panel", turn.id);
 
-    // Row 1: Live status badge + payout badge (cleaner/admin only) + timestamp
+    // Row 1: Live status badge + acceptance badge (cleaner/admin only) + payout badge (cleaner/admin only) + timestamp
     var topRow = document.createElement("div");
     topRow.className = "live-row";
 
@@ -144,6 +147,14 @@
       (turn.status === "Started" ? " is-started" : turn.status === "Complete" ? " is-complete" : "");
     statusPill.textContent = "Live status: " + (turn.status || "Scheduled");
     topRow.appendChild(statusPill);
+
+    if ((role === "cleaner" || role === "admin") && turn.acceptanceStatus) {
+      var accPill = document.createElement("span");
+      accPill.className = "acc-pill" +
+        (turn.acceptanceStatus === "Accepted" ? " is-accepted" : turn.acceptanceStatus === "Declined" ? " is-declined" : " is-offered");
+      accPill.textContent = "Offer: " + turn.acceptanceStatus;
+      topRow.appendChild(accPill);
+    }
 
     if ((role === "cleaner" || role === "admin") && turn.payoutStatus) {
       var payPill = document.createElement("span");
@@ -168,7 +179,63 @@
     var msgSpan = document.createElement("span");
     msgSpan.className = "live-msg";
 
-    // Row 2: Cleaner / Admin status update controls
+    // Row 1b: Cleaner Job Acceptance controls (cleaner/admin only, NEVER managers)
+    if (canEditStatus && (role === "cleaner" || role === "admin")) {
+      var accRow = document.createElement("div");
+      accRow.className = "live-controls acc-controls";
+
+      var accNoteInput = document.createElement("input");
+      accNoteInput.type = "text";
+      accNoteInput.className = "live-note-input";
+      accNoteInput.maxLength = 200;
+      accNoteInput.placeholder = "Optional acceptance/decline note for Inner Turn desk";
+      accNoteInput.value = turn.acceptanceNote || "";
+
+      var accMsg = document.createElement("span");
+      accMsg.className = "live-msg";
+
+      ["Accepted", "Declined"].forEach(function (accSt) {
+        var ab = document.createElement("button");
+        ab.type = "button";
+        ab.className = "live-btn" +
+          (turn.acceptanceStatus === accSt ? (accSt === "Declined" ? " is-danger-active" : " is-active") : "");
+        ab.textContent = accSt === "Accepted" ? "Accept turn" : "Decline turn";
+        ab.addEventListener("click", function () {
+          ab.disabled = true;
+          accMsg.classList.remove("is-err");
+          accMsg.textContent = "Saving response...";
+          apiFetch("/api/progress/turn-status", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              turnId: turn.id,
+              action: "acceptance",
+              acceptanceStatus: accSt,
+              note: accNoteInput.value.trim()
+            })
+          }).then(function (res) {
+            ab.disabled = false;
+            if (!res.ok || !res.data || !res.data.ok) {
+              accMsg.classList.add("is-err");
+              accMsg.textContent = (res.data && res.data.error) || "Could not save response.";
+              return;
+            }
+            renderLivePanel(turnEl, res.data.turn, role, canEditStatus);
+          }).catch(function () {
+            ab.disabled = false;
+            accMsg.classList.add("is-err");
+            accMsg.textContent = "Network error saving response.";
+          });
+        });
+        accRow.appendChild(ab);
+      });
+
+      accRow.appendChild(accNoteInput);
+      accRow.appendChild(accMsg);
+      panel.appendChild(accRow);
+    }
+
+    // Row 2: Cleaner / Admin live status update controls
     if (canEditStatus) {
       var ctrlRow = document.createElement("div");
       ctrlRow.className = "live-controls";
@@ -215,7 +282,7 @@
       panel.appendChild(ctrlRow);
     }
 
-    // Row 3: Photo-pack gallery & upload
+    // Row 3: Multi-photo / batch Photo-pack gallery & upload
     var photoBox = document.createElement("div");
     photoBox.className = "photo-box";
 
@@ -229,7 +296,8 @@
     photoBox.appendChild(photoHead);
 
     var photoMsg = document.createElement("span");
-    photoMsg.className = "live-msg";
+    photoMsg.className = "live-msg" + (initialPhotoErr ? " is-err" : "");
+    if (initialPhotoMsg) photoMsg.textContent = initialPhotoMsg;
 
     if (canEditStatus) {
       var upRow = document.createElement("div");
@@ -239,48 +307,112 @@
       capInput.type = "text";
       capInput.className = "live-note-input";
       capInput.maxLength = 140;
-      capInput.placeholder = "Photo caption (e.g. Bedroom 1, Kitchen, Bathroom, Keys returned)";
+      capInput.placeholder = "Caption for batch or photo (e.g. Bedroom 1, Kitchen, Keys returned)";
 
       var fileLabel = document.createElement("label");
       fileLabel.className = "photo-file-label";
-      fileLabel.textContent = "Upload Photo";
+      fileLabel.textContent = "Upload Photos";
 
       var fileInput = document.createElement("input");
       fileInput.type = "file";
       fileInput.accept = "image/jpeg,image/png,image/webp";
+      fileInput.multiple = true;
       fileInput.className = "photo-file-input";
       fileLabel.appendChild(fileInput);
 
       fileInput.addEventListener("change", function () {
-        var file = fileInput.files && fileInput.files[0];
-        if (!file) return;
+        var files = fileInput.files ? Array.prototype.slice.call(fileInput.files) : [];
+        if (!files.length) return;
+
+        fileInput.disabled = true;
+        fileLabel.classList.add("is-busy");
         photoMsg.classList.remove("is-err");
-        photoMsg.textContent = "Preparing & uploading photo...";
-        readAndCompressImage(file).then(function (imgPayload) {
-          return apiFetch("/api/progress/photos", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              turnId: turn.id,
-              caption: capInput.value.trim(),
-              contentType: imgPayload.contentType,
-              dataBase64: imgPayload.dataBase64
-            })
-          });
-        }).then(function (res) {
-          fileInput.value = "";
-          if (!res.ok || !res.data || !res.data.ok) {
-            photoMsg.classList.add("is-err");
-            photoMsg.textContent = (res.data && res.data.error) || "Upload failed.";
+
+        var baseCaption = capInput.value.trim();
+        var uploaded = [];
+        var failed = [];
+        var total = files.length;
+        var notifiedOnLast = false;
+
+        function uploadNext(idx) {
+          if (idx >= total) {
+            fileInput.value = "";
+            fileInput.disabled = false;
+            fileLabel.classList.remove("is-busy");
+
+            var finalize = function () {
+              var summaryText = "";
+              var hasErr = failed.length > 0;
+              if (uploaded.length && !failed.length) {
+                summaryText = "Uploaded " + uploaded.length + " of " + total + (total === 1 ? " photo." : " photos.");
+              } else if (uploaded.length && failed.length) {
+                summaryText = "Uploaded " + uploaded.length + " of " + total + " (" + failed.length + " failed: " + failed.join(", ") + ").";
+              } else {
+                summaryText = "Upload failed (" + failed.join(", ") + ").";
+              }
+              if (uploaded.length) {
+                var nextTurn = Object.assign({}, turn, { photos: photos.concat(uploaded) });
+                renderLivePanel(turnEl, nextTurn, role, canEditStatus, summaryText, hasErr);
+              } else {
+                photoMsg.classList.add("is-err");
+                photoMsg.textContent = summaryText;
+              }
+            };
+
+            if (uploaded.length > 0 && !notifiedOnLast) {
+              apiFetch("/api/progress/photos", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  action: "batch-summary",
+                  turnId: turn.id,
+                  batchCount: uploaded.length
+                })
+              }).finally(finalize);
+            } else {
+              finalize();
+            }
             return;
           }
-          var nextTurn = Object.assign({}, turn, { photos: photos.concat([res.data.photo]) });
-          renderLivePanel(turnEl, nextTurn, role, canEditStatus);
-        }).catch(function (err) {
-          fileInput.value = "";
-          photoMsg.classList.add("is-err");
-          photoMsg.textContent = (err && err.message) || "Upload failed.";
-        });
+
+          var file = files[idx];
+          var shortName = (file.name || ("photo-" + (idx + 1))).slice(0, 40);
+          var isLast = idx === total - 1;
+          var perFileCaption = baseCaption
+            ? (total > 1 ? baseCaption + " (" + (idx + 1) + "/" + total + ")" : baseCaption)
+            : shortName.replace(/\.[^.]+$/, "");
+
+          photoMsg.classList.remove("is-err");
+          photoMsg.textContent = "Uploading photo " + (idx + 1) + " of " + total + " (" + shortName + ")...";
+
+          readAndCompressImage(file).then(function (imgPayload) {
+            return apiFetch("/api/progress/photos", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                turnId: turn.id,
+                caption: perFileCaption,
+                contentType: imgPayload.contentType,
+                dataBase64: imgPayload.dataBase64,
+                notifyDesk: isLast,
+                batchCount: isLast ? uploaded.length + 1 : total
+              })
+            });
+          }).then(function (res) {
+            if (!res.ok || !res.data || !res.data.ok) {
+              failed.push(shortName);
+            } else {
+              uploaded.push(res.data.photo);
+              if (isLast) notifiedOnLast = true;
+            }
+            uploadNext(idx + 1);
+          }).catch(function () {
+            failed.push(shortName);
+            uploadNext(idx + 1);
+          });
+        }
+
+        uploadNext(0);
       });
 
       upRow.appendChild(capInput);
@@ -346,37 +478,36 @@
       });
       photoBox.appendChild(grid);
     } else {
-      var none = document.createElement("span");
-      none.className = "live-meta";
-      none.textContent = canEditStatus
-        ? "No photos uploaded yet. Upload completion photos directly here after each clean."
+      var noPh = document.createElement("div");
+      noPh.className = "live-meta";
+      noPh.textContent = canEditStatus
+        ? "No photos uploaded yet. Select one or multiple room photos to upload your completion pack."
         : "Completion photo pack will appear here once uploaded by the cleaner.";
-      photoBox.appendChild(none);
+      photoBox.appendChild(noPh);
     }
 
     panel.appendChild(photoBox);
 
-    // Row 4: Cleaner Turn Checklist (server-synced per turn)
+    // Row 4: Cleaner server-synced turn checklist (only on cleaner / admin job sheets)
     if (canEditStatus) {
+      var scope = "cleaner-turn-" + turn.id;
+      var localKey = "it-cl-" + scope;
+      var state = {};
+      try { state = JSON.parse(window.localStorage.getItem(localKey) || "{}") || {}; } catch (e) { state = {}; }
+
       var details = document.createElement("details");
-      details.className = "cleaner-cl";
+      details.className = "cleaner-cl-box";
+
       var sum = document.createElement("summary");
-      sum.textContent = "Cleaner Turn Checklist (0/" + CLEANER_CHECKLIST_ITEMS.length + " done · Syncs across devices)";
+      sum.className = "cleaner-cl-summary";
+      function updateSummary(syncLabel) {
+        var done = CLEANER_CHECKLIST_ITEMS.filter(function (it) { return !!state[it.id]; }).length;
+        sum.textContent = "Turn Checklist (" + done + "/" + CLEANER_CHECKLIST_ITEMS.length + " done)" + (syncLabel ? " · " + syncLabel : "");
+      }
       details.appendChild(sum);
 
       var clList = document.createElement("ul");
       clList.className = "cleaner-cl-list";
-      var scope = "turn:" + turn.id;
-      var localKey = "innerturn-progress:cl:" + scope;
-      var state = {};
-      try { state = JSON.parse(window.localStorage.getItem(localKey) || "{}") || {}; } catch (e) { state = {}; }
-
-      function updateSummary(syncedLabel) {
-        var done = CLEANER_CHECKLIST_ITEMS.filter(function (it) { return !!state[it.id]; }).length;
-        sum.textContent = "Cleaner Turn Checklist (" + done + "/" + CLEANER_CHECKLIST_ITEMS.length + " done" +
-          (syncedLabel ? " · " + syncedLabel : "") + ")";
-      }
-
       var checkboxes = {};
       CLEANER_CHECKLIST_ITEMS.forEach(function (it) {
         var li = document.createElement("li");
@@ -415,7 +546,6 @@
       panel.appendChild(details);
       updateSummary("Loading...");
 
-      // Hydrate from server
       apiFetch("/api/progress/checklists?scope=" + encodeURIComponent(scope), { method: "GET" })
         .then(function (res) {
           if (res.ok && res.data && res.data.ok && res.data.items) {
@@ -434,20 +564,179 @@
     turnEl.appendChild(panel);
   }
 
-  /* ---------- Manager Access & Change Requests (Server-Saved) ---------- */
+  /* ---------- Shared Request New Overflow Changeover Form (Managers) ---------- */
+  function buildNewTurnRequestCard(onSubmitted) {
+    var card = document.createElement("section");
+    card.className = "req-panel new-turn-panel";
+    card.setAttribute("data-new-turn-panel", "true");
+    card.setAttribute("aria-labelledby", "new-turn-req-title");
+
+    var h = document.createElement("h3");
+    h.id = "new-turn-req-title";
+    h.textContent = "Request New Overflow Changeover";
+    card.appendChild(h);
+
+    var notice = document.createElement("p");
+    notice.className = "req-notice";
+    notice.textContent = "Request only — nothing books until written OK from the Inner Turn desk. Guest thread stays with you.";
+    card.appendChild(notice);
+
+    var form = document.createElement("form");
+    form.className = "req-form-grid";
+    form.noValidate = true;
+
+    function makeField(labelText, inputEl, full) {
+      var wrap = document.createElement("label");
+      wrap.className = "req-field" + (full ? " req-field-full" : "");
+      wrap.textContent = labelText;
+      wrap.appendChild(inputEl);
+      return wrap;
+    }
+
+    var addrInput = document.createElement("input");
+    addrInput.type = "text";
+    addrInput.maxLength = 200;
+    addrInput.required = true;
+    addrInput.placeholder = "e.g. Unit 4, 18 Chapel St, South Yarra";
+
+    var dateInput = document.createElement("input");
+    dateInput.type = "date";
+    dateInput.required = true;
+
+    var winInput = document.createElement("input");
+    winInput.type = "text";
+    winInput.maxLength = 120;
+    winInput.placeholder = "e.g. 10:00am checkout to 3:00pm check-in";
+
+    var bedSel = document.createElement("select");
+    [
+      { v: "1-bed", l: "1-bed ($149 card rate, GST not charged)" },
+      { v: "2-bed", l: "2-bed ($189 card rate, GST not charged)" },
+      { v: "3-bed", l: "3-bed ($229 card rate, GST not charged)" },
+      { v: "4-bed", l: "4-bed ($279 card rate, GST not charged)" }
+    ].forEach(function (b) {
+      var opt = document.createElement("option");
+      opt.value = b.v;
+      opt.textContent = b.l;
+      if (b.v === "2-bed") opt.selected = true;
+      bedSel.appendChild(opt);
+    });
+
+    var sameDayWrap = document.createElement("label");
+    sameDayWrap.className = "req-check-inline req-field-full";
+    var sameDayCb = document.createElement("input");
+    sameDayCb.type = "checkbox";
+    var sameDaySpan = document.createElement("span");
+    sameDaySpan.textContent = "Same-day turnaround (+$40 / $50 / $60 / $70 by bed count)";
+    sameDayWrap.appendChild(sameDayCb);
+    sameDayWrap.appendChild(sameDaySpan);
+
+    var notesInput = document.createElement("textarea");
+    notesInput.rows = 2;
+    notesInput.maxLength = 600;
+    notesInput.placeholder = "Linen instructions, key/door-code access notes, parking, or priority details...";
+
+    var icalInput = document.createElement("input");
+    icalInput.type = "url";
+    icalInput.maxLength = 400;
+    icalInput.placeholder = "Optional Airbnb / Guesty / iCal URL (https:// or webcal:// — desk drafting only)";
+
+    var actRow = document.createElement("div");
+    actRow.className = "req-field-full live-row";
+    var submitBtn = document.createElement("button");
+    submitBtn.type = "submit";
+    submitBtn.className = "live-btn is-active";
+    submitBtn.textContent = "Send Turn Request to Desk";
+    var formMsg = document.createElement("span");
+    formMsg.className = "live-msg";
+    actRow.appendChild(submitBtn);
+    actRow.appendChild(formMsg);
+
+    form.appendChild(makeField("Property address & suburb *", addrInput, false));
+    form.appendChild(makeField("Preferred changeover date *", dateInput, false));
+    form.appendChild(makeField("Checkout / check-in window", winInput, false));
+    form.appendChild(makeField("Bed count (published card rate)", bedSel, false));
+    form.appendChild(sameDayWrap);
+    form.appendChild(makeField("Linen & access notes", notesInput, true));
+    form.appendChild(makeField("Calendar / iCal link (optional, desk drafting only)", icalInput, true));
+    form.appendChild(actRow);
+    card.appendChild(form);
+
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var prop = addrInput.value.trim();
+      var prefDate = dateInput.value.trim();
+      var ical = icalInput.value.trim();
+      if (!prop || !prefDate) {
+        formMsg.classList.add("is-err");
+        formMsg.textContent = "Please enter the property address/suburb and preferred date.";
+        return;
+      }
+      if (ical && !/^(https?|webcal):\/\//i.test(ical)) {
+        formMsg.classList.add("is-err");
+        formMsg.textContent = "Calendar / iCal URL must start with https://, http://, or webcal://.";
+        return;
+      }
+      submitBtn.disabled = true;
+      formMsg.classList.remove("is-err");
+      formMsg.textContent = "Sending turn request to desk...";
+      apiFetch("/api/progress/requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "new-turn",
+          requestType: "New Overflow Turn Request",
+          property: prop,
+          preferredDate: prefDate,
+          windowChange: winInput.value.trim(),
+          beds: bedSel.value,
+          sameDay: sameDayCb.checked,
+          accessNotes: notesInput.value.trim(),
+          icalUrl: ical,
+          dashboardPath: window.location.pathname
+        })
+      }).then(function (res) {
+        submitBtn.disabled = false;
+        if (!res.ok || !res.data || !res.data.ok) {
+          formMsg.classList.add("is-err");
+          formMsg.textContent = (res.data && res.data.error) || "Could not submit turn request.";
+          return;
+        }
+        addrInput.value = "";
+        dateInput.value = "";
+        winInput.value = "";
+        sameDayCb.checked = false;
+        notesInput.value = "";
+        icalInput.value = "";
+        formMsg.textContent = "Logged with Inner Turn desk. Nothing books until written OK.";
+        if (typeof onSubmitted === "function") onSubmitted();
+      }).catch(function () {
+        submitBtn.disabled = false;
+        formMsg.classList.add("is-err");
+        formMsg.textContent = "Network error sending request.";
+      });
+    });
+
+    return card;
+  }
+
+  /* ---------- Manager Access, Change & New Turn Requests (Server-Saved) ---------- */
   function initManagerRequests(turns, role) {
     if (role !== "manager" && role !== "admin") return;
     var anchor = qs("[data-live-requests-anchor]") || qs("#turns") || qs("main");
     if (!anchor || qs("[data-live-requests-panel]")) return;
 
+    var container = document.createElement("div");
+    container.className = "req-stack";
+    container.setAttribute("data-live-requests-panel", "true");
+
     var box = document.createElement("section");
     box.className = "req-panel";
-    box.setAttribute("data-live-requests-panel", "true");
     box.setAttribute("aria-labelledby", "live-req-title");
 
     var h = document.createElement("h3");
     h.id = "live-req-title";
-    h.textContent = "Submitted Access & Change Requests (Saved to Desk)";
+    h.textContent = "Submitted Access, Change & New Turn Requests (Saved to Desk)";
     box.appendChild(h);
 
     var sub = document.createElement("p");
@@ -482,7 +771,7 @@
     typeWrap.className = "req-field";
     typeWrap.textContent = "Request Type";
     var typeSel = document.createElement("select");
-    ["Access / Key Update", "Window / Priority Change", "Property Note", "Issue / Damage Report", "General Request"].forEach(function (rt) {
+    ["Access / Key Update", "Window / Priority Change", "Linen / Scope Note", "Issue / Damage Report", "Extra Turn / Add-On"].forEach(function (rt) {
       var opt = document.createElement("option");
       opt.value = rt;
       opt.textContent = rt;
@@ -546,10 +835,24 @@
         top.appendChild(badge);
         li.appendChild(top);
 
-        if (r.details || r.accessNotes || r.windowChange) {
+        var summaryParts = [
+          r.preferredDate ? ("Date: " + r.preferredDate) : "",
+          r.beds ? (r.beds + (r.sameDay ? " (Same-day)" : "")) : "",
+          r.windowChange,
+          r.accessNotes,
+          r.details
+        ].filter(Boolean);
+        if (summaryParts.length) {
           var body = document.createElement("div");
-          body.textContent = [r.windowChange, r.accessNotes, r.details].filter(Boolean).join(" · ");
+          body.textContent = summaryParts.join(" · ");
           li.appendChild(body);
+        }
+
+        if (r.icalUrl && /^(https?|webcal):\/\//i.test(r.icalUrl)) {
+          var icalRow = document.createElement("div");
+          icalRow.className = "live-meta";
+          icalRow.textContent = "iCal link supplied for desk drafting: " + r.icalUrl;
+          li.appendChild(icalRow);
         }
 
         var meta = document.createElement("div");
@@ -607,17 +910,20 @@
       });
     });
 
+    container.appendChild(buildNewTurnRequestCard(loadList));
+    container.appendChild(box);
+
     if (anchor.hasAttribute("data-live-requests-anchor")) {
-      anchor.appendChild(box);
+      anchor.appendChild(container);
     } else {
-      anchor.insertAdjacentElement("afterend", box);
+      anchor.insertAdjacentElement("afterend", container);
     }
     loadList();
   }
 
   /* ---------- Bootstrap on static KTTC pages ---------- */
   function hydrateStaticPage() {
-    if (document.body.hasAttribute("data-dynamic-view")) return; // view.js handles view.html
+    if (document.body.hasAttribute("data-dynamic-view")) return;
     var turnNodes = qsa("[data-turn]");
     if (!turnNodes.length) return;
 
@@ -653,10 +959,10 @@
     });
   }
 
-  // Expose helper for view.js
   window.InnerTurnLive = {
     renderLivePanel: renderLivePanel,
     initManagerRequests: initManagerRequests,
+    buildNewTurnRequestCard: buildNewTurnRequestCard,
     apiFetch: apiFetch
   };
 

@@ -8,28 +8,43 @@ import {
   dataStore,
   formatAedt
 } from "../lib/progress-data.mjs";
+import { sendDeskAlert } from "../lib/progress-notify.mjs";
 
 const VALID_TYPES = new Set([
   "Access / Key Update",
   "Window / Priority Change",
-  "Property Note",
+  "Linen / Scope Note",
   "Issue / Damage Report",
-  "General Request"
+  "Extra Turn / Add-On",
+  "New Overflow Turn Request"
 ]);
 
+const VALID_BEDS = new Set(["1-bed", "2-bed", "3-bed", "4-bed"]);
+
+function sanitizeIcalUrl(raw) {
+  const s = cleanText(raw, 400);
+  if (!s) return { ok: true, value: "" };
+  if (!/^(https?|webcal):\/\/[^\s<>"]+$/i.test(s)) {
+    return { ok: false, error: "Calendar / iCal URL must start with https://, http://, or webcal://." };
+  }
+  return { ok: true, value: s };
+}
+
 async function loadRequests(store) {
-  const raw = await store.get(REQUESTS_KEY, { type: "json" }).catch(() => null);
-  return Array.isArray(raw?.requests) ? raw.requests : [];
+  try {
+    const raw = await store.get(REQUESTS_KEY, { type: "json" });
+    return Array.isArray(raw?.requests) ? raw.requests : [];
+  } catch {
+    return [];
+  }
 }
 
 async function saveRequests(store, requests) {
-  const trimmed = requests.slice(0, 300);
   await store.setJSON(REQUESTS_KEY, {
     version: 1,
     updatedAt: new Date().toISOString(),
-    requests: trimmed
+    requests: requests.slice(0, 300)
   });
-  return trimmed;
 }
 
 export default async (req) => {
@@ -63,15 +78,31 @@ export default async (req) => {
       return json({ ok: false, error: "Invalid JSON payload." }, 400);
     }
 
+    const isNewTurn = body?.type === "new-turn" || body?.requestType === "new-turn" || body?.requestType === "New Overflow Turn Request";
     const property = cleanText(body?.property, 200);
+    const suburb = cleanText(body?.suburb, 100);
     const turnId = cleanText(body?.turnId, 60);
     const rawType = cleanText(body?.requestType, 60);
-    const requestType = VALID_TYPES.has(rawType) ? rawType : "Access / Key Update";
-    const windowChange = cleanText(body?.windowChange, 120);
+    const requestType = isNewTurn
+      ? "New Overflow Turn Request"
+      : (VALID_TYPES.has(rawType) ? rawType : "Access / Key Update");
+    const preferredDate = cleanText(body?.preferredDate, 40);
+    const rawBeds = cleanText(body?.beds, 20).toLowerCase();
+    const beds = VALID_BEDS.has(rawBeds) ? rawBeds : "";
+    const sameDay = Boolean(body?.sameDay);
+    const windowChange = cleanText(body?.windowChange || body?.window, 120);
     const accessNotes = cleanText(body?.accessNotes, 400);
     const details = cleanText(body?.details, 800);
     const dashboardPath = cleanText(body?.dashboardPath, 120);
 
+    const icalCheck = sanitizeIcalUrl(body?.icalUrl);
+    if (!icalCheck.ok) {
+      return json({ ok: false, error: icalCheck.error }, 400);
+    }
+
+    if (isNewTurn && (!property || !preferredDate)) {
+      return json({ ok: false, error: "Please include the property address/suburb and preferred changeover date." }, 400);
+    }
     if (!property && !details && !accessNotes) {
       return json({ ok: false, error: "Please include a property or request details before submitting." }, 400);
     }
@@ -79,9 +110,15 @@ export default async (req) => {
     const nowIso = new Date().toISOString();
     const record = {
       id: "req-" + Date.now().toString(36) + "-" + randomBytes(3).toString("hex"),
+      type: isNewTurn ? "new-turn" : "change-request",
       turnId,
       property: property || "Portfolio / General",
+      suburb,
       requestType,
+      preferredDate,
+      beds,
+      sameDay,
+      icalUrl: icalCheck.value,
       windowChange,
       accessNotes,
       details,
@@ -101,6 +138,27 @@ export default async (req) => {
     const all = await loadRequests(store);
     all.unshift(record);
     await saveRequests(store, all);
+
+    // Non-blocking desk alert
+    if (account.role !== "admin") {
+      const alertLines = [
+        `Request type: ${requestType}`,
+        `Property: ${record.property}${suburb ? " (" + suburb + ")" : ""}`,
+        `Submitted by: ${record.submittedByName}${record.submittedByCompany ? " (" + record.submittedByCompany + ")" : ""} <${account.email}> [${account.role}]`,
+        preferredDate ? `Preferred date: ${preferredDate}` : "",
+        beds ? `Bed count: ${beds}${sameDay ? " · Same-day turnaround requested" : ""}` : "",
+        windowChange ? `Window: ${windowChange}` : "",
+        accessNotes ? `Access / linen notes: ${accessNotes}` : "",
+        details ? `Details: ${details}` : "",
+        record.icalUrl ? `Calendar / iCal URL (for desk drafting): ${record.icalUrl}` : ""
+      ].filter(Boolean);
+
+      await sendDeskAlert({
+        subject: `${requestType}: ${record.property}`,
+        replyTo: account.email,
+        lines: alertLines
+      });
+    }
 
     return json({ ok: true, request: record }, 201);
   }

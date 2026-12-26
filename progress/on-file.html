@@ -67,7 +67,8 @@
       <a class="btn btn-primary" href="#add-manager">Add Confirmed Manager</a>
       <a class="btn" href="#add-cleaner">Add Cleaner on FILE</a>
       <a class="btn" href="#assign-turns">Assign Turns &amp; Payouts</a>
-      <a class="btn" href="#submitted-requests">Access Requests</a>
+      <a class="btn" href="#submitted-requests">Requests</a>
+      <a class="btn" href="#cleaner-availability">Cleaner Availability</a>
       <a class="btn" href="/progress/view.html">Live Turn View</a>
       <button class="btn" type="button" data-copy-directory><span data-copy-directory-label>Copy Summary</span></button>
       <button class="btn" type="button" data-print>Print / Save PDF</button>
@@ -75,6 +76,15 @@
       <a class="btn" href="tel:0451224857">Call Desk</a>
       <span class="action-status" role="status" aria-live="polite" data-dir-status></span>
     </nav>
+
+    <section class="section coc-alerts-section is-hidden" id="coc-alerts" aria-labelledby="coc-alerts-title" data-coc-alerts>
+      <div class="section-head dir-group-head">
+        <h2 id="coc-alerts-title">CoC / Public Liability Expiry Alerts</h2>
+        <span class="pill coc-pill-warn" data-coc-alert-count>Checking...</span>
+      </div>
+      <p class="sub admin-add-sub">Cleaners whose public liability Certificate of Currency has lapsed or expires within 60 days (Melbourne date). Renewals must be on FILE before assigning turns past expiry.</p>
+      <ul class="coc-alert-list" data-coc-alert-list></ul>
+    </section>
 
     <section class="section admin-add-section" id="add-manager" aria-labelledby="add-manager-title">
       <div class="section-head dir-group-head">
@@ -231,7 +241,10 @@
     <section class="section admin-add-section" id="assign-turns" aria-labelledby="assign-turns-title">
       <div class="section-head dir-group-head">
         <h2 id="assign-turns-title">Assign Turns &amp; Manage Cleaner Payouts</h2>
-        <span class="pill pill-admin">Admin only · Strict rate separation</span>
+        <div class="live-row">
+          <span class="pill pill-admin">Admin only · Strict rate separation</span>
+          <button class="btn" type="button" data-export-payouts-csv>Export Payouts CSV</button>
+        </div>
       </div>
       <p class="sub admin-add-sub">Create and assign changeover turns dynamically without editing HTML. Managers see only published client card rates on <code>/progress/view.html</code> and <code>/progress/portal.html</code>; cleaners see only their agreed pay and payout status.</p>
 
@@ -317,11 +330,19 @@
 
     <section class="section admin-add-section" id="submitted-requests" aria-labelledby="submitted-requests-title">
       <div class="section-head dir-group-head">
-        <h2 id="submitted-requests-title">Submitted Access &amp; Change Requests</h2>
+        <h2 id="submitted-requests-title">Submitted Access, Change &amp; New Turn Requests</h2>
         <span class="pill pill-admin">Live manager queue</span>
       </div>
       <div class="admin-banner is-hidden" role="status" aria-live="polite" data-requests-banner></div>
       <ul class="admin-list" data-admin-requests-list></ul>
+    </section>
+    <section class="section admin-add-section" id="cleaner-availability" aria-labelledby="cleaner-availability-title">
+      <div class="section-head dir-group-head">
+        <h2 id="cleaner-availability-title">Cleaner Availability</h2>
+        <span class="pill pill-admin">Live from cleaner portal</span>
+      </div>
+      <p class="sub admin-add-sub">Days, preferred Melbourne suburbs, and start/finish windows saved by verified cleaners in <code>/progress/portal.html</code>. Never visible to managers.</p>
+      <ul class="admin-list" data-admin-availability-list></ul>
     </section>
 
     <section class="section" id="directory" aria-labelledby="directory-title">
@@ -432,7 +453,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr class="dir-row" data-entry data-role="cleaner" data-status="on-file" data-search="ricky eco quick clean ecoquick mand enterprises 20 646 863 096 info@ecoquickclean.com.au cranbourne southbank docklands south yarra richmond">
+              <tr class="dir-row" data-entry data-role="cleaner" data-status="on-file" data-coc-expiry="2027-09-11" data-cleaner-label="Ricky · Eco Quick Clean" data-search="ricky eco quick clean ecoquick mand enterprises 20 646 863 096 info@ecoquickclean.com.au cranbourne southbank docklands south yarra richmond">
                 <td data-label="Cleaner">
                   <strong class="dir-name" data-field="name">Ricky</strong>
                   <span class="meta" data-field="business">Eco Quick Clean · Mand Enterprises Pty Ltd</span>
@@ -455,7 +476,7 @@
                 <td data-label="Job sheet"><a href="/progress/kttc-fri-1jan-ricky.html">Fri 1 Jan job sheet</a></td>
               </tr>
 
-              <tr class="dir-row" data-entry data-role="cleaner" data-status="on-file" data-search="dean whitten kleen professional services 64 957 005 080 dean@kleenprofessionalservices.com dromana peninsula bayside casey">
+              <tr class="dir-row" data-entry data-role="cleaner" data-status="on-file" data-coc-expiry="2027-08-24" data-cleaner-label="Dean Whitten · Kleen Professional Services" data-search="dean whitten kleen professional services 64 957 005 080 dean@kleenprofessionalservices.com dromana peninsula bayside casey">
                 <td data-label="Cleaner">
                   <strong class="dir-name" data-field="name">Dean Whitten</strong>
                   <span class="meta" data-field="business">Kleen Professional Services</span>
@@ -478,7 +499,7 @@
                 <td data-label="Job sheet">No job sheet</td>
               </tr>
 
-              <tr class="dir-row" data-entry data-role="cleaner" data-status="on-file" data-search="saye brooks prestine cleaning services 33 474 463 403 paidaustralia@prestinecleaningservices.com.au sunshine north inner west">
+              <tr class="dir-row" data-entry data-role="cleaner" data-status="on-file" data-coc-expiry="2027-02-12" data-cleaner-label="Saye Brooks · Prestine Cleaning Services" data-search="saye brooks prestine cleaning services 33 474 463 403 paidaustralia@prestinecleaningservices.com.au sunshine north inner west">
                 <td data-label="Cleaner">
                   <strong class="dir-name" data-field="name">Saye Brooks</strong>
                   <span class="meta" data-field="business">Prestine Cleaning Services</span>
@@ -501,7 +522,7 @@
                 <td data-label="Job sheet">No job sheet</td>
               </tr>
 
-              <tr class="dir-row" data-entry data-role="cleaner" data-status="on-file" data-search="john kalu ontime beyond clean otbc 98 700 558 729 admin@ontimebeyondclean.com.au officer mornington peninsula south-east">
+              <tr class="dir-row" data-entry data-role="cleaner" data-status="on-file" data-coc-expiry="2027-09-07" data-cleaner-label="John Kalu · OnTime Beyond Clean" data-search="john kalu ontime beyond clean otbc 98 700 558 729 admin@ontimebeyondclean.com.au officer mornington peninsula south-east">
                 <td data-label="Cleaner">
                   <strong class="dir-name" data-field="name">John Kalu</strong>
                   <span class="meta" data-field="business">OnTime Beyond Clean · OTBC Group Pty Ltd</span>
@@ -524,7 +545,7 @@
                 <td data-label="Job sheet">No job sheet</td>
               </tr>
 
-              <tr class="dir-row" data-entry data-role="cleaner" data-status="on-file" data-search="jordan collins dream clean jmcollins 17 693 759 232 dreamcleanwarrnambool@outlook.com warrnambool south west">
+              <tr class="dir-row" data-entry data-role="cleaner" data-status="on-file" data-coc-expiry="2027-02-17" data-cleaner-label="Jordan Collins · Dream Clean" data-search="jordan collins dream clean jmcollins 17 693 759 232 dreamcleanwarrnambool@outlook.com warrnambool south west">
                 <td data-label="Cleaner">
                   <strong class="dir-name" data-field="name">Jordan Collins</strong>
                   <span class="meta" data-field="business">Dream Clean · JMCOLLINS PTY LTD</span>
@@ -547,7 +568,7 @@
                 <td data-label="Job sheet">No job sheet</td>
               </tr>
 
-              <tr class="dir-row" data-entry data-role="cleaner" data-status="on-file" data-search="corey le anna sparkling cleaning services 93 735 804 993 hello@sparklingcleaningservices.com.au quote-only">
+              <tr class="dir-row" data-entry data-role="cleaner" data-status="on-file" data-coc-expiry="2027-08-11" data-cleaner-label="Corey Le & Anna · Sparkling Cleaning Services" data-search="corey le anna sparkling cleaning services 93 735 804 993 hello@sparklingcleaningservices.com.au quote-only">
                 <td data-label="Cleaner">
                   <strong class="dir-name" data-field="name">Corey Le &amp; Anna</strong>
                   <span class="meta" data-field="business">Sparkling Cleaning Services · The Trustee for A &amp; C Sparkling Clean Family Trust</span>
@@ -570,7 +591,7 @@
                 <td data-label="Job sheet"><a href="/progress/kttc-sat-2jan-corey.html">Sat 2 Jan job sheet</a></td>
               </tr>
 
-              <tr class="dir-row" data-entry data-role="cleaner" data-status="in-progress" data-search="sharon rai rai cleaning commercial cleaning melbourne vic webwise 87 672 176 680 rai@raicleaning.com.au truganina hold">
+              <tr class="dir-row" data-entry data-role="cleaner" data-status="in-progress" data-coc-expiry="2027-09-21" data-cleaner-label="Sharon Rai · Rai Cleaning (Hold)" data-search="sharon rai rai cleaning commercial cleaning melbourne vic webwise 87 672 176 680 rai@raicleaning.com.au truganina hold">
                 <td data-label="Cleaner">
                   <strong class="dir-name" data-field="name">Sharon Rai</strong>
                   <span class="meta" data-field="business">Rai Cleaning · Commercial Cleaning Melbourne Vic</span>
