@@ -425,3 +425,12 @@ html.js-motion .pack-grid figure:nth-child(6){animation-delay:4.5s}
   html.js-motion .packages > .package,
   html.js-motion .pricing-grid > *{opacity:1!important;transform:none!important;animation:none!important}
 }
+
+/* Desk login: quiet secondary link in the homepage menu (mobile menu and desktop nav). */
+.primary-nav .nav-login a{color:var(--muted, var(--ink-2));font-weight:450}
+.primary-nav .nav-login a:hover{color:var(--ink)}
+/* Desktop top bar stays as it was: an extra item makes the labels wrap, so Desk login
+   sits in the mobile menu and the footer on the homepage. */
+@media (min-width:1080px){
+  .primary-nav .nav-login{display:none}
+}

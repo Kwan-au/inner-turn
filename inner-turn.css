@@ -773,3 +773,9 @@ main .quoted-callout .qc-links a{color:#b8913f !important;border-bottom:1px soli
 .short-form .job-type .lbl{padding:0;margin-bottom:8px}
 .short-form .quoted-fields{display:grid;gap:inherit;border-left:3px solid #d4b37a;padding-left:16px}
 .short-form .quoted-fields > .hint{margin:0}
+
+/* Desk login in the /app desktop header: quiet, secondary to the quote button. */
+header nav a.nav-login{opacity:.78;font-size:.92em}
+header nav a.nav-login:hover,header nav a.nav-login:focus-visible{opacity:1}
+/* /login return link: clearly visible and easy to tap in both themes. */
+.login-wrap #back-link{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
