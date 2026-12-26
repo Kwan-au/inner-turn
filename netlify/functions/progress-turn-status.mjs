@@ -1,4 +1,4 @@
-import { json, requireSession } from "../lib/progress-auth.mjs";
+import { json, rejectUntrustedMutation, requireSession } from "../lib/progress-auth.mjs";
 import { normalizeEmail } from "../lib/progress-roster.mjs";
 import {
   ACCEPTANCE_STATUSES,
@@ -15,6 +15,8 @@ export default async (req) => {
   if (req.method !== "POST") {
     return json({ ok: false, error: "Method not allowed." }, 405);
   }
+  const csrf = rejectUntrustedMutation(req);
+  if (csrf) return csrf;
 
   const auth = await requireSession(req);
   if (auth.error) return auth.error;

@@ -682,6 +682,12 @@
     Content-Type = "text/plain; charset=utf-8"
     Cache-Control = "public, max-age=0, must-revalidate"
 
+[[redirects]]
+  from = "/progress"
+  to = "/progress/"
+  status = 301
+  force = true
+
 # Unlisted /progress/ dashboards. Overrides the sitewide /* values for these paths only.
 # More specific Netlify header rules replace the same header from /* (verified on /brand.v1.css).
 [[headers]]

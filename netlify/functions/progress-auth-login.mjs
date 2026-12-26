@@ -9,6 +9,7 @@ import {
   clientMeta,
   json,
   recordRateHit,
+  rejectUntrustedMutation,
   resolveAccount,
   signSession,
   userBlobKey,
@@ -21,6 +22,8 @@ const GENERIC_DENIED =
 
 export default async (req, context) => {
   if (req.method !== "POST") return json({ ok: false, error: "Method not allowed." }, 405);
+  const csrf = rejectUntrustedMutation(req);
+  if (csrf) return csrf;
 
   let body;
   try {
@@ -57,7 +60,7 @@ export default async (req, context) => {
 
   if (!email || !password || !account) {
     await recordRateHit(store, rl.keys, LIMITS.LOGIN_WINDOW_MS);
-    await auditProgress(store, { ...meta, email, event: "login", result: "denied", detail: account ? "missing_password" : "not_on_file" });
+    await auditProgress(store, { ...meta, email, role: account?.role || "", event: "login", result: "denied", target: email, detail: account ? "missing_password" : "not_on_file" });
     return json({ ok: false, error: GENERIC_DENIED }, 401);
   }
 
@@ -70,6 +73,8 @@ export default async (req, context) => {
       ...meta,
       email: account.email,
       event: "login",
+      role: account.role,
+      target: account.email,
       result: "denied",
       detail: record ? "wrong_password" : "password_not_set"
     });
@@ -87,7 +92,7 @@ export default async (req, context) => {
   }
 
   await clearRateHits(store, rl.keys);
-  await auditProgress(store, { ...meta, email: account.email, event: "login", result: "ok" });
+  await auditProgress(store, { ...meta, email: account.email, role: account.role, target: account.email, event: "login", result: "ok" });
 
   const redirect = safeRedirectFor(account, requestedNext);
   return json(

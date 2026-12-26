@@ -1,13 +1,16 @@
 import type { Config, Context } from "@netlify/edge-functions";
 import { getStore } from "@netlify/blobs";
 import {
+  DISABLED_ACCOUNTS_BLOB_KEY,
   DYNAMIC_CLEANERS_BLOB_KEY,
   DYNAMIC_MANAGERS_BLOB_KEY,
   canAccessPath,
   getAccount,
   isStaticAdminEmail,
+  listDisabledEmails,
   listDynamicCleaners,
-  listDynamicManagers
+  listDynamicManagers,
+  normalizeEmail
 } from "../lib/progress-roster.mjs";
 
 const COOKIE_NAME = "__Host-it-progress";
@@ -43,22 +46,49 @@ function constantTimeEqual(a: Uint8Array, b: Uint8Array): boolean {
   return diff === 0;
 }
 
+async function sha256Hex(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function authBlobStore() {
+  return getStore({ name: "progress-auth", consistency: "strong" });
+}
+
 async function resolveEdgeAccount(email: string) {
-  if (isStaticAdminEmail(email)) {
-    return getAccount(email);
+  const normalized = normalizeEmail(email);
+  if (!normalized) return null;
+  if (isStaticAdminEmail(normalized)) {
+    return getAccount(normalized);
   }
   try {
-    const store = getStore({ name: "progress-auth", consistency: "strong" });
-    const [rawManagers, rawCleaners] = await Promise.all([
-      store.get(DYNAMIC_MANAGERS_BLOB_KEY, { type: "json" }).catch(() => null),
-      store.get(DYNAMIC_CLEANERS_BLOB_KEY, { type: "json" }).catch(() => null)
+    const store = authBlobStore();
+    const [rawManagers, rawCleaners, rawDisabled] = await Promise.all([
+      store.get(DYNAMIC_MANAGERS_BLOB_KEY, { type: "json" }),
+      store.get(DYNAMIC_CLEANERS_BLOB_KEY, { type: "json" }),
+      store.get(DISABLED_ACCOUNTS_BLOB_KEY, { type: "json" })
     ]);
+    const disabled = listDisabledEmails(rawDisabled);
+    if (disabled.includes(normalized)) return null;
     const dynamicManagers = listDynamicManagers(rawManagers);
     const dynamicCleaners = listDynamicCleaners(rawCleaners);
-    return getAccount(email, dynamicManagers, dynamicCleaners);
+    return getAccount(normalized, dynamicManagers, dynamicCleaners);
   } catch (err) {
-    console.error("progress-auth edge: blobs read failed, falling back to static roster", err);
-    return getAccount(email);
+    console.error("progress-auth edge: blobs read failed", err);
+    return null;
+  }
+}
+
+async function sessionRevoked(email: string, issuedAt: number): Promise<boolean> {
+  try {
+    const store = authBlobStore();
+    const key = "sessions/" + await sha256Hex(normalizeEmail(email));
+    const row = await store.get(key, { type: "json" }) as { validAfter?: number } | null;
+    const validAfter = Number(row?.validAfter);
+    return Number.isFinite(validAfter) && validAfter > 0 && issuedAt < validAfter;
+  } catch (err) {
+    console.error("progress-auth edge: session revocation read failed", err);
+    return true;
   }
 }
 
@@ -87,17 +117,18 @@ async function verifySession(token: string, secret: string) {
   const payloadBytes = base64UrlToBytes(payloadB64);
   if (!payloadBytes) return null;
 
-  let payload: { v?: number; email?: string; role?: string; exp?: number };
+  let payload: { v?: number; email?: string; role?: string; iat?: number; exp?: number };
   try {
     payload = JSON.parse(new TextDecoder().decode(payloadBytes));
   } catch {
     return null;
   }
 
-  if (payload.v !== 1 || typeof payload.email !== "string" || typeof payload.exp !== "number") {
+  if (payload.v !== 1 || typeof payload.email !== "string" || typeof payload.exp !== "number" || typeof payload.iat !== "number") {
     return null;
   }
   if (payload.exp <= Date.now()) return null;
+  if (await sessionRevoked(payload.email, payload.iat)) return null;
 
   const account = await resolveEdgeAccount(payload.email);
   if (!account) return null;

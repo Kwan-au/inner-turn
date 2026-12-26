@@ -8,6 +8,7 @@ import {
   generateResetToken,
   json,
   recordRateHit,
+  rejectUntrustedMutation,
   resetBlobKey,
   resolveAccount,
   sendResetEmail
@@ -19,6 +20,8 @@ const GENERIC_OK =
 
 export default async (req, context) => {
   if (req.method !== "POST") return json({ ok: false, error: "Method not allowed." }, 405);
+  const csrf = rejectUntrustedMutation(req);
+  if (csrf) return csrf;
 
   let body;
   try {
@@ -72,6 +75,8 @@ export default async (req, context) => {
   await auditProgress(store, {
     ...meta,
     email: account.email,
+    role: account.role,
+    target: account.email,
     event: "reset_request",
     result: mail.sent ? "sent" : "mail_failed",
     detail: mail.reason || ""

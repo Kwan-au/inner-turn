@@ -2,7 +2,8 @@
   "name": "inner-turn",
   "private": true,
   "scripts": {
-    "build": "exit 0"
+    "build": "exit 0",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.135.0",

@@ -3,6 +3,7 @@
 
 export const DYNAMIC_MANAGERS_BLOB_KEY = "roster:dynamic-managers";
 export const DYNAMIC_CLEANERS_BLOB_KEY = "roster:dynamic-cleaners";
+export const DISABLED_ACCOUNTS_BLOB_KEY = "roster:disabled-accounts";
 
 export const ACCOUNTS = Object.freeze([
   // Admin — Inner Turn Desk (full /progress/* access including /progress/on-file.html)
@@ -302,6 +303,21 @@ export function listDynamicManagers(rawBlobData) {
   for (const item of arr) {
     const clean = sanitizeDynamicManagerRecord(item);
     if (clean) seen.set(clean.email, clean);
+  }
+  return Array.from(seen.values());
+}
+
+export function listDisabledEmails(rawBlobData) {
+  const arr = Array.isArray(rawBlobData)
+    ? rawBlobData
+    : Array.isArray(rawBlobData?.emails)
+      ? rawBlobData.emails
+      : [];
+  const seen = new Set();
+  for (const item of arr) {
+    const email = normalizeEmail(item);
+    if (!isValidEmail(email) || isStaticAdminEmail(email)) continue;
+    seen.add(email);
   }
   return Array.from(seen.values());
 }

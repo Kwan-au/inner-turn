@@ -1,4 +1,4 @@
-import { json, requireSession } from "../lib/progress-auth.mjs";
+import { json, progressApiHeaders, requireSession } from "../lib/progress-auth.mjs";
 import {
   canAccountAccessTurn,
   cleanText,
@@ -42,13 +42,9 @@ export default async (req) => {
 
   return new Response(data, {
     status: 200,
-    headers: {
-      "Content-Type": meta.contentType || "image/jpeg",
-      "Cache-Control": "private, no-store, max-age=0, must-revalidate",
-      "X-Content-Type-Options": "nosniff",
-      "X-Robots-Tag": "noindex, nofollow, noarchive, nosnippet",
-      "Referrer-Policy": "no-referrer"
-    }
+    headers: progressApiHeaders({
+      "Content-Type": meta.contentType || "image/jpeg"
+    })
   });
 };
 

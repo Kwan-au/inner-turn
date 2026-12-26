@@ -1,5 +1,6 @@
 import {
   json,
+  rejectUntrustedMutation,
   requireSession,
   sha256Hex
 } from "../lib/progress-auth.mjs";
@@ -46,6 +47,10 @@ async function authorizeScope(account, scope, store) {
 export default async (req) => {
   if (req.method !== "GET" && req.method !== "PUT") {
     return json({ ok: false, error: "Method not allowed." }, 405);
+  }
+  if (req.method === "PUT") {
+    const csrf = rejectUntrustedMutation(req);
+    if (csrf) return csrf;
   }
 
   const auth = await requireSession(req);
