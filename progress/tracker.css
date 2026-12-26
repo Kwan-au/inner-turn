@@ -1267,3 +1267,45 @@ html.theme-switching body, html.theme-switching body *, html.theme-switching bod
 @media print {
   .topbar .theme-toggle { display: none !important; }
 }
+
+/* Dark remap for the live dashboard components added 26 Dec 2026 (live-sync.css, on-file.css, auth.css). */
+
+/* ---------- Live dashboard upgrade (26 Dec): status pills, photo packs, requests, admin lists, portal turns ---------- */
+:root[data-theme="dark"] .live-panel { border-top-color: var(--line); }
+:root[data-theme="dark"] .live-status-pill, :root[data-theme="dark"] .payout-pill, :root[data-theme="dark"] .req-badge { background: var(--neutral-soft); color: var(--ink); border-color: var(--line); }
+:root[data-theme="dark"] .live-status-pill.is-started { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-line); }
+:root[data-theme="dark"] .live-status-pill.is-complete, :root[data-theme="dark"] .payout-pill.is-paid, :root[data-theme="dark"] .req-badge.is-resolved { background: var(--accent-soft); color: var(--accent); border-color: rgba(143, 208, 179, 0.40); }
+:root[data-theme="dark"] .payout-pill.is-scheduled, :root[data-theme="dark"] .req-badge.is-acknowledged { background: var(--info-soft); color: var(--info); border-color: rgba(185, 195, 245, 0.40); }
+:root[data-theme="dark"] .live-meta, :root[data-theme="dark"] .photo-cap, :root[data-theme="dark"] .admin-list-meta, :root[data-theme="dark"] .portal-turn-group h3, :root[data-theme="dark"] .portal-turn-meta { color: var(--muted); }
+:root[data-theme="dark"] .live-btn { background: var(--card); color: var(--ink); border-color: var(--line); }
+:root[data-theme="dark"] .live-btn:hover { border-color: var(--accent); color: var(--accent); }
+:root[data-theme="dark"] .live-btn.is-active, :root[data-theme="dark"] .photo-file-label { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+:root[data-theme="dark"] .live-note-input, :root[data-theme="dark"] .req-field input, :root[data-theme="dark"] .req-field select, :root[data-theme="dark"] .req-field textarea, :root[data-theme="dark"] .admin-inline-input, :root[data-theme="dark"] .admin-inline-select { background: var(--card); color: var(--ink); border-color: var(--line); }
+:root[data-theme="dark"] .live-note-input::placeholder, :root[data-theme="dark"] .req-field input::placeholder, :root[data-theme="dark"] .req-field textarea::placeholder, :root[data-theme="dark"] .admin-inline-input::placeholder { color: var(--muted); opacity: 1; }
+:root[data-theme="dark"] .live-msg, :root[data-theme="dark"] .sync-pill, :root[data-theme="dark"] .cleaner-cl summary { color: var(--accent); }
+:root[data-theme="dark"] .live-msg.is-err, :root[data-theme="dark"] .photo-del-btn { color: var(--danger); }
+:root[data-theme="dark"] .photo-box, :root[data-theme="dark"] .req-card, :root[data-theme="dark"] .admin-list-card, :root[data-theme="dark"] .portal-turn-card { background: var(--hover-bg); border-color: var(--line); }
+:root[data-theme="dark"] .photo-card, :root[data-theme="dark"] .cleaner-cl, :root[data-theme="dark"] .req-panel, :root[data-theme="dark"] .it-lightbox-card { background: var(--card); border-color: var(--line); color: var(--ink); }
+:root[data-theme="dark"] .photo-thumb-btn { background: var(--neutral-soft); }
+:root[data-theme="dark"] .req-field, :root[data-theme="dark"] .cleaner-cl-item, :root[data-theme="dark"] .photo-title { color: var(--ink); }
+@media (prefers-color-scheme: dark) {
+
+/* ---------- Live dashboard upgrade (26 Dec): status pills, photo packs, requests, admin lists, portal turns ---------- */
+:root:not([data-theme]) .live-panel { border-top-color: var(--line); }
+:root:not([data-theme]) .live-status-pill, :root:not([data-theme]) .payout-pill, :root:not([data-theme]) .req-badge { background: var(--neutral-soft); color: var(--ink); border-color: var(--line); }
+:root:not([data-theme]) .live-status-pill.is-started { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-line); }
+:root:not([data-theme]) .live-status-pill.is-complete, :root:not([data-theme]) .payout-pill.is-paid, :root:not([data-theme]) .req-badge.is-resolved { background: var(--accent-soft); color: var(--accent); border-color: rgba(143, 208, 179, 0.40); }
+:root:not([data-theme]) .payout-pill.is-scheduled, :root:not([data-theme]) .req-badge.is-acknowledged { background: var(--info-soft); color: var(--info); border-color: rgba(185, 195, 245, 0.40); }
+:root:not([data-theme]) .live-meta, :root:not([data-theme]) .photo-cap, :root:not([data-theme]) .admin-list-meta, :root:not([data-theme]) .portal-turn-group h3, :root:not([data-theme]) .portal-turn-meta { color: var(--muted); }
+:root:not([data-theme]) .live-btn { background: var(--card); color: var(--ink); border-color: var(--line); }
+:root:not([data-theme]) .live-btn:hover { border-color: var(--accent); color: var(--accent); }
+:root:not([data-theme]) .live-btn.is-active, :root:not([data-theme]) .photo-file-label { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+:root:not([data-theme]) .live-note-input, :root:not([data-theme]) .req-field input, :root:not([data-theme]) .req-field select, :root:not([data-theme]) .req-field textarea, :root:not([data-theme]) .admin-inline-input, :root:not([data-theme]) .admin-inline-select { background: var(--card); color: var(--ink); border-color: var(--line); }
+:root:not([data-theme]) .live-note-input::placeholder, :root:not([data-theme]) .req-field input::placeholder, :root:not([data-theme]) .req-field textarea::placeholder, :root:not([data-theme]) .admin-inline-input::placeholder { color: var(--muted); opacity: 1; }
+:root:not([data-theme]) .live-msg, :root:not([data-theme]) .sync-pill, :root:not([data-theme]) .cleaner-cl summary { color: var(--accent); }
+:root:not([data-theme]) .live-msg.is-err, :root:not([data-theme]) .photo-del-btn { color: var(--danger); }
+:root:not([data-theme]) .photo-box, :root:not([data-theme]) .req-card, :root:not([data-theme]) .admin-list-card, :root:not([data-theme]) .portal-turn-card { background: var(--hover-bg); border-color: var(--line); }
+:root:not([data-theme]) .photo-card, :root:not([data-theme]) .cleaner-cl, :root:not([data-theme]) .req-panel, :root:not([data-theme]) .it-lightbox-card { background: var(--card); border-color: var(--line); color: var(--ink); }
+:root:not([data-theme]) .photo-thumb-btn { background: var(--neutral-soft); }
+:root:not([data-theme]) .req-field, :root:not([data-theme]) .cleaner-cl-item, :root:not([data-theme]) .photo-title { color: var(--ink); }
+}

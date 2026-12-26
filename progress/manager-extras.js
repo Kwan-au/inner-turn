@@ -92,6 +92,44 @@
     }
 
     function keyFor(id) { return pageKey + ':checklist:' + id; }
+    function serverScope(id) { return (window.location.pathname || '/progress/kttc-jan-2027.html') + ':' + id; }
+
+    function syncFromServer(id) {
+      fetch('/api/progress/checklists?scope=' + encodeURIComponent(serverScope(id)), {
+        method: 'GET',
+        credentials: 'same-origin',
+        headers: { 'Accept': 'application/json' }
+      }).then(function (res) {
+        return res.ok ? res.json() : null;
+      }).then(function (data) {
+        if (!data || !data.ok || !data.items || typeof data.items !== 'object') return;
+        storeSet(keyFor(id), JSON.stringify(data.items));
+        render();
+        if (id === current && statusNode && data.updatedAtAedt) {
+          statusNode.textContent = 'Synced across devices (' + data.updatedAtAedt + ').';
+        }
+      }).catch(function () { /* keep local fallback */ });
+    }
+
+    function syncToServer(id, state) {
+      if (statusNode) statusNode.textContent = 'Saving to desk...';
+      fetch('/api/progress/checklists?scope=' + encodeURIComponent(serverScope(id)), {
+        method: 'PUT',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ items: state })
+      }).then(function (res) {
+        return res.ok ? res.json() : null;
+      }).then(function (data) {
+        if (statusNode) {
+          statusNode.textContent = (data && data.ok)
+            ? ('Saved & synced (' + (data.updatedAtAedt || 'just now') + ').')
+            : 'Saved on this device (sync pending).';
+        }
+      }).catch(function () {
+        if (statusNode) statusNode.textContent = 'Saved on this device (offline).';
+      });
+    }
 
     function loadState(id) {
       var raw = storeGet(keyFor(id));
@@ -180,6 +218,7 @@
         if (b.checked) state[id] = true; else delete state[id];
         storeSet(keyFor(current), JSON.stringify(state));
         render();
+        syncToServer(current, state);
       });
     });
 
@@ -194,6 +233,7 @@
         storeSet(pageKey + ':checklist-scope', current);
         if (statusNode) statusNode.textContent = '';
         render();
+        syncFromServer(current);
       });
     }
 
@@ -212,10 +252,18 @@
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
         var name = propName(current);
-        if (!window.confirm('Reset the checklist for ' + name + '? This only clears ticks saved on this device.')) return;
+        if (!window.confirm('Reset the checklist for ' + name + '? This clears saved ticks across your devices.')) return;
         storeDel(keyFor(current));
         render();
-        if (statusNode) statusNode.textContent = 'Checklist reset for ' + name + '.';
+        syncToServer(current, {});
+      });
+    }
+
+    // Hydrate current scope and all property rollup scopes from Netlify Blobs
+    syncFromServer(current);
+    if (propSelect) {
+      all('option', propSelect).forEach(function (opt) {
+        if (opt.value && opt.value !== current) syncFromServer(opt.value);
       });
     }
 

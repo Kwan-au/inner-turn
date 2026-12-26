@@ -1,11 +1,12 @@
 import type { Config, Context } from "@netlify/edge-functions";
 import { getStore } from "@netlify/blobs";
 import {
+  DYNAMIC_CLEANERS_BLOB_KEY,
   DYNAMIC_MANAGERS_BLOB_KEY,
   canAccessPath,
   getAccount,
   isStaticAdminEmail,
-  isStaticCleanerEmail,
+  listDynamicCleaners,
   listDynamicManagers
 } from "../lib/progress-roster.mjs";
 
@@ -43,14 +44,18 @@ function constantTimeEqual(a: Uint8Array, b: Uint8Array): boolean {
 }
 
 async function resolveEdgeAccount(email: string) {
-  if (isStaticAdminEmail(email) || isStaticCleanerEmail(email)) {
+  if (isStaticAdminEmail(email)) {
     return getAccount(email);
   }
   try {
     const store = getStore({ name: "progress-auth", consistency: "strong" });
-    const raw = await store.get(DYNAMIC_MANAGERS_BLOB_KEY, { type: "json" });
-    const dynamicManagers = listDynamicManagers(raw);
-    return getAccount(email, dynamicManagers);
+    const [rawManagers, rawCleaners] = await Promise.all([
+      store.get(DYNAMIC_MANAGERS_BLOB_KEY, { type: "json" }).catch(() => null),
+      store.get(DYNAMIC_CLEANERS_BLOB_KEY, { type: "json" }).catch(() => null)
+    ]);
+    const dynamicManagers = listDynamicManagers(rawManagers);
+    const dynamicCleaners = listDynamicCleaners(rawCleaners);
+    return getAccount(email, dynamicManagers, dynamicCleaners);
   } catch (err) {
     console.error("progress-auth edge: blobs read failed, falling back to static roster", err);
     return getAccount(email);

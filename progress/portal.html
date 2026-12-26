@@ -10,6 +10,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/progress/tracker.css">
   <link rel="stylesheet" href="/progress/auth.css">
+  <link rel="stylesheet" href="/progress/live-sync.css">
   <script src="/progress/auth.js" defer></script>
   <script src="/progress/theme.v1.js" defer></script>
 </head>
@@ -46,6 +47,14 @@
       </div>
 
       <div class="portal-list" data-portal-list></div>
+      <section class="portal-turns-wrap is-hidden" data-portal-turns aria-label="Your turns and status">
+        <div class="portal-turns-head">
+          <h2 data-portal-turns-title>Your Changeover Turns</h2>
+          <a class="btn" href="/progress/view.html">Open Live Turn View</a>
+        </div>
+        <div class="portal-turn-group" data-portal-upcoming></div>
+        <div class="portal-turn-group" data-portal-past></div>
+      </section>
 
       <div class="portal-empty is-hidden" data-portal-empty-manager>
         <h2>Your booking is confirmed on file</h2>

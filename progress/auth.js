@@ -281,6 +281,108 @@
       if (roleEl) roleEl.textContent = u.role === "admin" ? "Desk Admin" : u.role === "manager" ? "Verified Manager" : "Verified Cleaner";
       if (emailEl) emailEl.textContent = u.email;
 
+
+      function renderPortalTurns(role, turns) {
+        var wrap = qs("[data-portal-turns]");
+        var upBox = qs("[data-portal-upcoming]");
+        var pastBox = qs("[data-portal-past]");
+        var headTitle = qs("[data-portal-turns-title]");
+        if (!wrap || !upBox || !pastBox || !turns || !turns.length) return;
+
+        wrap.classList.remove("is-hidden");
+        if (headTitle) {
+          headTitle.textContent = role === "cleaner"
+            ? "Your Assigned Turns & Payout Status"
+            : role === "manager"
+              ? "Your Confirmed Turns (Live Status)"
+              : "All Live Turns (Desk Summary)";
+        }
+
+        var upcoming = turns.filter(function (t) { return !t.isPast; });
+        var past = turns.filter(function (t) { return t.isPast; });
+
+        function fillGroup(container, heading, arr) {
+          container.textContent = "";
+          if (!arr.length) return;
+          var h3 = document.createElement("h3");
+          h3.textContent = heading + " (" + arr.length + ")";
+          container.appendChild(h3);
+
+          arr.forEach(function (t) {
+            var card = document.createElement("div");
+            card.className = "portal-turn-card";
+
+            var top = document.createElement("div");
+            top.className = "portal-turn-top";
+            var prop = document.createElement("strong");
+            prop.textContent = t.property + " · " + (t.date || "");
+
+            var badges = document.createElement("div");
+            badges.className = "live-row";
+            var stPill = document.createElement("span");
+            stPill.className = "live-status-pill" +
+              (t.status === "Started" ? " is-started" : t.status === "Complete" ? " is-complete" : "");
+            stPill.textContent = t.status || "Scheduled";
+            badges.appendChild(stPill);
+
+            if ((role === "cleaner" || role === "admin") && t.payoutStatus) {
+              var payPill = document.createElement("span");
+              payPill.className = "payout-pill" +
+                (t.payoutStatus === "Paid" ? " is-paid" : t.payoutStatus === "Scheduled" ? " is-scheduled" : "");
+              payPill.textContent = "Payout: " + t.payoutStatus + (t.payoutRef ? " · " + t.payoutRef : "");
+              badges.appendChild(payPill);
+            }
+
+            top.appendChild(prop);
+            top.appendChild(badges);
+            card.appendChild(top);
+
+            var meta = document.createElement("div");
+            meta.className = "portal-turn-meta";
+
+            var winSpan = document.createElement("span");
+            winSpan.textContent = "Window: " + (t.window || "Any time");
+            meta.appendChild(winSpan);
+
+            var phSpan = document.createElement("span");
+            var phCount = Number(t.photoCount || 0);
+            phSpan.textContent = "Photos: " + phCount;
+            meta.appendChild(phSpan);
+
+            if (role === "cleaner") {
+              var clPay = document.createElement("span");
+              clPay.textContent = "Agreed pay: " + (t.cleanerPayLabel || "As agreed");
+              meta.appendChild(clPay);
+            } else if (role === "manager") {
+              var clRate = document.createElement("span");
+              clRate.textContent = "Card rate: " + (t.clientRateLabel || "Quote");
+              meta.appendChild(clRate);
+            } else {
+              var bothSpan = document.createElement("span");
+              bothSpan.textContent = "Client: " + (t.clientRateLabel || "—") + " · Cleaner: " + (t.cleanerPayLabel || "—");
+              meta.appendChild(bothSpan);
+            }
+
+            card.appendChild(meta);
+            container.appendChild(card);
+          });
+        }
+
+        fillGroup(upBox, "Upcoming Turns", upcoming);
+        fillGroup(pastBox, "Past / Completed Turns", past);
+      }
+
+      fetch("/api/progress/turns", { method: "GET", credentials: "same-origin", headers: { "Accept": "application/json" } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (tdata) {
+          if (tdata && tdata.ok && Array.isArray(tdata.turns) && tdata.turns.length) {
+            renderPortalTurns(u.role, tdata.turns);
+            if (emptyEl) emptyEl.classList.add("is-hidden");
+            if (emptyManagerEl) emptyManagerEl.classList.add("is-hidden");
+          }
+        })
+        .catch(function () {});
+
       var items = Array.isArray(u.dashboards) ? u.dashboards : [];
       if (items.length === 0) {
         if (listEl) listEl.classList.add("is-hidden");

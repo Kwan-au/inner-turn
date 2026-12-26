@@ -1,0 +1,169 @@
+import { randomBytes } from "node:crypto";
+import { json, requireAdminSession } from "../lib/progress-auth.mjs";
+import { isValidEmail, normalizeEmail } from "../lib/progress-roster.mjs";
+import {
+  CARD_RATES,
+  PAYOUT_STATUSES,
+  TURN_STATUSES,
+  cleanText,
+  dataStore,
+  formatAedt,
+  loadAllEnrichedTurns,
+  loadDynamicTurns,
+  projectTurnForAccount,
+  sanitizeDynamicTurn,
+  saveDynamicTurns
+} from "../lib/progress-data.mjs";
+
+export default async (req) => {
+  if (req.method !== "GET" && req.method !== "POST" && req.method !== "PATCH" && req.method !== "DELETE") {
+    return json({ ok: false, error: "Method not allowed." }, 405);
+  }
+
+  const auth = await requireAdminSession(req);
+  if (auth.error) return auth.error;
+  const adminAccount = auth.session.account;
+  const store = dataStore();
+
+  if (req.method === "GET") {
+    const all = await loadAllEnrichedTurns(store, { includeLegacy: true });
+    const projected = all.map((t) => projectTurnForAccount(t, adminAccount)).filter(Boolean);
+    return json({ ok: true, turns: projected });
+  }
+
+  if (req.method === "POST") {
+    let body;
+    try {
+      body = await req.json();
+    } catch {
+      return json({ ok: false, error: "Invalid JSON payload." }, 400);
+    }
+
+    const managerEmail = normalizeEmail(body?.managerEmail);
+    const cleanerEmail = normalizeEmail(body?.cleanerEmail);
+    const property = cleanText(body?.property, 200);
+    const suburb = cleanText(body?.suburb, 100);
+
+    if (!property) return json({ ok: false, error: "Property address is required." }, 400);
+    if (!isValidEmail(managerEmail)) return json({ ok: false, error: "Valid manager email is required." }, 400);
+    if (cleanerEmail && !isValidEmail(cleanerEmail)) {
+      return json({ ok: false, error: "Cleaner email must be valid or left blank." }, 400);
+    }
+
+    const beds = Number(body?.beds) || 2;
+    const clientRate = body?.clientRate !== undefined && body?.clientRate !== ""
+      ? Number(body.clientRate)
+      : (CARD_RATES[beds] || 189);
+
+    const existingId = cleanText(body?.id, 60).replace(/[^a-zA-Z0-9_-]/g, "");
+    const id = existingId || ("turn-" + Date.now().toString(36) + "-" + randomBytes(3).toString("hex"));
+
+    const clean = sanitizeDynamicTurn({
+      ...body,
+      id,
+      property,
+      suburb,
+      managerEmail,
+      cleanerEmail,
+      beds,
+      clientRate,
+      createdAt: new Date().toISOString(),
+      createdBy: adminAccount.email
+    });
+
+    if (!clean) {
+      return json({ ok: false, error: "Could not validate turn fields." }, 400);
+    }
+
+    const list = await loadDynamicTurns(store);
+    const idx = list.findIndex((t) => t.id === clean.id);
+    const next = idx !== -1
+      ? list.map((t, i) => (i === idx ? clean : t))
+      : [clean, ...list];
+
+    await saveDynamicTurns(store, next);
+
+    const all = await loadAllEnrichedTurns(store, { includeLegacy: true });
+    return json({
+      ok: true,
+      created: idx === -1,
+      turn: clean,
+      turns: all.map((t) => projectTurnForAccount(t, adminAccount)).filter(Boolean)
+    }, idx === -1 ? 201 : 200);
+  }
+
+  if (req.method === "PATCH") {
+    let body;
+    try {
+      body = await req.json();
+    } catch {
+      return json({ ok: false, error: "Invalid JSON payload." }, 400);
+    }
+
+    const turnId = cleanText(body?.id || body?.turnId, 80);
+    if (!turnId) return json({ ok: false, error: "Turn id is required." }, 400);
+
+    const nowIso = new Date().toISOString();
+    const nowAedt = formatAedt(nowIso);
+
+    if (body?.payoutStatus && PAYOUT_STATUSES.includes(body.payoutStatus)) {
+      await store.setJSON("turn-payout:" + turnId, {
+        turnId,
+        payoutStatus: body.payoutStatus,
+        payoutRef: cleanText(body?.payoutRef, 120),
+        updatedAt: nowIso,
+        updatedAtAedt: nowAedt,
+        updatedBy: adminAccount.email
+      });
+    }
+
+    if (body?.status && TURN_STATUSES.includes(body.status)) {
+      await store.setJSON("turn-status:" + turnId, {
+        turnId,
+        status: body.status,
+        note: cleanText(body?.statusNote || body?.note, 300),
+        updatedAt: nowIso,
+        updatedAtAedt: nowAedt,
+        updatedBy: adminAccount.name || adminAccount.email,
+        updatedByRole: "admin"
+      });
+    }
+
+    const all = await loadAllEnrichedTurns(store, { includeLegacy: true });
+    return json({
+      ok: true,
+      turns: all.map((t) => projectTurnForAccount(t, adminAccount)).filter(Boolean)
+    });
+  }
+
+  // DELETE dynamic turn
+  let body = {};
+  try {
+    body = await req.json();
+  } catch {
+    const url = new URL(req.url);
+    body = { id: url.searchParams.get("id") || "" };
+  }
+  const id = cleanText(body?.id, 80);
+  if (!id) return json({ ok: false, error: "Turn id is required." }, 400);
+
+  const list = await loadDynamicTurns(store);
+  const found = list.some((t) => t.id === id);
+  if (!found) {
+    return json({ ok: false, error: "Dynamic turn not found (seeded/legacy turns cannot be deleted here)." }, 404);
+  }
+
+  const next = list.filter((t) => t.id !== id);
+  await saveDynamicTurns(store, next);
+
+  const all = await loadAllEnrichedTurns(store, { includeLegacy: true });
+  return json({
+    ok: true,
+    deletedId: id,
+    turns: all.map((t) => projectTurnForAccount(t, adminAccount)).filter(Boolean)
+  });
+};
+
+export const config = {
+  path: "/api/progress/admin-turns"
+};

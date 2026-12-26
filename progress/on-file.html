@@ -10,9 +10,11 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/progress/tracker.css">
   <link rel="stylesheet" href="/progress/on-file.css">
+  <link rel="stylesheet" href="/progress/live-sync.css">
   <script src="/progress/tracker.js" defer></script>
   <script src="/progress/on-file.js" defer></script>
   <script src="/progress/theme.v1.js" defer></script>
+  <script src="/progress/on-file-admin.js" defer></script>
 </head>
 <body class="dir-page" data-sheet="directory">
   <a class="skip" href="#directory">Skip to directory</a>
@@ -63,6 +65,10 @@
 
     <nav class="actions" aria-label="Directory actions">
       <a class="btn btn-primary" href="#add-manager">Add Confirmed Manager</a>
+      <a class="btn" href="#add-cleaner">Add Cleaner on FILE</a>
+      <a class="btn" href="#assign-turns">Assign Turns &amp; Payouts</a>
+      <a class="btn" href="#submitted-requests">Access Requests</a>
+      <a class="btn" href="/progress/view.html">Live Turn View</a>
       <button class="btn" type="button" data-copy-directory><span data-copy-directory-label>Copy Summary</span></button>
       <button class="btn" type="button" data-print>Print / Save PDF</button>
       <a class="btn" href="mailto:desk@innerturn.com.au">Email Desk</a>
@@ -130,6 +136,192 @@
           <button class="btn" type="reset" data-add-manager-reset>Clear Form</button>
         </div>
       </form>
+    </section>
+
+    
+    <section class="section admin-add-section" id="add-cleaner" aria-labelledby="add-cleaner-title">
+      <div class="section-head dir-group-head">
+        <h2 id="add-cleaner-title">Add Cleaner on FILE (Email Portal Access)</h2>
+        <span class="pill pill-admin">Admin only · Isolated cleaner access</span>
+      </div>
+      <p class="sub admin-add-sub">Onboard a contractor once ABN, CoC/public liability, signed agreement, and locked pay rates are confirmed. Grants isolated <code>cleaner</code>-only login access immediately.</p>
+
+      <div class="admin-banner is-hidden" role="status" aria-live="polite" data-cleaner-banner></div>
+
+      <form class="admin-form" data-add-cleaner-form novalidate>
+        <div class="admin-grid">
+          <div class="admin-field">
+            <label for="cl-name">Cleaner full name <span class="req" aria-hidden="true">*</span></label>
+            <input id="cl-name" name="name" type="text" required maxlength="120" autocomplete="off" placeholder="e.g. Alex Nguyen">
+          </div>
+          <div class="admin-field">
+            <label for="cl-biz">Business name <span class="req" aria-hidden="true">*</span></label>
+            <input id="cl-biz" name="businessName" type="text" required maxlength="140" autocomplete="off" placeholder="e.g. Bayside Turnovers Pty Ltd">
+          </div>
+          <div class="admin-field">
+            <label for="cl-email">Email <span class="req" aria-hidden="true">*</span></label>
+            <input id="cl-email" name="email" type="email" required maxlength="200" autocomplete="off" placeholder="e.g. ops@baysideturnovers.com.au">
+          </div>
+          <div class="admin-field">
+            <label for="cl-phone">Phone</label>
+            <input id="cl-phone" name="phone" type="tel" maxlength="40" autocomplete="off" placeholder="e.g. 0412 345 678">
+          </div>
+          <div class="admin-field">
+            <label for="cl-abn">ABN</label>
+            <input id="cl-abn" name="abn" type="text" maxlength="40" autocomplete="off" placeholder="e.g. 12 345 678 901">
+          </div>
+          <div class="admin-field">
+            <label for="cl-suburbs">Suburbs covered</label>
+            <input id="cl-suburbs" name="suburbs" type="text" maxlength="240" autocomplete="off" placeholder="e.g. Richmond, South Yarra, Southbank">
+          </div>
+          <div class="admin-field">
+            <label for="cl-coc">CoC / Public Liability insurer</label>
+            <input id="cl-coc" name="cocInsurer" type="text" maxlength="120" autocomplete="off" placeholder="e.g. BizCover / QBE $10M">
+          </div>
+          <div class="admin-field">
+            <label for="cl-coc-exp">CoC expiry</label>
+            <input id="cl-coc-exp" name="cocExpiry" type="text" maxlength="40" autocomplete="off" placeholder="e.g. 30 Nov 2027">
+          </div>
+          <div class="admin-field">
+            <label for="cl-agree">Signed agreement</label>
+            <select id="cl-agree" name="agreementStatus">
+              <option value="On file">On file</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+          <div class="admin-field">
+            <label for="cl-path">Assigned job sheet path <span class="opt">(optional)</span></label>
+            <input id="cl-path" name="dashboardPath" type="text" maxlength="120" autocomplete="off" placeholder="/progress/view.html">
+          </div>
+          <div class="admin-field">
+            <label for="cl-r1">Locked pay — 1-bed</label>
+            <input id="cl-r1" name="rate1" type="text" maxlength="40" autocomplete="off" placeholder="e.g. $110 + GST">
+          </div>
+          <div class="admin-field">
+            <label for="cl-r2">Locked pay — 2-bed</label>
+            <input id="cl-r2" name="rate2" type="text" maxlength="40" autocomplete="off" placeholder="e.g. $140 + GST">
+          </div>
+          <div class="admin-field">
+            <label for="cl-r3">Locked pay — 3-bed</label>
+            <input id="cl-r3" name="rate3" type="text" maxlength="40" autocomplete="off" placeholder="e.g. $170 + GST">
+          </div>
+          <div class="admin-field">
+            <label for="cl-r4">Locked pay — 4-bed</label>
+            <input id="cl-r4" name="rate4" type="text" maxlength="40" autocomplete="off" placeholder="e.g. $210 + GST">
+          </div>
+        </div>
+
+        <label class="admin-check">
+          <input id="cl-send-setup" name="sendSetupEmail" type="checkbox">
+          <span>
+            <strong>Send set-password email right away</strong>
+            <span class="field-hint">Unchecked by default. Sends a 30-minute single-use setup link via <code>agent@innerturn.com.au</code>.</span>
+          </span>
+        </label>
+
+        <div class="admin-form-actions">
+          <button class="btn btn-primary" type="submit">Save Cleaner &amp; Grant Portal Access</button>
+          <button class="btn" type="reset">Clear Form</button>
+        </div>
+      </form>
+
+      <ul class="admin-list" data-dynamic-cleaners-list></ul>
+    </section>
+
+    <section class="section admin-add-section" id="assign-turns" aria-labelledby="assign-turns-title">
+      <div class="section-head dir-group-head">
+        <h2 id="assign-turns-title">Assign Turns &amp; Manage Cleaner Payouts</h2>
+        <span class="pill pill-admin">Admin only · Strict rate separation</span>
+      </div>
+      <p class="sub admin-add-sub">Create and assign changeover turns dynamically without editing HTML. Managers see only published client card rates on <code>/progress/view.html</code> and <code>/progress/portal.html</code>; cleaners see only their agreed pay and payout status.</p>
+
+      <div class="admin-banner is-hidden" role="status" aria-live="polite" data-turn-banner></div>
+
+      <form class="admin-form" data-add-turn-form novalidate>
+        <div class="admin-grid">
+          <div class="admin-field">
+            <label for="t-mgr">Manager email <span class="req" aria-hidden="true">*</span></label>
+            <input id="t-mgr" name="managerEmail" type="email" required maxlength="200" autocomplete="off" placeholder="e.g. ryan@whelan.tc">
+          </div>
+          <div class="admin-field">
+            <label for="t-cl">Cleaner email</label>
+            <input id="t-cl" name="cleanerEmail" type="email" maxlength="200" autocomplete="off" placeholder="e.g. info@ecoquickclean.com.au">
+          </div>
+          <div class="admin-field">
+            <label for="t-prop">Property address <span class="req" aria-hidden="true">*</span></label>
+            <input id="t-prop" name="property" type="text" required maxlength="200" autocomplete="off" placeholder="e.g. 1204/88 City Rd, Southbank">
+          </div>
+          <div class="admin-field">
+            <label for="t-suburb">Suburb</label>
+            <input id="t-suburb" name="suburb" type="text" maxlength="100" autocomplete="off" placeholder="e.g. Southbank">
+          </div>
+          <div class="admin-field">
+            <label for="t-date">Display date</label>
+            <input id="t-date" name="date" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Sat 9 Jan 2027">
+          </div>
+          <div class="admin-field">
+            <label for="t-date-iso">ISO date (for upcoming/past sort)</label>
+            <input id="t-date-iso" name="dateIso" type="date">
+          </div>
+          <div class="admin-field">
+            <label for="t-win">Window</label>
+            <input id="t-win" name="window" type="text" maxlength="120" autocomplete="off" placeholder="e.g. 10:00am to 3:00pm">
+          </div>
+          <div class="admin-field">
+            <label for="t-beds">Bed count</label>
+            <select id="t-beds" name="beds">
+              <option value="1">1 bed ($149 card)</option>
+              <option value="2" selected>2 bed ($189 card)</option>
+              <option value="3">3 bed ($229 card)</option>
+              <option value="4">4 bed ($279 card)</option>
+            </select>
+          </div>
+          <div class="admin-field">
+            <label for="t-client-rate">Client card rate ($) — Manager only</label>
+            <input id="t-client-rate" name="clientRate" type="number" min="0" step="1" placeholder="Auto from bed count">
+          </div>
+          <div class="admin-field">
+            <label for="t-cleaner-pay">Cleaner agreed pay ($) — Cleaner only</label>
+            <input id="t-cleaner-pay" name="cleanerPay" type="number" min="0" step="1" placeholder="e.g. 140">
+          </div>
+          <div class="admin-field">
+            <label for="t-cleaner-label">Cleaner pay label (optional)</label>
+            <input id="t-cleaner-label" name="cleanerPayLabel" type="text" maxlength="100" placeholder="e.g. $140 + GST">
+          </div>
+          <div class="admin-field">
+            <label for="t-payout">Payout status</label>
+            <select id="t-payout" name="payoutStatus">
+              <option value="Pending">Pending</option>
+              <option value="Scheduled">Scheduled</option>
+              <option value="Paid">Paid</option>
+            </select>
+          </div>
+          <div class="admin-field">
+            <label for="t-access">Access notes</label>
+            <input id="t-access" name="accessNotes" type="text" maxlength="300" placeholder="e.g. Lockbox at foyer">
+          </div>
+          <div class="admin-field">
+            <label for="t-linen">Linen notes</label>
+            <input id="t-linen" name="linenNotes" type="text" maxlength="300" placeholder="e.g. Client supplies linen on site">
+          </div>
+        </div>
+
+        <div class="admin-form-actions">
+          <button class="btn btn-primary" type="submit">Create &amp; Assign Turn</button>
+          <button class="btn" type="reset">Clear Form</button>
+        </div>
+      </form>
+
+      <ul class="admin-list" data-admin-turns-list></ul>
+    </section>
+
+    <section class="section admin-add-section" id="submitted-requests" aria-labelledby="submitted-requests-title">
+      <div class="section-head dir-group-head">
+        <h2 id="submitted-requests-title">Submitted Access &amp; Change Requests</h2>
+        <span class="pill pill-admin">Live manager queue</span>
+      </div>
+      <div class="admin-banner is-hidden" role="status" aria-live="polite" data-requests-banner></div>
+      <ul class="admin-list" data-admin-requests-list></ul>
     </section>
 
     <section class="section" id="directory" aria-labelledby="directory-title">

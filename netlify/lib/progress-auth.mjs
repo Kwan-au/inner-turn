@@ -2,10 +2,11 @@ import { getStore } from "@netlify/blobs";
 import { createHash, createHmac, randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import {
+  DYNAMIC_CLEANERS_BLOB_KEY,
   DYNAMIC_MANAGERS_BLOB_KEY,
   getAccount,
   isStaticAdminEmail,
-  isStaticCleanerEmail,
+  listDynamicCleaners,
   listDynamicManagers,
   normalizeEmail
 } from "./progress-roster.mjs";
@@ -52,14 +53,59 @@ export async function saveDynamicManagers(store, managers) {
   return clean;
 }
 
+export async function loadDynamicCleaners(store) {
+  try {
+    const data = await store.get(DYNAMIC_CLEANERS_BLOB_KEY, { type: "json" });
+    return listDynamicCleaners(data);
+  } catch (err) {
+    console.error("progress-auth: failed to load dynamic cleaners", err?.message);
+    return [];
+  }
+}
+
+export async function saveDynamicCleaners(store, cleaners) {
+  const clean = listDynamicCleaners(cleaners);
+  await store.setJSON(DYNAMIC_CLEANERS_BLOB_KEY, {
+    version: 1,
+    updatedAt: new Date().toISOString(),
+    cleaners: clean
+  });
+  return clean;
+}
+
 export async function resolveAccount(store, rawEmail) {
   const email = normalizeEmail(rawEmail);
   if (!email) return null;
-  if (isStaticAdminEmail(email) || isStaticCleanerEmail(email)) {
+  if (isStaticAdminEmail(email)) {
     return getAccount(email);
   }
-  const dynamicManagers = await loadDynamicManagers(store);
-  return getAccount(email, dynamicManagers);
+  const [dynamicManagers, dynamicCleaners] = await Promise.all([
+    loadDynamicManagers(store),
+    loadDynamicCleaners(store)
+  ]);
+  return getAccount(email, dynamicManagers, dynamicCleaners);
+}
+
+export async function requireSession(req, store = null) {
+  const token = readCookieFromRequest(req);
+  if (!token) {
+    return { error: json({ ok: false, error: "Authentication required." }, 401) };
+  }
+  const activeStore = store || authStore();
+  const session = await verifySessionCookie(token, activeStore);
+  if (!session) {
+    return { error: json({ ok: false, error: "Authentication required." }, 401) };
+  }
+  return { session, store: activeStore };
+}
+
+export async function requireAdminSession(req, store = null) {
+  const auth = await requireSession(req, store);
+  if (auth.error) return auth;
+  if (auth.session.account.role !== "admin") {
+    return { error: json({ ok: false, error: "Admin access required." }, 403) };
+  }
+  return auth;
 }
 
 export function getAuthSecret() {
@@ -318,7 +364,9 @@ export async function sendResetEmail({ account, rawToken, mode = "reset" }) {
     ? "Inner Turn portal access: set your password"
     : "Inner Turn portal: set or reset your password";
   const introLine = isSetup
-    ? "Your Inner Turn manager portal account is now active on file. Use the one-time link below to set your password and open your changeover dashboard."
+    ? (account.role === "cleaner"
+        ? "Your Inner Turn cleaner portal account is now active on file. Use the one-time link below to set your password and open your job sheets."
+        : "Your Inner Turn manager portal account is now active on file. Use the one-time link below to set your password and open your changeover dashboard.")
     : "We received a request to set or reset the password for your Inner Turn dashboard portal account.";
   const heading = isSetup ? "Set your portal password" : "Set or reset your password";
   const ctaLabel = isSetup ? "Set Portal Password" : "Set / Reset Password";
