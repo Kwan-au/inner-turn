@@ -908,4 +908,101 @@
 
   loadAdminAvailability();
   refreshCocAlerts();
+
+  /* ==================== Built-in manager & cleaner disable / restore ==================== */
+  var builtinListEl = qs("[data-builtin-access-list]");
+  var builtinBanner = qs("[data-builtin-banner]");
+  var BUILTIN_ACCOUNTS = [
+    { email: "ryan@whelan.tc", name: "Ryan Whelan", role: "manager", endpoint: "/api/progress-auth/admin-managers" },
+    { email: "info@ecoquickclean.com.au", name: "Ricky · Eco Quick Clean", role: "cleaner", endpoint: "/api/progress-auth/admin-cleaners" },
+    { email: "hello@sparklingcleaningservices.com.au", name: "Corey Le & Anna · Sparkling Cleaning", role: "cleaner", endpoint: "/api/progress-auth/admin-cleaners" },
+    { email: "dean@kleenprofessionalservices.com", name: "Dean Whitten · Kleen Professional", role: "cleaner", endpoint: "/api/progress-auth/admin-cleaners" },
+    { email: "paidaustralia@prestinecleaningservices.com.au", name: "Saye Brooks · Prestine Cleaning", role: "cleaner", endpoint: "/api/progress-auth/admin-cleaners" },
+    { email: "admin@ontimebeyondclean.com.au", name: "John Kalu · OnTime Beyond Clean", role: "cleaner", endpoint: "/api/progress-auth/admin-cleaners" },
+    { email: "dreamcleanwarrnambool@outlook.com", name: "Jordan Collins · Dream Clean", role: "cleaner", endpoint: "/api/progress-auth/admin-cleaners" }
+  ];
+
+  function renderBuiltinAccess(disabledEmails) {
+    if (!builtinListEl) return;
+    var disabled = {};
+    (disabledEmails || []).forEach(function (em) { disabled[String(em || "").toLowerCase()] = true; });
+    builtinListEl.textContent = "";
+    BUILTIN_ACCOUNTS.forEach(function (acct) {
+      var li = document.createElement("li");
+      li.className = "admin-list-card";
+      var top = document.createElement("div");
+      top.className = "admin-list-top";
+      var title = document.createElement("strong");
+      title.textContent = acct.name;
+      var badge = document.createElement("span");
+      badge.className = "pill " + (disabled[acct.email] ? "wait" : "ok");
+      badge.textContent = disabled[acct.email] ? "Disabled" : "On file";
+      top.appendChild(title);
+      top.appendChild(badge);
+      li.appendChild(top);
+
+      var meta = document.createElement("div");
+      meta.className = "admin-list-meta";
+      var emailSpan = document.createElement("span");
+      emailSpan.textContent = acct.email + " · " + acct.role;
+      meta.appendChild(emailSpan);
+      li.appendChild(meta);
+
+      var act = document.createElement("div");
+      act.className = "admin-list-actions";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "live-btn";
+      btn.textContent = disabled[acct.email] ? "Re-enable access" : "Disable access";
+      btn.addEventListener("click", function () {
+        var enable = !!disabled[acct.email];
+        var prompt = enable
+          ? ("Re-enable portal access for " + acct.email + "?")
+          : ("Disable portal access for " + acct.email + "? Existing sessions will stop working.");
+        if (!window.confirm(prompt)) return;
+        btn.disabled = true;
+        var req = enable
+          ? api(acct.endpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "enable", email: acct.email })
+            })
+          : api(acct.endpoint, {
+              method: "DELETE",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: acct.email })
+            });
+        req.then(function (res) {
+          btn.disabled = false;
+          if (res.ok && res.data && res.data.ok) {
+            showBanner(builtinBanner, "ok", enable ? ("Re-enabled " + acct.email + ".") : ("Disabled " + acct.email + "."));
+            loadBuiltinAccess();
+          } else {
+            showBanner(builtinBanner, "err", (res.data && res.data.error) || "Could not update built-in access.");
+          }
+        });
+      });
+      act.appendChild(btn);
+      li.appendChild(act);
+      builtinListEl.appendChild(li);
+    });
+  }
+
+  function loadBuiltinAccess() {
+    if (!builtinListEl) return;
+    Promise.all([
+      api("/api/progress-auth/admin-managers", { method: "GET" }),
+      api("/api/progress-auth/admin-cleaners", { method: "GET" })
+    ]).then(function (pair) {
+      var disabled = [];
+      pair.forEach(function (res) {
+        if (res.ok && res.data && Array.isArray(res.data.disabled)) {
+          disabled = disabled.concat(res.data.disabled);
+        }
+      });
+      renderBuiltinAccess(disabled);
+    });
+  }
+
+  loadBuiltinAccess();
 })();

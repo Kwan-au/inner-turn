@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { json, requireAdminSession } from "../lib/progress-auth.mjs";
+import { json, progressApiHeaders, rejectUntrustedMutation, requireAdminSession } from "../lib/progress-auth.mjs";
 import { isValidEmail, normalizeEmail } from "../lib/progress-roster.mjs";
 import {
   ACCEPTANCE_STATUSES,
@@ -25,6 +25,10 @@ export default async (req) => {
 
   const auth = await requireAdminSession(req);
   if (auth.error) return auth.error;
+  if (req.method !== "GET") {
+    const csrf = rejectUntrustedMutation(req);
+    if (csrf) return csrf;
+  }
   const adminAccount = auth.session.account;
   const store = dataStore();
 
@@ -37,14 +41,10 @@ export default async (req) => {
       const today = melbourneTodayIso();
       return new Response(csv, {
         status: 200,
-        headers: {
+        headers: progressApiHeaders({
           "Content-Type": "text/csv; charset=utf-8",
-          "Content-Disposition": `attachment; filename="inner-turn-payouts-${today}.csv"`,
-          "Cache-Control": "private, no-store, max-age=0, must-revalidate",
-          "X-Content-Type-Options": "nosniff",
-          "X-Robots-Tag": "noindex, nofollow, noarchive, nosnippet",
-          "Referrer-Policy": "no-referrer"
-        }
+          "Content-Disposition": `attachment; filename="inner-turn-payouts-${today}.csv"`
+        })
       });
     }
     return json({ ok: true, turns: projected });

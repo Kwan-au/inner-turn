@@ -4,11 +4,16 @@ import {
   authStore,
   clientMeta,
   generateResetToken,
+  disableAccountEmail,
+  enableAccountEmail,
   json,
+  loadDisabledEmails,
   loadDynamicCleaners,
+  rejectUntrustedMutation,
   requireAdminSession,
   resetBlobKey,
   resolveAccount,
+  revokeUserSessions,
   saveDynamicCleaners,
   sendResetEmail,
   userBlobKey
@@ -16,6 +21,7 @@ import {
 import {
   buildDynamicCleanerAccount,
   isStaticAdminEmail,
+  isStaticCleanerEmail,
   isStaticManagerEmail,
   isValidEmail,
   normalizeEmail,
@@ -61,13 +67,18 @@ export default async (req, context) => {
   const store = authStore();
   const auth = await requireAdminSession(req, store);
   if (auth.error) return auth.error;
+  if (req.method !== "GET") {
+    const csrf = rejectUntrustedMutation(req);
+    if (csrf) return csrf;
+  }
 
   const adminEmail = auth.session.account.email;
   const meta = clientMeta(req, context);
 
   if (req.method === "GET") {
     const cleaners = await loadDynamicCleaners(store);
-    return json({ ok: true, cleaners, adminEmail });
+    const disabled = (await loadDisabledEmails(store)) || [];
+    return json({ ok: true, cleaners, disabled, adminEmail });
   }
 
   if (req.method === "POST") {
@@ -120,6 +131,64 @@ export default async (req, context) => {
         emailError: mail.sent ? "" : (mail.reason || "send_failed"),
         setupEmailSentAt: mail.sent ? nowIso : "",
         cleaners
+      });
+    }
+
+    if (action === "enable") {
+      const email = normalizeEmail(body?.email);
+      if (!isValidEmail(email)) {
+        return json({ ok: false, error: "Please provide a valid cleaner email address." }, 400);
+      }
+      if (isStaticAdminEmail(email) || isStaticManagerEmail(email)) {
+        return json({ ok: false, error: "Only cleaner accounts can be re-enabled from this endpoint." }, 400);
+      }
+      const disabled = await enableAccountEmail(store, email);
+      await auditProgress(store, {
+        ...meta,
+        email: adminEmail,
+        event: "admin_enable_cleaner",
+        result: "enabled",
+        detail: `target=${email}`
+      });
+      return json({
+        ok: true,
+        action: "enable",
+        email,
+        disabled,
+        cleaners: await loadDynamicCleaners(store)
+      });
+    }
+
+    if (action === "disable") {
+      const email = normalizeEmail(body?.email);
+      if (!isValidEmail(email)) {
+        return json({ ok: false, error: "Please provide a valid cleaner email address." }, 400);
+      }
+      if (isStaticAdminEmail(email) || isStaticManagerEmail(email)) {
+        return json({ ok: false, error: "Protected accounts cannot be disabled here." }, 400);
+      }
+      const account = await resolveAccount(store, email);
+      const isKnown = Boolean(account && account.role === "cleaner") || isStaticCleanerEmail(email);
+      if (!isKnown) {
+        return json({ ok: false, error: "No cleaner account found for that email." }, 404);
+      }
+      const disabled = await disableAccountEmail(store, email);
+      await store.delete(userBlobKey(email)).catch(() => {});
+      await purgeResetTokensForEmail(store, email);
+      await revokeUserSessions(store, email);
+      await auditProgress(store, {
+        ...meta,
+        email: adminEmail,
+        event: "admin_disable_cleaner",
+        result: "disabled",
+        detail: `target=${email}`
+      });
+      return json({
+        ok: true,
+        action: "disable",
+        email,
+        disabled,
+        cleaners: await loadDynamicCleaners(store)
       });
     }
 
@@ -244,28 +313,35 @@ export default async (req, context) => {
   }
 
   const existingList = await loadDynamicCleaners(store);
-  const found = existingList.some((c) => c.email === email);
-  if (!found) {
-    return json({ ok: false, error: "Dynamic cleaner record not found." }, 404);
+  const foundDynamic = existingList.some((c) => c.email === email);
+  const isBuiltIn = isStaticCleanerEmail(email);
+  if (!foundDynamic && !isBuiltIn) {
+    return json({ ok: false, error: "Cleaner account not found." }, 404);
   }
 
-  const nextList = existingList.filter((c) => c.email !== email);
-  const savedList = await saveDynamicCleaners(store, nextList);
+  let savedList = existingList;
+  if (foundDynamic) {
+    savedList = await saveDynamicCleaners(store, existingList.filter((c) => c.email !== email));
+  }
+  const disabled = isBuiltIn ? await disableAccountEmail(store, email) : ((await loadDisabledEmails(store)) || []);
 
   await store.delete(userBlobKey(email)).catch(() => {});
   await purgeResetTokensForEmail(store, email);
+  await revokeUserSessions(store, email);
 
   await auditProgress(store, {
     ...meta,
     email: adminEmail,
     event: "admin_revoke_cleaner",
     result: "ok",
-    detail: `target=${email}`
+    detail: `target=${email}${isBuiltIn ? " builtin=1" : ""}`
   });
 
   return json({
     ok: true,
     revoked: email,
+    disabledBuiltin: isBuiltIn,
+    disabled,
     cleaners: savedList
   });
 };

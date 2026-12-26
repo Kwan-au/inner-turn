@@ -4,8 +4,10 @@ import {
   clientMeta,
   hashPassword,
   json,
+  rejectUntrustedMutation,
   resetBlobKey,
   resolveAccount,
+  revokeUserSessions,
   userBlobKey,
   validatePassword
 } from "../lib/progress-auth.mjs";
@@ -15,6 +17,8 @@ const INVALID_TOKEN_MSG =
 
 export default async (req, context) => {
   if (req.method !== "POST") return json({ ok: false, error: "Method not allowed." }, 405);
+  const csrf = rejectUntrustedMutation(req);
+  if (csrf) return csrf;
 
   let body;
   try {
@@ -69,8 +73,9 @@ export default async (req, context) => {
     resetCount: Number(existing.resetCount || 0) + 1
   });
 
-  // Invalidate token immediately (single-use)
+  // Invalidate token immediately (single-use) and revoke every existing session cookie
   await store.delete(key).catch(() => {});
+  await revokeUserSessions(store, account.email);
   await auditProgress(store, { ...meta, email: account.email, event: "reset_confirm", result: "ok" });
 
   return json({

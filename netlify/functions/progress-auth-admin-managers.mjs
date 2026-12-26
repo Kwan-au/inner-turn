@@ -4,11 +4,16 @@ import {
   authStore,
   clientMeta,
   generateResetToken,
+  disableAccountEmail,
+  enableAccountEmail,
   json,
+  loadDisabledEmails,
   loadDynamicManagers,
   readCookieFromRequest,
+  rejectUntrustedMutation,
   resetBlobKey,
   resolveAccount,
+  revokeUserSessions,
   saveDynamicManagers,
   sendResetEmail,
   userBlobKey,
@@ -18,6 +23,7 @@ import {
   buildDynamicManagerAccount,
   isStaticAdminEmail,
   isStaticCleanerEmail,
+  isStaticManagerEmail,
   isValidEmail,
   normalizeEmail,
   validateManagerDashboardPath
@@ -77,15 +83,21 @@ export default async (req, context) => {
   const store = authStore();
   const auth = await requireAdmin(req, store);
   if (auth.error) return auth.error;
+  if (req.method !== "GET") {
+    const csrf = rejectUntrustedMutation(req);
+    if (csrf) return csrf;
+  }
 
   const adminEmail = auth.session.account.email;
   const meta = clientMeta(req, context);
 
   if (req.method === "GET") {
     const managers = await loadDynamicManagers(store);
+    const disabled = (await loadDisabledEmails(store)) || [];
     return json({
       ok: true,
       managers,
+      disabled,
       adminEmail
     });
   }
@@ -140,6 +152,64 @@ export default async (req, context) => {
         emailError: mail.sent ? "" : (mail.reason || "send_failed"),
         setupEmailSentAt: mail.sent ? nowIso : "",
         managers
+      });
+    }
+
+    if (action === "enable") {
+      const email = normalizeEmail(body?.email);
+      if (!isValidEmail(email)) {
+        return json({ ok: false, error: "Please provide a valid manager email address." }, 400);
+      }
+      if (isStaticAdminEmail(email) || isStaticCleanerEmail(email)) {
+        return json({ ok: false, error: "Only manager accounts can be re-enabled from this endpoint." }, 400);
+      }
+      const disabled = await enableAccountEmail(store, email);
+      await auditProgress(store, {
+        ...meta,
+        email: adminEmail,
+        event: "admin_enable_manager",
+        result: "enabled",
+        detail: `target=${email}`
+      });
+      return json({
+        ok: true,
+        action: "enable",
+        email,
+        disabled,
+        managers: await loadDynamicManagers(store)
+      });
+    }
+
+    if (action === "disable") {
+      const email = normalizeEmail(body?.email);
+      if (!isValidEmail(email)) {
+        return json({ ok: false, error: "Please provide a valid manager email address." }, 400);
+      }
+      if (isStaticAdminEmail(email) || isStaticCleanerEmail(email)) {
+        return json({ ok: false, error: "Static admin and cleaner accounts cannot be disabled from this endpoint." }, 400);
+      }
+      const account = await resolveAccount(store, email);
+      const isKnown = Boolean(account && account.role === "manager") || isStaticManagerEmail(email);
+      if (!isKnown) {
+        return json({ ok: false, error: "No manager account found for that email." }, 404);
+      }
+      const disabled = await disableAccountEmail(store, email);
+      await store.delete(userBlobKey(email)).catch(() => {});
+      await purgeResetTokensForEmail(store, email);
+      await revokeUserSessions(store, email);
+      await auditProgress(store, {
+        ...meta,
+        email: adminEmail,
+        event: "admin_disable_manager",
+        result: "disabled",
+        detail: `target=${email}`
+      });
+      return json({
+        ok: true,
+        action: "disable",
+        email,
+        disabled,
+        managers: await loadDynamicManagers(store)
       });
     }
 
@@ -267,29 +337,36 @@ export default async (req, context) => {
   }
 
   const current = await loadDynamicManagers(store);
-  const exists = current.some((m) => m.email === targetEmail);
-  if (!exists) {
-    return json({ ok: false, error: "No dynamically added manager found for that email." }, 404);
+  const existsDynamic = current.some((m) => m.email === targetEmail);
+  const isBuiltIn = isStaticManagerEmail(targetEmail);
+  if (!existsDynamic && !isBuiltIn) {
+    return json({ ok: false, error: "No manager account found for that email." }, 404);
   }
 
-  const remaining = current.filter((m) => m.email !== targetEmail);
-  const saved = await saveDynamicManagers(store, remaining);
+  let saved = current;
+  if (existsDynamic) {
+    saved = await saveDynamicManagers(store, current.filter((m) => m.email !== targetEmail));
+  }
+  const disabled = isBuiltIn ? await disableAccountEmail(store, targetEmail) : ((await loadDisabledEmails(store)) || []);
 
-  // Revoke stored password hash and any pending single-use reset tokens
+  // Revoke stored password hash, pending reset tokens, and every outstanding session cookie
   await store.delete(userBlobKey(targetEmail)).catch(() => {});
   await purgeResetTokensForEmail(store, targetEmail);
+  await revokeUserSessions(store, targetEmail);
 
   await auditProgress(store, {
     ...meta,
     email: adminEmail,
     event: "admin_revoke_manager",
     result: "revoked",
-    detail: `target=${targetEmail}`
+    detail: `target=${targetEmail}${isBuiltIn ? " builtin=1" : ""}`
   });
 
   return json({
     ok: true,
     revokedEmail: targetEmail,
+    disabledBuiltin: isBuiltIn,
+    disabled,
     managers: saved
   });
 };

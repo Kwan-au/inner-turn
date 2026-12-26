@@ -1,4 +1,4 @@
-import { json, requireSession } from "../lib/progress-auth.mjs";
+import { json, rejectUntrustedMutation, requireSession } from "../lib/progress-auth.mjs";
 import { WEEKDAYS, cleanText, dataStore, formatAedt } from "../lib/progress-data.mjs";
 
 const AVAILABILITY_PREFIX = "availability:";
@@ -18,6 +18,10 @@ function sanitizeDays(raw) {
 export default async (req) => {
   if (req.method !== "GET" && req.method !== "PUT") {
     return json({ ok: false, error: "Method not allowed." }, 405);
+  }
+  if (req.method === "PUT") {
+    const csrf = rejectUntrustedMutation(req);
+    if (csrf) return csrf;
   }
 
   const auth = await requireSession(req);

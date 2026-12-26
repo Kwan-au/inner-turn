@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { json, requireSession } from "../lib/progress-auth.mjs";
+import { json, rejectUntrustedMutation, requireSession } from "../lib/progress-auth.mjs";
 import { normalizeEmail } from "../lib/progress-roster.mjs";
 import {
   REQUESTS_KEY,
@@ -50,6 +50,10 @@ async function saveRequests(store, requests) {
 export default async (req) => {
   if (req.method !== "GET" && req.method !== "POST" && req.method !== "PATCH") {
     return json({ ok: false, error: "Method not allowed." }, 405);
+  }
+  if (req.method !== "GET") {
+    const csrf = rejectUntrustedMutation(req);
+    if (csrf) return csrf;
   }
 
   const auth = await requireSession(req);

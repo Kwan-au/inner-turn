@@ -9,6 +9,7 @@ import {
   clientMeta,
   json,
   recordRateHit,
+  rejectUntrustedMutation,
   resolveAccount,
   signSession,
   userBlobKey,
@@ -21,6 +22,8 @@ const GENERIC_DENIED =
 
 export default async (req, context) => {
   if (req.method !== "POST") return json({ ok: false, error: "Method not allowed." }, 405);
+  const csrf = rejectUntrustedMutation(req);
+  if (csrf) return csrf;
 
   let body;
   try {

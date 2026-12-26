@@ -5,11 +5,15 @@ import {
   clientMeta,
   json,
   readCookieFromRequest,
+  rejectUntrustedMutation,
+  revokeUserSessions,
   verifySessionCookie
 } from "../lib/progress-auth.mjs";
 
 export default async (req, context) => {
   if (req.method !== "POST") return json({ ok: false, error: "Method not allowed." }, 405);
+  const csrf = rejectUntrustedMutation(req);
+  if (csrf) return csrf;
 
   const meta = clientMeta(req, context);
   const token = readCookieFromRequest(req);
@@ -17,6 +21,7 @@ export default async (req, context) => {
   const session = await verifySessionCookie(token, store);
 
   if (session) {
+    await revokeUserSessions(store, session.account.email);
     await auditProgress(store, { ...meta, email: session.account.email, event: "logout", result: "ok" });
   }
 

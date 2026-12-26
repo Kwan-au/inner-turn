@@ -1,15 +1,17 @@
-import { getStore } from "@netlify/blobs";
 import { createHash, createHmac, randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import {
+  DISABLED_ACCOUNTS_BLOB_KEY,
   DYNAMIC_CLEANERS_BLOB_KEY,
   DYNAMIC_MANAGERS_BLOB_KEY,
   getAccount,
   isStaticAdminEmail,
+  listDisabledEmails,
   listDynamicCleaners,
   listDynamicManagers,
   normalizeEmail
 } from "./progress-roster.mjs";
+import { authStore as resolveAuthStore } from "./progress-stores.mjs";
 
 const scrypt = promisify(scryptCb);
 
@@ -30,8 +32,13 @@ const RESET_MAX_REQS = 5;
 export class AuthConfigError extends Error {}
 
 export function authStore() {
-  return getStore("progress-auth", { consistency: "strong" });
+  return resolveAuthStore();
 }
+
+export const PROGRESS_API_CSP =
+  "default-src 'self'; style-src 'self'; script-src 'self'; script-src-attr 'none'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
+
+const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 export async function loadDynamicManagers(store) {
   try {
@@ -73,12 +80,78 @@ export async function saveDynamicCleaners(store, cleaners) {
   return clean;
 }
 
+export async function loadDisabledEmails(store) {
+  try {
+    const data = await store.get(DISABLED_ACCOUNTS_BLOB_KEY, { type: "json" });
+    return listDisabledEmails(data);
+  } catch (err) {
+    console.error("progress-auth: failed to load disabled accounts", err?.message);
+    return null;
+  }
+}
+
+export async function saveDisabledEmails(store, emails) {
+  const clean = listDisabledEmails(emails);
+  await store.setJSON(DISABLED_ACCOUNTS_BLOB_KEY, {
+    version: 1,
+    updatedAt: new Date().toISOString(),
+    emails: clean
+  });
+  return clean;
+}
+
+export async function disableAccountEmail(store, rawEmail) {
+  const email = normalizeEmail(rawEmail);
+  if (!email || isStaticAdminEmail(email)) return listDisabledEmails(await loadDisabledEmails(store) || []);
+  const current = (await loadDisabledEmails(store)) || [];
+  if (!current.includes(email)) current.push(email);
+  return saveDisabledEmails(store, current);
+}
+
+export async function enableAccountEmail(store, rawEmail) {
+  const email = normalizeEmail(rawEmail);
+  const current = (await loadDisabledEmails(store)) || [];
+  return saveDisabledEmails(store, current.filter((item) => item !== email));
+}
+
+export function sessionsValidAfterKey(email) {
+  return "sessions/" + sha256Hex(normalizeEmail(email));
+}
+
+export async function loadSessionsValidAfter(store, rawEmail) {
+  const email = normalizeEmail(rawEmail);
+  if (!email) return 0;
+  try {
+    const row = await store.get(sessionsValidAfterKey(email), { type: "json" });
+    const at = Number(row?.validAfter);
+    return Number.isFinite(at) && at > 0 ? at : 0;
+  } catch (err) {
+    console.error("progress-auth: failed to load session revocation", err?.message);
+    return Number.POSITIVE_INFINITY;
+  }
+}
+
+export async function revokeUserSessions(store, rawEmail) {
+  const email = normalizeEmail(rawEmail);
+  if (!email) return 0;
+  const validAfter = Date.now();
+  await store.setJSON(sessionsValidAfterKey(email), {
+    email,
+    validAfter,
+    updatedAt: new Date(validAfter).toISOString()
+  });
+  return validAfter;
+}
+
 export async function resolveAccount(store, rawEmail) {
   const email = normalizeEmail(rawEmail);
   if (!email) return null;
   if (isStaticAdminEmail(email)) {
     return getAccount(email);
   }
+  const disabled = await loadDisabledEmails(store);
+  if (!disabled) return null;
+  if (disabled.includes(email)) return null;
   const [dynamicManagers, dynamicCleaners] = await Promise.all([
     loadDynamicManagers(store),
     loadDynamicCleaners(store)
@@ -124,9 +197,76 @@ export function json(body, status = 200, extraHeaders = {}) {
       "X-Content-Type-Options": "nosniff",
       "X-Robots-Tag": "noindex, nofollow, noarchive, nosnippet",
       "Referrer-Policy": "no-referrer",
+      "Content-Security-Policy": PROGRESS_API_CSP,
       ...extraHeaders
     }
   });
+}
+
+export function progressApiHeaders(extraHeaders = {}) {
+  return {
+    "Cache-Control": "private, no-store, max-age=0, must-revalidate",
+    "X-Content-Type-Options": "nosniff",
+    "X-Robots-Tag": "noindex, nofollow, noarchive, nosnippet",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": PROGRESS_API_CSP,
+    ...extraHeaders
+  };
+}
+
+function allowedMutationOrigins(req) {
+  const origins = new Set([
+    "https://www.innerturn.com.au",
+    "https://innerturn.com.au"
+  ]);
+  try {
+    origins.add(new URL(req.url).origin);
+  } catch {
+    // ignore invalid request URLs
+  }
+  for (const raw of [
+    process.env.PROGRESS_PORTAL_ORIGIN,
+    process.env.URL,
+    process.env.DEPLOY_PRIME_URL,
+    process.env.DEPLOY_URL
+  ]) {
+    const value = String(raw || "").trim().replace(/\/+$/, "");
+    if (!value) continue;
+    try {
+      origins.add(new URL(value).origin);
+    } catch {
+      origins.add(value);
+    }
+  }
+  return origins;
+}
+
+export function rejectUntrustedMutation(req) {
+  if (!MUTATING_METHODS.has(String(req.method || "").toUpperCase())) return null;
+
+  const fetchSite = String(req.headers.get("sec-fetch-site") || "").trim().toLowerCase();
+  if (fetchSite === "cross-site") {
+    return json({ ok: false, error: "Cross-site request blocked." }, 403);
+  }
+
+  const origin = String(req.headers.get("origin") || "").trim();
+  if (origin) {
+    let originValue = origin;
+    try {
+      originValue = new URL(origin).origin;
+    } catch {
+      return json({ ok: false, error: "Untrusted origin." }, 403);
+    }
+    if (!allowedMutationOrigins(req).has(originValue)) {
+      return json({ ok: false, error: "Untrusted origin." }, 403);
+    }
+    return null;
+  }
+
+  if (!fetchSite || fetchSite === "same-origin" || fetchSite === "same-site" || fetchSite === "none") {
+    return null;
+  }
+  return json({ ok: false, error: "Untrusted origin." }, 403);
 }
 
 export function sha256Hex(value) {
@@ -234,6 +374,7 @@ export function verifySessionPayload(token) {
     return null;
   }
   if (payload.exp <= Date.now()) return null;
+  if (typeof payload.iat !== "number") return null;
 
   return payload;
 }
@@ -243,6 +384,9 @@ export async function verifySessionCookie(token, store = null) {
   if (!payload) return null;
 
   const activeStore = store || authStore();
+  const validAfter = await loadSessionsValidAfter(activeStore, payload.email);
+  if (payload.iat < validAfter) return null;
+
   const account = await resolveAccount(activeStore, payload.email);
   if (!account) return null;
 

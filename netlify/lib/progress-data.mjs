@@ -1,5 +1,9 @@
-import { getStore } from "@netlify/blobs";
 import { normalizeEmail } from "./progress-roster.mjs";
+import {
+  dataStore as resolveDataStore,
+  legacyJobsStore as resolveLegacyJobsStore,
+  photoStore as resolvePhotoStore
+} from "./progress-stores.mjs";
 
 export const CARD_RATES = Object.freeze({ 1: 149, 2: 189, 3: 229, 4: 279 });
 export const SAME_DAY_EXTRAS = Object.freeze({ 1: 40, 2: 50, 3: 60, 4: 70 });
@@ -14,15 +18,15 @@ export const DYNAMIC_TURNS_KEY = "turns:dynamic";
 export const REQUESTS_KEY = "requests:list";
 
 export function dataStore() {
-  return getStore("progress-data", { consistency: "strong" });
+  return resolveDataStore();
 }
 
 export function photoStore() {
-  return getStore("progress-photos", { consistency: "strong" });
+  return resolvePhotoStore();
 }
 
 export function legacyJobsStore() {
-  return getStore("inner-turn-jobs", { consistency: "strong" });
+  return resolveLegacyJobsStore();
 }
 
 export function cleanText(raw, maxLen = 240) {
@@ -668,7 +672,7 @@ export function isTurnPast(turn, nowDate = new Date()) {
 
 // STRICT ROLE & RATE SEPARATION PROJECTION:
 // - Manager NEVER receives cleanerPay, cleanerPayLabel, payoutStatus, payoutRef, payoutUpdatedAt, cleanerEmail,
-//   acceptanceStatus, acceptanceNote, acceptanceUpdatedAt
+//   acceptanceStatus, acceptanceNote, acceptanceUpdatedAt, statusNote, statusUpdatedBy
 // - Cleaner NEVER receives clientRate, clientRateLabel, managerEmail
 // - Admin receives full record
 export function projectTurnForAccount(turn, account) {
@@ -690,10 +694,8 @@ export function projectTurnForAccount(turn, account) {
     accessNotes: turn.accessNotes || "",
     linenNotes: turn.linenNotes || "",
     status: turn.status || "Scheduled",
-    statusNote: turn.statusNote || "",
     statusUpdatedAt: turn.statusUpdatedAt || "",
     statusUpdatedAtAedt: turn.statusUpdatedAtAedt || "",
-    statusUpdatedBy: turn.statusUpdatedBy || "",
     photos: Array.isArray(turn.photos) ? turn.photos : [],
     photoCount: (Array.isArray(turn.photos) ? turn.photos.length : 0) + Number(turn.legacyPackCount || 0),
     isPast: isTurnPast(turn)
@@ -715,6 +717,8 @@ export function projectTurnForAccount(turn, account) {
   if (account.role === "cleaner") {
     return {
       ...base,
+      statusNote: turn.statusNote || "",
+      statusUpdatedBy: turn.statusUpdatedBy || "",
       cleanerName: turn.cleanerName || "",
       cleanerCompany: turn.cleanerCompany || "",
       cleanerPay: turn.cleanerPay ?? null,
@@ -734,6 +738,8 @@ export function projectTurnForAccount(turn, account) {
   // Admin full view
   return {
     ...base,
+    statusNote: turn.statusNote || "",
+    statusUpdatedBy: turn.statusUpdatedBy || "",
     managerEmail: turn.managerEmail || "",
     managerName: turn.managerName || "",
     managerCompany: turn.managerCompany || "",

@@ -1077,7 +1077,9 @@ body[data-view="table"] .table-hint { display: block; }
   border-radius: 999px;
 }
 .topbar-signout {
-  padding: 4px 10px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 14px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--card);

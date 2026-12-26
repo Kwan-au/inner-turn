@@ -690,14 +690,14 @@
 
   flashCopy(document.querySelector('[data-copy-report]'), '[data-copy-report-label]', reportStatus, reportText, 'Report copied to your clipboard.');
 
-  /* ---------- Payment summary copy (manager dashboard) ---------- */
+  /* ---------- Payment summary copy (manager dashboard) ----------
+     Totals live on the authenticated HTML page, never in this public script. */
   function paymentText() {
+    var btn = document.querySelector('[data-copy-payment]');
+    var summary = btn ? String(btn.getAttribute('data-payment-summary') || '').trim() : '';
+    if (summary) return summary.replace(/\s*\|\s*/g, '\n');
     return [
-      'Keys to The Castle - 1-2 Jan 2027 - Payment summary',
-      'Fri 1 Jan (3 turns): $567',
-      'Sat 2 Jan (3 turns): $567',
-      'Total: $1,134 (GST not charged)',
-      'Inner Turn - ABN 20 235 092 068',
+      'Inner Turn payment summary',
       'Invoice / payment details: desk@innerturn.com.au'
     ].join('\n');
   }
